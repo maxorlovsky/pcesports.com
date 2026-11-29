@@ -89,7 +89,7 @@ export function watchEntries(matches: Match[], links: VodLink[], results: Result
     .map(({ entry }) => entry);
 }
 
-/** What one entry of the page shows: nothing more reaches the page's HTML or its payload. */
+/** What one entry of the page shows, and the match's id: nothing more reaches the page's HTML or its payload. */
 export interface ShownEntry {
   /** PandaScore's id: the match's identity, which a replaced upload keeps (the visitor's watched replays are kept by it). */
   matchId: number;

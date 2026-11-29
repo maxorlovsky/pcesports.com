@@ -68,7 +68,7 @@ watch(() => props.watched, (watched) => {
         :href="vodUrl"
         target="_blank"
         rel="noopener"
-        :aria-label="`Watch VOD: ${entry.event}, ${entry.stage}, on YouTube`"
+        :aria-label="`Watch VOD: ${entry.event}, ${entry.stage}, ${day}, on YouTube`"
       >Watch VOD <span class="vod-out" aria-hidden="true">↗</span></a>
       <!-- Its name says what a press does and which match it is for; the visible words start it -->
       <button v-if="controls" type="button" class="mark" @click="toggleWatched">
@@ -76,11 +76,11 @@ watch(() => props.watched, (watched) => {
           <path d="m4 12.5 5 5L20 6.5" />
         </svg>
         <template v-if="watched">
-          Watched<span class="visually-hidden">: {{ entry.event }}, {{ entry.stage }}.{{ ' ' }}</span>
+          Watched<span class="visually-hidden">: {{ entry.event }}, {{ entry.stage }}, {{ day }}.{{ ' ' }}</span>
           <span class="mark-undo">Undo</span>
         </template>
         <template v-else>
-          Mark watched<span class="visually-hidden">: {{ entry.event }}, {{ entry.stage }}</span>
+          Mark watched<span class="visually-hidden">: {{ entry.event }}, {{ entry.stage }}, {{ day }}</span>
         </template>
       </button>
     </div>

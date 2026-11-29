@@ -8,7 +8,7 @@ import { dayRange, eventSections } from '../sections.ts';
 import EventBanner from '../ui/EventBanner.vue';
 import MatchCard from '../ui/MatchCard.vue';
 import { useWatched } from '../ui/useWatched.ts';
-import { watchedCount } from '../watched.ts';
+import { PROGRESS_STEPS, watchedCount } from '../watched.ts';
 
 // `/watch` and `/` both show this page: one canonical address, `/watch`, which the sitemap lists.
 usePageSeo({
@@ -38,7 +38,7 @@ const topVideo = computed(() => entries.value?.[0]?.videoId);
 const { available: canMark, watched, setWatched } = useWatched();
 const hideWatched = ref(false);
 const listed = computed(() => (entries.value ?? []).map((entry) => entry.matchId));
-const watchedListed = computed(() => watchedCount(listed.value, [...watched.value]));
+const watchedListed = computed(() => watchedCount(listed.value, watched.value));
 const isShown = (entry: ShownEntry) => !(hideWatched.value && watched.value.has(entry.matchId));
 const hideWatchedButton = ref<HTMLButtonElement[]>([]);
 
@@ -108,9 +108,13 @@ const promises = [
         <div v-if="index === 0" class="shortlist-head">
           <p ref="shortlistTitle" class="shortlist-title" tabindex="-1">Replay shortlist</p>
           <div class="shortlist-tools">
-            <p v-if="canMark" class="progress" aria-live="polite">
-              <span class="progress-bar" :style="{ '--steps': listed.length }" aria-hidden="true">
+            <!-- Its line is held, invisible, until the controls show: on a narrow screen the cards would jump -->
+            <p class="progress" :class="{ pending: !canMark }" aria-live="polite">
+              <span v-if="listed.length <= PROGRESS_STEPS" class="progress-bar" aria-hidden="true">
                 <span v-for="(_, step) in listed" :key="step" class="progress-step" :class="{ done: step < watchedListed }" />
+              </span>
+              <span v-else class="progress-bar progress-track" aria-hidden="true">
+                <span class="progress-fill" :style="{ width: `${(100 * watchedListed) / listed.length}%` }" />
               </span>
               {{ watchedListed }} of {{ listed.length }} watched
             </p>
@@ -248,10 +252,23 @@ const promises = [
   font-size: var(--font-size-xs);
 }
 
+.progress.pending {
+  visibility: hidden;
+}
+
 .progress-bar {
   display: flex;
   gap: 2px;
-  width: min(8rem, calc(var(--steps) * 1.25rem));
+  width: 4rem;
+}
+
+.progress-track {
+  height: 4px;
+  background: var(--color-border-strong);
+}
+
+.progress-fill {
+  background: var(--color-main);
 }
 
 .progress-step {

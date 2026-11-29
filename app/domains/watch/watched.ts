@@ -3,7 +3,7 @@
 // so the tests read the rules in Node; `ui/useWatched.ts` does the reading and writing in the browser.
 
 /** The local storage key. */
-export const WATCHED_KEY = 'pcesports.watched';
+export const WATCHED_KEY = 'pcesports-watched';
 
 /** How many marks are kept, the newest: the list shows a week of matches, so older marks only take space. */
 export const WATCHED_LIMIT = 200;
@@ -29,7 +29,9 @@ export function markWatched(ids: readonly number[], matchId: number, watched: bo
 }
 
 /** How many of the listed matches are marked: a mark for a match no longer listed doesn't count. */
-export function watchedCount(listed: readonly number[], ids: readonly number[]): number {
-  const marked = new Set(ids);
+export function watchedCount(listed: readonly number[], marked: ReadonlySet<number>): number {
   return new Set(listed.filter((id) => marked.has(id))).size;
 }
+
+/** Up to this many listed matches, the progress bar has a segment each; above, one track fills. */
+export const PROGRESS_STEPS = 12;

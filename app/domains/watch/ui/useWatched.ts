@@ -1,11 +1,11 @@
 import { WATCHED_KEY, markWatched, parseWatched } from '../watched.ts';
 
-const PROBE_KEY = `${WATCHED_KEY}.probe`;
+const PROBE_KEY = `${WATCHED_KEY}-probe`;
 
 /**
  * The visitor's watched replays, from the browser's local storage. Nothing is read before mount, so a prerendered page
  * holds no mark, and `available` stays false where storage can't be read or written (blocked, or no room): the page
- * then shows no watched controls, as without JavaScript.
+ * then shows no watched controls.
  */
 export function useWatched() {
   const available = shallowRef(false);

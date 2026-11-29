@@ -159,8 +159,8 @@ test('watched replays: kept by match id, newest last; anything stored that isn\'
   assert.equal(markWatched(many.slice(0, WATCHED_LIMIT), 999, true).length, WATCHED_LIMIT);
 
   // The progress counts the listed matches only
-  assert.equal(watchedCount([1, 2, 3], [2, 3, 40]), 2);
-  assert.equal(watchedCount([1, 2, 3], []), 0);
+  assert.equal(watchedCount([1, 2, 3], new Set([2, 3, 40])), 2);
+  assert.equal(watchedCount([1, 2, 3], new Set()), 0);
 });
 
 test('the page reads the data file at build time, and lists nothing without one', () => {
