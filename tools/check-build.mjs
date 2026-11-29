@@ -5,13 +5,14 @@
 // must list exactly the indexable pages, at the canonical host; nothing of the old site may come back; no page's HTML
 // may load Google's analytics tag, which waits for the visitor's "Accept"; no result of a match the Watch page lists
 // (score, winner, map count) may be anywhere in it (AGENTS.md, "No spoilers"); and the Watch page may name a listed
-// match's team only inside that team's own closed disclosure.
+// match's team, by its name or its crest, only inside that team's own closed disclosure.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { tokenizer } from 'acorn';
 import { decodeHTML } from 'entities';
 import { loadGuides, textOf } from '../app/domains/guides/index.ts';
+import { crestOf } from '../app/domains/watch/index.ts';
 import { MATCHES_FILE, WATCH_FILE } from './data-job/job.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..');
@@ -65,20 +66,35 @@ function teamsIn(html, names) {
 }
 
 /**
- * What a Watch page shows of the listed teams before the click, as problems: a team's side open from the start, a team
- * named anywhere but in a closed side's hidden part (what follows its `<summary>`), and a side whose hidden part shows
- * anything but its own team (its card's match, read from the card's VOD link, first team on the first side). A side
- * the check can't tie to a listed match's card is a problem too, so a change to the card's markup can't turn the check
- * off. Scripts and styles are left out: the payload carries the names for the tap, as the page's HTML does.
+ * The listed teams' crests `html` refers to, in any attribute or text (an image, a preload, a style's url()), each as
+ * the listed names that crest shows: a crest tells the team as its name does.
  */
-export function revealProblems(html, entries) {
+function crestsIn(html, crests) {
+  return [...new Set(decode(html).match(/\/art\/crests\/[\w.-]+/g) ?? [])].filter((src) => crests.has(src)).map((src) => crests.get(src));
+}
+
+/**
+ * What a Watch page shows of the listed teams before the click, as problems: a team's side open from the start, a team
+ * named or its crest shown anywhere but in a closed side's hidden part (what follows its `<summary>`), and a side whose
+ * hidden part shows anything but its own team, by name or crest (its card's match, read from the card's VOD link, first
+ * team on the first side). A side the check can't tie to a listed match's card is a problem too, so a change to the
+ * card's markup can't turn the check off. Scripts and styles are left out: the payload carries the names for the tap,
+ * as the page's HTML does. `crestSrc` gives a team's crest, as the page finds it (`crestOf`).
+ */
+export function revealProblems(html, entries, crestSrc = (team) => crestOf(team)?.src) {
   const names = [...new Set(entries.flatMap((entry) => entry.teams ?? []))];
+  const crests = new Map();
+  for (const name of names) {
+    const src = crestSrc(name);
+    if (src) crests.set(src, [...(crests.get(src) ?? []), name]);
+  }
   const byVideo = new Map(entries.map((entry) => [entry.videoId, entry]));
   const page = html.replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ');
   const problems = [];
   if ([...page.matchAll(SIDE)].some((side) => hasClass(side[1], 'side') && isOpen(side[1]))) problems.push('a team\'s side is open before the click');
   const shown = page.replace(SIDE, (side, attributes, summary = '') => (hasClass(attributes, 'side') && !isOpen(attributes) ? `<details${attributes}>${summary}</details>` : side));
   for (const team of teamsIn(shown, names)) problems.push(`names ${team} before the click, outside its own closed side`);
+  for (const teams of crestsIn(shown, crests)) problems.push(`shows ${teams.join(' / ')}'s crest before the click, outside its own closed side`);
   const allSides = [...page.matchAll(SIDE)].filter((side) => hasClass(side[1], 'side')).length;
   let checked = 0;
   for (const card of page.matchAll(/<li\b([^>]*)>([\s\S]*?)<\/li>/g)) {
@@ -92,6 +108,9 @@ export function revealProblems(html, entries) {
       const own = entry.teams[index];
       const revealed = teamsIn(side[3], names);
       if (revealed.length !== 1 || revealed[0] !== own) problems.push(`a side of ${entry.event}, ${entry.stage} reveals ${revealed.join(' and ') || 'no team'}, not only ${own}`);
+      for (const teams of crestsIn(side[3], crests)) {
+        if (!teams.includes(own)) problems.push(`a side of ${entry.event}, ${entry.stage} shows ${teams.join(' / ')}'s crest, not ${own}'s`);
+      }
     });
   }
   if (checked < allSides) problems.push(`${allSides - checked} of ${allSides} team sides sit in no card (li.card with its VOD link) of a listed match: the check can't tell whose they are`);

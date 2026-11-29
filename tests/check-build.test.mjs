@@ -213,6 +213,10 @@ const spoiled = [
   ['a team in a tooltip', { 'index.html': listedPage('<span title="Team hidden: MOUZ">?</span>') }, /index\.html: names MOUZ before the click/],
   ['a team on /watch', { 'watch.html': listedPage('<p>Natus Vincere</p>') }, /watch\.html: names Natus Vincere before the click/],
   ['a team in a side that is not a team\'s disclosure', { 'index.html': listedPage('<details><summary>Details</summary>MOUZ</details>') }, /index\.html: names MOUZ before the click/],
+  ['a team\'s crest in its side\'s closed part', { 'index.html': listedPage('', card('<img src="/art/crests/mouz.svg" alt=""> MOUZ').replace('? Team hidden (reveal the first team)', '<img src="/art/crests/mouz.svg" alt=""> Team hidden (reveal the first team)')) }, /index\.html: shows MOUZ's crest before the click/],
+  ['a crest preloaded outside its side', { 'watch.html': listedPage('<link rel="preload" as="image" href="https://www.pcesports.com/art/crests/navi.svg">') }, /watch\.html: shows Natus Vincere's crest before the click/],
+  ['a crest as a style\'s image', { 'index.html': listedPage('<span style="background:url(&#x2F;art&#x2F;crests&#x2F;mouz.svg)"></span>') }, /index\.html: shows MOUZ's crest before the click/],
+  ['the crests swapped', { 'index.html': listedPage('', card('<img src="/art/crests/navi.svg" alt=""> MOUZ', '<img src="/art/crests/mouz.svg" alt=""> Natus Vincere')) }, /index\.html: a side of .* shows Natus Vincere's crest, not MOUZ's/],
   ['the map lengths field in the HTML', { 'index.html': listedPage('<script>window.x={"mapSeconds":[]}</script>') }, /holds a match result field \("mapSeconds":\)/],
 ];
 
@@ -235,6 +239,11 @@ test('the check reads the data the build was made from, and nothing without it',
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+test('a side may show its own team\'s crest, and any crest no listed team has', () => {
+  const crested = card('<img src="/art/crests/mouz.svg" alt=""> MOUZ', '<img src="/art/crests/navi.svg" alt=""> Natus Vincere');
+  assert.deepEqual(build({ 'index.html': listedPage('<img src="/art/crests/faze.svg" alt="">', crested) }, LISTED), []);
 });
 
 test('the word "open" in a side\'s other attributes is no open side', () => {
