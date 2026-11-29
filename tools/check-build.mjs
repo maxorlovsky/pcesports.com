@@ -41,7 +41,8 @@ export const PAGES = [
 const WATCH_PAGES = PAGES.filter((page) => page.path === '/watch').map((page) => page.file);
 
 const hasClass = (attributes, name) => new RegExp(`\\sclass="(?:[^"]*\\s)?${name}(?:\\s[^"]*)?"`).test(attributes);
-const isOpen = (attributes) => /\sopen(?:[\s=]|$)/.test(attributes);
+/** An `open` attribute, not the word in another attribute's value. */
+const isOpen = (attributes) => /\sopen(?:[\s=]|$)/.test(attributes.replace(/"[^"]*"|'[^']*'/g, '""'));
 const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** A `<details class="side">` and its parts: what its `<summary>` shows, and the hidden part after it. */
 const SIDE = /<details\b([^>]*)>((?:(?!<\/details>)[\s\S])*?<\/summary>)?([\s\S]*?)<\/details>/g;
@@ -66,8 +67,9 @@ function teamsIn(html, names) {
 /**
  * What a Watch page shows of the listed teams before the click, as problems: a team's side open from the start, a team
  * named anywhere but in a closed side's hidden part (what follows its `<summary>`), and a side whose hidden part shows
- * anything but its own team (its card's match, read from the card's VOD link, first team on the first side). Scripts
- * and styles are left out: the payload carries the names for the tap, as the page's HTML does.
+ * anything but its own team (its card's match, read from the card's VOD link, first team on the first side). A side
+ * the check can't tie to a listed match's card is a problem too, so a change to the card's markup can't turn the check
+ * off. Scripts and styles are left out: the payload carries the names for the tap, as the page's HTML does.
  */
 export function revealProblems(html, entries) {
   const names = [...new Set(entries.flatMap((entry) => entry.teams ?? []))];
@@ -77,17 +79,22 @@ export function revealProblems(html, entries) {
   if ([...page.matchAll(SIDE)].some((side) => hasClass(side[1], 'side') && isOpen(side[1]))) problems.push('a team\'s side is open before the click');
   const shown = page.replace(SIDE, (side, attributes, summary = '') => (hasClass(attributes, 'side') && !isOpen(attributes) ? `<details${attributes}>${summary}</details>` : side));
   for (const team of teamsIn(shown, names)) problems.push(`names ${team} before the click, outside its own closed side`);
+  const allSides = [...page.matchAll(SIDE)].filter((side) => hasClass(side[1], 'side')).length;
+  let checked = 0;
   for (const card of page.matchAll(/<li\b([^>]*)>([\s\S]*?)<\/li>/g)) {
     if (!hasClass(card[1], 'card')) continue;
-    const entry = byVideo.get(card[2].match(/watch\?v=([\w-]+)/)?.[1]);
+    const entry = byVideo.get(card[2].match(/[?&;]v=([\w-]+)/)?.[1]);
     if (!entry) continue;
     const sides = [...card[2].matchAll(SIDE)].filter((side) => hasClass(side[1], 'side'));
+    checked += sides.length;
+    if (sides.length !== entry.teams.length) problems.push(`the card of ${entry.event}, ${entry.stage} has ${sides.length} team sides, not ${entry.teams.length}`);
     sides.forEach((side, index) => {
       const own = entry.teams[index];
       const revealed = teamsIn(side[3], names);
       if (revealed.length !== 1 || revealed[0] !== own) problems.push(`a side of ${entry.event}, ${entry.stage} reveals ${revealed.join(' and ') || 'no team'}, not only ${own}`);
     });
   }
+  if (checked < allSides) problems.push(`${allSides - checked} of ${allSides} team sides sit in no card (li.card with its VOD link) of a listed match: the check can't tell whose they are`);
   return problems;
 }
 
