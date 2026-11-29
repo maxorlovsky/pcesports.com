@@ -38,14 +38,15 @@ Watch page that shows it (at `/watch`, and at `/` under the same canonical addre
 ## Watched replays
 
 A visitor marks a replay watched on its card. The page keeps the marks in the browser's local storage
-(`ui/useWatched.ts`, `WATCHED_KEY`): a JSON array of PandaScore match ids, the newest `WATCHED_LIMIT` (200), so a
-replaced upload of the same match keeps its mark. Nothing leaves the browser.
+(`ui/useWatched.ts`; the key, `WATCHED_KEY`, in `watched.ts`): a JSON array of PandaScore match ids, the newest
+`WATCHED_LIMIT` (200), so a replaced upload of the same match keeps its mark. Nothing leaves the browser.
 
-- **Only with the script and storage.** The controls render after mount, and not at all where storage can't be read
-  and written (blocked, no room): then there are no watched controls, and the rest of the page works as before, every
-  side closed and every link static. Corrupt or foreign storage reads as no marks, and the next mark writes a clean
-  list. The progress line holds its place, invisible, until the controls show, so the cards don't move on a narrow
-  screen.
+- **Only with the script and storage.** The controls render after mount, and not at all where storage can't be read and
+  written (blocked, no room): then there are no watched controls, and the rest of the page works as before, every side
+  closed and every link static. Corrupt or foreign storage reads as no marks, and the next mark writes a clean list. The
+  progress line and the hint's row hold their place until the controls show, so on a first visit the cards don't move. A
+  returning visitor's marks add "Hide watched" and "Hide teams" after mount, which can add a row to the head on a narrow
+  screen (measured: 23 to 52 px between 390 and 480 px wide, none at 360 or from 540).
 - **Watched shows both teams.** "Mark watched" opens both sides of that card, and a card marked on an earlier visit
   opens both once the page has read the storage. Other cards keep their sides. "Undo" (the same button) removes the
   mark and puts the card's sides back as they were when this visit marked it; for a mark from an earlier visit, both
@@ -91,12 +92,12 @@ Invariants:
   a script's strings (`tools/check-build.mjs` names what it can't read).
 - **Teams on tap, one at a time.** Later rounds name who won earlier ones, so every entry hides its teams until the
   visitor taps, and each tap reveals one team: its name and crest, nothing of the other side. The one exception is a
-  match the visitor marked watched: "Mark watched" opens both its sides, and so does the mark on a later visit, once
-  the page has read it (see "Watched replays"). Closed, a side shows "?"
-  and "Team hidden" and its accessible name says which side it is, never which team. `npm run check:build` fails if the
-  Watch page names a listed team, or shows its crest (any reference to its file, however written, in the page or a
-  stylesheet), anywhere but inside that team's own closed side, or a side is open before the click (`revealProblems`).
-  Anything new a side shows of its team (a crest, a colour, a flag) joins that check in the same change.
+  match the visitor marked watched: "Mark watched" opens both its sides, and so does the mark on a later visit, once the
+  page has read it (see "Watched replays"). Closed, a side shows "?" and "Team hidden" and its accessible name says
+  which side it is, never which team. `npm run check:build` fails if the Watch page names a listed team, or shows its
+  crest (any reference to its file, however written, in the page or a stylesheet), anywhere but inside that team's own
+  closed side, or a side is open before the click (`revealProblems`). Anything new a side shows of its team (a crest, a
+  colour, a flag) joins that check in the same change.
 - **The page's order says no more than the list's.** Events come in the order of their best match in the list, and
   inside an event the list's own order holds (label, then stakes, then newest).
 - **Closeness has one entry point.** Everything it reads comes in through `ClosenessInput`: a paid source's per-map

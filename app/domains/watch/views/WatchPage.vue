@@ -61,18 +61,22 @@ const onWatched = async (entry: ShownEntry, value: boolean, card: HTMLElement) =
 const page = ref<HTMLElement | null>(null);
 const shortlistTitle = ref<HTMLElement[]>([]);
 const revealed = ref(0);
+// Only the sides of the cards shown: a card "Hide watched" hides keeps its teams open for when it shows again.
+const shownOpenSides = () => [...(page.value?.querySelectorAll<HTMLDetailsElement>('details.side[open]') ?? [])]
+  .filter((side) => side.getClientRects().length > 0);
 const countRevealed = () => {
-  revealed.value = page.value?.querySelectorAll('details.side[open]').length ?? 0;
+  revealed.value = shownOpenSides().length;
 };
 const hideTeams = () => {
-  page.value?.querySelectorAll<HTMLDetailsElement>('details.side[open]').forEach((side) => {
+  shownOpenSides().forEach((side) => {
     side.open = false;
   });
   countRevealed();
   shortlistTitle.value[0]?.focus();
 };
-// A side opened before the script ran counts too
+// A side opened before the script ran counts too; showing or hiding cards opens or closes none, so it fires no toggle
 onMounted(countRevealed);
+watch([hideWatched, watched], () => nextTick(countRevealed));
 
 // Somewhere to go when no match is listed: the guides a returning viewer starts with.
 const starterGuides = [
@@ -288,6 +292,9 @@ const promises = [
 }
 
 .shortlist-hint {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
 }

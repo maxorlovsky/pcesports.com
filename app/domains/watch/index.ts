@@ -11,6 +11,6 @@ export type { ShownEntry, WatchData, WatchEntry } from './list.ts';
 export { WATCH_DATA, shownEntries } from './data.ts';
 export { dayRange, eventSections } from './sections.ts';
 export type { EventSection, LabelGroup } from './sections.ts';
-export { PROGRESS_STEPS, WATCHED_LIMIT, markWatched, parseWatched, watchedCount } from './watched.ts';
+export { WATCHED_LIMIT, markWatched, parseWatched, watchedCount } from './watched.ts';
 export { ART_DIR, ART_REGISTRY, bannerOf, crestOf, initialsOf } from './art.ts';
 export type { ArtRegistry, Artwork, Crest } from './art.ts';
