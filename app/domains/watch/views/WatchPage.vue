@@ -93,7 +93,7 @@ const promises = [
   },
   {
     title: 'No spoilers before you click',
-    text: 'No scores, no winners, no map counts, no video lengths or thumbnails. Even each team waits for your tap, because a final\'s line-up gives the semi-finals away.',
+    text: 'No scores, no winners, no map counts, no video lengths or thumbnails. Even each team waits for your tap, or for you to mark the match watched, because a final\'s line-up gives the semi-finals away.',
   },
   {
     title: 'The official full VOD',

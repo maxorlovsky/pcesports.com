@@ -60,7 +60,7 @@ A label calculated after the match uses information about the result. The rating
 - **No map count.** Closeness ignores the number of maps played and whether the match used every possible map.
 - **No single reason.** Closeness takes only the strongest signal, so a label never says "it was an upset" or "it went to overtime".
 - **Ordering keeps results hidden.** Matches with the same label are ordered by stakes, which were known beforehand. A match's position reveals nothing more about its result.
-- **Hidden team names.** The teams stay hidden until you tap, because a later round's teams tell you who won the earlier ones.
+- **Hidden team names.** The teams stay hidden until you tap, or until you mark the match watched, because a later round's teams tell you who won the earlier ones.
 
 ## What it doesn't use
 
