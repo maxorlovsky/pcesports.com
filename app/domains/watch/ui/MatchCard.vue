@@ -99,14 +99,17 @@ const toggleWatched = () => {
   emit('watched', false, card.value);
 };
 
-// A watched match shows both its teams: the visitor saw it. That holds for a mark read from storage after mount too.
+// A watched match shows both its teams: the visitor saw it. That holds for a mark read from storage after mount too,
+// and for a card created already watched (the Saved view renders its cards once it has read the storage).
+const openBoth = () => sides().forEach((side) => {
+  side.open = true;
+});
 watch(() => props.watched, (watched) => {
-  if (watched) {
-    sides().forEach((side) => {
-      side.open = true;
-    });
-  }
+  if (watched) openBoth();
 }, { flush: 'post' });
+onMounted(() => {
+  if (props.watched) openBoth();
+});
 
 const toggleSaved = () => {
   if (card.value) emit('saved', !props.saved, card.value);
@@ -119,6 +122,24 @@ const toggleSaved = () => {
     <p class="card-head">
       <span class="card-stage">{{ entry.stage }}</span>
       <time :datetime="entry.date">{{ day }}</time>
+      <!--
+        A toggle: its name stays "Save for later", and its pressed state says whether the match is saved. Its place is
+        held until the script has read the storage, so the head doesn't change when it shows.
+      -->
+      <button
+        v-if="saveable"
+        type="button"
+        class="save"
+        :aria-pressed="saved"
+        :title="saved ? 'Saved: press to remove' : 'Save for later'"
+        @click="toggleSaved"
+      >
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+          <path d="M6 3.5h12v17l-6-4.5-6 4.5Z" />
+        </svg>
+        <span class="visually-hidden">Save for later: {{ match }}</span>
+      </button>
+      <span v-else class="save save-pending" aria-hidden="true" />
     </p>
     <div class="card-teams">
       <TeamSide :team="entry.teams[0]" :side="0" />
@@ -171,7 +192,7 @@ const toggleSaved = () => {
         target="_blank"
         rel="noopener"
         :aria-label="`Official highlights: ${match}, on YouTube`"
-      >Highlights <span class="vod-out" aria-hidden="true">↗</span></a>
+      >Official highlights <span class="vod-out" aria-hidden="true">↗</span></a>
       <p v-else class="unavailable">
         Replay unavailable<span class="visually-hidden">: {{ match }}</span>
       </p>
@@ -187,20 +208,6 @@ const toggleSaved = () => {
         <template v-else>
           Mark watched<span class="visually-hidden">: {{ match }}</span>
         </template>
-      </button>
-      <!-- A toggle: its name stays "Save for later", and its pressed state says whether the match is saved -->
-      <button
-        v-if="saveable"
-        type="button"
-        class="save"
-        :aria-pressed="saved"
-        :title="saved ? 'Saved: press to remove' : 'Save for later'"
-        @click="toggleSaved"
-      >
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
-          <path d="M6 3.5h12v17l-6-4.5-6 4.5Z" />
-        </svg>
-        <span class="visually-hidden">Save for later: {{ match }}</span>
       </button>
     </div>
   </li>
@@ -239,6 +246,7 @@ const toggleSaved = () => {
 
 .card-head time {
   flex: none;
+  margin-left: auto;
   color: var(--color-text-muted);
 }
 
@@ -263,7 +271,8 @@ const toggleSaved = () => {
 
 .card-event {
   margin: 0;
-  padding: var(--space-2) var(--space-3) 0;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
   overflow: hidden;
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
@@ -271,19 +280,12 @@ const toggleSaved = () => {
   white-space: nowrap;
 }
 
-.card-event + .card-head {
-  padding-top: var(--space-1);
-}
-
 /* Watch VOD and Mark watched share the row; Save keeps a square of its own */
 .card-actions {
-  display: flex;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
   border-top: 1px solid var(--color-border-strong);
-}
-
-.card-actions > * {
-  flex: 1 1 0;
-  min-width: 0;
 }
 
 .vod,
@@ -455,16 +457,19 @@ summary.vod::-webkit-details-marker {
   text-align: center;
 }
 
+/* The head's last cell, edge to edge: its height is the head's, so showing it moves nothing */
 .save {
   display: flex;
-  flex: 0 0 3rem;
+  flex: none;
+  align-self: stretch;
   align-items: center;
   justify-content: center;
-  min-height: 3rem;
+  width: 2.75rem;
+  margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-3)) calc(-1 * var(--space-2)) 0;
   padding: 0;
   border: 0;
   border-left: 1px solid var(--color-border-strong);
-  background: var(--color-surface);
+  background: transparent;
   color: var(--color-text-muted);
   cursor: pointer;
   touch-action: manipulation;
@@ -480,6 +485,10 @@ summary.vod::-webkit-details-marker {
 .save:hover {
   background: var(--color-surface-raised);
   color: var(--color-text);
+}
+
+.save-pending {
+  visibility: hidden;
 }
 
 .save:focus-visible {

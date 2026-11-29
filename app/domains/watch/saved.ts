@@ -14,7 +14,7 @@ export const SAVED_KEY = 'pcesports-saved';
  */
 export const SAVED_DAYS = KEEP_DAYS;
 
-/** How many saved replays are kept, the newest saved: an entry stays until the visitor removes it. */
+/** How many saved replays are kept, the newest saved: one more save drops the oldest. Nothing else removes an entry. */
 export const SAVED_LIMIT = 100;
 
 /** One saved replay, as storage holds it. */

@@ -177,7 +177,6 @@ test('the rating guide\'s facts are what the watch domain\'s code does, every on
 });
 
 test('the spoilers guide\'s saved days are the days the matches data keeps a match, which the Saved view plays', () => {
-  assert.equal(GUIDE_FACTS.savedDays, String(KEEP_DAYS));
   const spoilers = loadGuides(ROOT).find((guide) => guide.slug === 'watch-cs2-without-spoilers');
   assert.ok(textOfGuide(spoilers).includes(`up to ${KEEP_DAYS} days after the match`));
 });

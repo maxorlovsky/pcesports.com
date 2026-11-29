@@ -12,6 +12,8 @@ on `matches`.
   - `dueForRefresh`, `applyRefresh`, `pruneUploads`: the refresh and how long uploads are kept.
   - `CHANNELS_LIST`, `VOD_CHANNELS`, `HIGHLIGHT_CHANNELS`, `POLLED_CHANNELS` (both, the ones the job reads); the types
     `VodLink`, `HighlightLink`, `Upload`, `Channel`.
+  - `VODS_DATA`: where `data/vods.json` sits, for the data job and the build (the `watch` domain's Saved view plays its
+    current links).
 - `channels.json`: the whitelist, with how each channel was verified (`docs/feasibility/cs2-data-and-vods.md`,
   section 2). `aliases.json`: team spellings organisers use that PandaScore's names miss, by PandaScore team slug.
 - `data/vods.json`: not in the code branches. The data job publishes it on the `data` branch, and
