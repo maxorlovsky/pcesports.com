@@ -40,6 +40,7 @@ const hideWatched = ref(false);
 const listed = computed(() => (entries.value ?? []).map((entry) => entry.matchId));
 const watchedListed = computed(() => watchedCount(listed.value, watched.value));
 const isShown = (entry: ShownEntry) => !(hideWatched.value && watched.value.has(entry.matchId));
+const anyShown = computed(() => (entries.value ?? []).some(isShown));
 const hideWatchedButton = ref<HTMLButtonElement[]>([]);
 
 // A card that "Hide watched" takes away takes the focus with it: it goes to the next card still shown, or the one
@@ -142,7 +143,7 @@ const promises = [
               </svg>
               Hide teams
             </button>
-            <p v-else class="shortlist-hint">Tap a crest to reveal one team</p>
+            <p v-else-if="anyShown" class="shortlist-hint">Tap a crest to reveal one team</p>
           </div>
         </div>
 
