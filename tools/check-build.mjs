@@ -3,37 +3,142 @@
 //   node tools/check-build.mjs <dir>
 // Each page must carry its content in the HTML itself (readable with JavaScript off) and its SEO tags; the sitemap
 // must list exactly the indexable pages, at the canonical host; nothing of the old site may come back; no page's HTML
-// may load Google's analytics tag, which waits for the visitor's "Accept"; and no result of a match the home page lists
-// (score, winner, map count) may be anywhere in it (AGENTS.md, "No spoilers").
+// may load Google's analytics tag, which waits for the visitor's "Accept"; no result of a match the Watch page lists
+// (score, winner, map count) may be anywhere in it (AGENTS.md, "No spoilers"); and the Watch page may name a listed
+// match's team, by its name or its crest, only inside that team's own closed disclosure.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { tokenizer } from 'acorn';
 import { decodeHTML } from 'entities';
 import { loadGuides, textOf } from '../app/domains/guides/index.ts';
+import { crestOf } from '../app/domains/watch/index.ts';
 import { MATCHES_FILE, WATCH_FILE } from './data-job/job.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..');
 
 const SITE_URL = 'https://www.pcesports.com';
 
-/** The guides' pages: the list, with every guide's title and description, and each guide, with every block of its body. */
+/** The guides' pages: the list, with every guide's title, and each guide, with every block of its body. */
 export function guidePages(root = ROOT) {
   const guides = loadGuides(root);
   const texts = (blocks) => blocks.flatMap((block) => ('items' in block ? block.items : [block.inlines]).map(textOf));
   return [
-    { file: 'guides.html', path: '/guides', text: guides.flatMap((guide) => [guide.title, guide.description]) },
+    { file: 'guides.html', path: '/guides', text: guides.map((guide) => guide.title) },
     ...guides.map((guide) => ({ file: `guides/${guide.slug}.html`, path: `/guides/${guide.slug}`, text: texts(guide.blocks) })),
   ];
 }
 
 /** Each page the build must have: its file, its path, and the text (one or several) its HTML must hold without JavaScript. */
 export const PAGES = [
-  { file: 'index.html', path: '/', text: 'What should I watch?' },
+  // `/` shows the Watch page, whose one address is `/watch`
+  { file: 'index.html', path: '/watch', text: 'What should I watch?' },
+  { file: 'watch.html', path: '/watch', text: 'What should I watch?' },
   { file: 'privacy.html', path: '/privacy', text: 'What we collect' },
   { file: '404.html', path: null, text: 'This page is not here' },
   ...guidePages(),
 ];
+/** The files of the Watch page (`/watch`, and `/` that shows it), whose teams wait for a tap. */
+const WATCH_PAGES = PAGES.filter((page) => page.path === '/watch').map((page) => page.file);
+
+const hasClass = (attributes, name) => new RegExp(`\\sclass="(?:[^"]*\\s)?${name}(?:\\s[^"]*)?"`).test(attributes);
+/** An `open` attribute, not the word in another attribute's value. */
+const isOpen = (attributes) => /\sopen(?:[\s=]|$)/i.test(attributes.replace(/"[^"]*"|'[^']*'/g, '""'));
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** A `<details class="side">` and its parts: what its `<summary>` shows, and the hidden part after it. */
+const SIDE = /<details\b([^>]*)>((?:(?!<\/details>)[\s\S])*?<\/summary>)?([\s\S]*?)<\/details>/g;
+
+/**
+ * The listed teams `html` names, as text or in the attributes a reader or a screen reader gets, longest names first,
+ * so "Team Falcons" doesn't count "Falcons" as well. Names match whole and in their own case: a word of the page's copy
+ * that a team's name contains doesn't count.
+ */
+function teamsIn(html, names) {
+  let text = decode(`${html.replace(/<[^>]+>/g, ' ')} ${[...html.matchAll(TEXT_ATTRIBUTES)].map((match) => match[3]).join(' ')}`);
+  const found = [];
+  for (const name of [...names].sort((a, b) => b.length - a.length)) {
+    const pattern = new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(name)}(?![\\p{L}\\p{N}])`, 'gu');
+    if (!pattern.test(text)) continue;
+    found.push(name);
+    text = text.replace(pattern, ' ');
+  }
+  return found;
+}
+
+/**
+ * Text as an address in it reaches the server, reduced to letters, digits and dots: HTML entities and percent-encoding
+ * written out, and CSS escapes too when `css` (a URL reads a backslash as a slash, CSS as an escape), any separator
+ * dropped, so `/art/crests/mouz.svg`, `art/crests/%6douz.svg` and `art\\2f crests\\2f mouz.svg` all read
+ * `artcrestsmouz.svg`.
+ */
+const addressKey = (text, css) => {
+  const plain = decodeHTML(text).replace(/%([0-9a-f]{2})/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+  const unescaped = css ? plain.replace(/\\([0-9a-f]{1,6})\s?/gi, (_, hex) => String.fromCodePoint(Math.min(parseInt(hex, 16), 0x10ffff))) : plain;
+  return unescaped.toLowerCase().replace(/[^a-z0-9.]/g, '');
+};
+
+/**
+ * The listed teams' crests, each by its file's key (`crestsmouz.svg`, whatever the address around it) with the listed
+ * names it shows: a crest tells the team as its name does. `crestSrc` gives a team's crest as the page finds it.
+ */
+export function listedCrests(entries, crestSrc = (team) => crestOf(team)?.src) {
+  const crests = new Map();
+  for (const name of new Set(entries.flatMap((entry) => entry.teams ?? []))) {
+    const src = crestSrc(name);
+    if (!src) continue;
+    const key = addressKey(src.replace(/^.*?(?=crests\/)/, ''), false);
+    crests.set(key, [...(crests.get(key) ?? []), name]);
+  }
+  return crests;
+}
+
+/** The listed crests `text` refers to, anywhere and however written (an image, a preload, a style's url()). */
+function crestsIn(text, crests) {
+  const keys = [addressKey(text, false), addressKey(text, true)];
+  return [...crests].filter(([file]) => keys.some((key) => key.includes(file))).map(([, teams]) => teams);
+}
+
+/**
+ * What a Watch page shows of the listed teams before the click, as problems: a team's side open from the start, a team
+ * named or its crest shown anywhere but in a closed side's hidden part (what follows its `<summary>`), and a side whose
+ * hidden part shows anything but its own team, by name or crest (its card's match, read from the card's VOD link, first
+ * team on the first side). A side the check can't tie to a listed match's card is a problem too, so a change to the
+ * card's markup can't turn the check off. Scripts and styles are left out: the payload carries the names for the tap,
+ * as the page's HTML does; a style block counts for crests, which a stylesheet can show. The build's CSS files are
+ * read for crests too (`checkBuild`).
+ */
+export function revealProblems(html, entries, crests = listedCrests(entries)) {
+  const names = [...new Set(entries.flatMap((entry) => entry.teams ?? []))];
+  const byVideo = new Map(entries.map((entry) => [entry.videoId, entry]));
+  const page = html.replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ');
+  const problems = [];
+  if ([...page.matchAll(SIDE)].some((side) => hasClass(side[1], 'side') && isOpen(side[1]))) problems.push('a team\'s side is open before the click');
+  const shown = page.replace(SIDE, (side, attributes, summary = '') => (hasClass(attributes, 'side') && !isOpen(attributes) ? `<details${attributes}>${summary}</details>` : side));
+  for (const team of teamsIn(shown, names)) problems.push(`names ${team} before the click, outside its own closed side`);
+  const styles = [...html.matchAll(/<style[\s\S]*?<\/style>/g)].map((match) => match[0]).join(' ');
+  for (const teams of crestsIn(`${shown} ${styles}`, crests)) problems.push(`shows ${teams.join(' / ')}'s crest before the click, outside its own closed side`);
+  const allSides = [...page.matchAll(SIDE)].filter((side) => hasClass(side[1], 'side')).length;
+  let checked = 0;
+  for (const card of page.matchAll(/<li\b([^>]*)>([\s\S]*?)<\/li>/g)) {
+    if (!hasClass(card[1], 'card')) continue;
+    const entry = byVideo.get(card[2].match(/[?&;]v=([\w-]+)/)?.[1]);
+    if (!entry) continue;
+    const sides = [...card[2].matchAll(SIDE)].filter((side) => hasClass(side[1], 'side'));
+    checked += sides.length;
+    if (sides.length !== entry.teams.length) problems.push(`the card of ${entry.event}, ${entry.stage} has ${sides.length} team sides, not ${entry.teams.length}`);
+    sides.forEach((side, index) => {
+      const own = entry.teams[index];
+      const revealed = teamsIn(side[3], names);
+      if (revealed.length !== 1 || revealed[0] !== own) problems.push(`a side of ${entry.event}, ${entry.stage} reveals ${revealed.join(' and ') || 'no team'}, not only ${own}`);
+      for (const teams of crestsIn(side[3], crests)) {
+        if (!teams.includes(own)) problems.push(`a side of ${entry.event}, ${entry.stage} shows ${teams.join(' / ')}'s crest, not ${own}'s`);
+      }
+    });
+  }
+  if (checked < allSides) problems.push(`${allSides - checked} of ${allSides} team sides sit in no card (li.card with its VOD link) of a listed match: the check can't tell whose they are`);
+  return problems;
+}
+
 /** What the old site had and the new one must not: the deleted Twitter account, the LoL background, the icon font. */
 const BANNED = [/(twitter|x)\.com\/pcesports/i, /icomoon/i, /bg\.jpg/i, /fonts\.googleapis\.com/i];
 /**
@@ -224,6 +329,9 @@ export function checkBuild(dir, { data = buildData() } = {}) {
       if (canonical !== expected) problem(`${file}: canonical is ${canonical ?? 'missing'}, expected ${expected}`);
       if (attr(html, /<meta property="og:url" content="([^"]+)"/) !== expected) problem(`${file}: og:url is not ${expected}`);
       if (/<meta name="robots" content="[^"]*noindex/.test(html)) problem(`${file}: noindex on an indexable page`);
+      if (WATCH_PAGES.includes(file)) {
+        for (const message of revealProblems(html, data.entries)) problem(`${file}: ${message}`);
+      }
     } else {
       if (canonical) problem(`${file}: the 404 page has a canonical URL`);
       if (!/<meta name="robots" content="noindex"/.test(html)) problem(`${file}: the 404 page is not noindex`);
@@ -234,7 +342,7 @@ export function checkBuild(dir, { data = buildData() } = {}) {
   if (!existsSync(sitemapFile)) problem('sitemap.xml is missing');
   else {
     const listed = [...readFileSync(sitemapFile, 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]).sort();
-    const expected = PAGES.filter((page) => page.path).map((page) => `${SITE_URL}${page.path}`).sort();
+    const expected = [...new Set(PAGES.filter((page) => page.path).map((page) => `${SITE_URL}${page.path}`))].sort();
     if (JSON.stringify(listed) !== JSON.stringify(expected)) problem(`sitemap.xml lists ${listed.join(', ') || 'nothing'}, expected ${expected.join(', ')}`);
   }
   const robotsFile = join(dir, 'robots.txt');
@@ -242,6 +350,7 @@ export function checkBuild(dir, { data = buildData() } = {}) {
   else if (!readFileSync(robotsFile, 'utf8').includes(`Sitemap: ${SITE_URL}/sitemap.xml`)) problem('robots.txt does not name the sitemap');
   if (!existsSync(join(dir, 'og.png'))) problem('og.png, the Open Graph image, is missing');
 
+  const crests = listedCrests(data.entries);
   const { leaks, missing } = spoilers(data);
   for (const id of missing) problem(`the watch list holds match ${id}, which the matches data lacks: its result can't be checked`);
   for (const path of files(dir)) {
@@ -252,6 +361,8 @@ export function checkBuild(dir, { data = buildData() } = {}) {
     for (const pattern of BANNED) if (pattern.test(content)) problem(`${name}: matches ${pattern}, which the new site dropped`);
     if (name.endsWith('.html') && GOOGLE_TAG.test(content)) problem(`${name}: names Google's analytics tag, which only loads after "Accept"`);
     if (!/\.(html|js|json|css)$/.test(name)) continue;
+    // A stylesheet the Watch page loads could show a crest before the click
+    if (name.endsWith('.css')) for (const teams of crestsIn(content, crests)) problem(`${name}: shows ${teams.join(' / ')}'s crest, which only a revealed side may show`);
     const { data, code, values, text } = parts(name, content);
     const key = data.match(RESULT_KEY) ?? code.match(RESULT_KEY_IN_CODE);
     if (key) problem(`${name}: holds a match result field (${key[0].trim()}), a spoiler`);

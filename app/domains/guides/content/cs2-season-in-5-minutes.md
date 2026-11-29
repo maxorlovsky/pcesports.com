@@ -1,6 +1,7 @@
 ---
 title: The CS2 season: Majors, organisers and key events
 description: A short guide to the CS2 season: who runs the tournaments, why Majors and Tier 1 events matter, and when the season peaks. As of November 2026.
+category: Competition
 order: 5
 ---
 **The short answer:** the CS2 season runs almost all year, with two Majors as its high points. Organisers run those events under Valve's own rules. ESL, BLAST, PGL, StarLadder and a few others run the other big tournaments. Events carry more weight when the best-ranked teams play and they offer more prize money. Valve's ranking rewards wins over strong teams and wins at events with larger prize pools more heavily.
@@ -62,6 +63,6 @@ You can follow the season without watching every event. Use these as starting po
 - **Start with the Majors.** Two events a year bring the strongest teams of every region together.
 - **Look for Tier 1 events.** They invite the best-ranked teams of the global list or of a region's list.
 - **Catch up with VODs.** Several organisers post full matches on YouTube. [Official CS2 VODs: where to watch full matches](/guides/where-to-watch-official-cs2-vods) lists them and their channels.
-- **Use the match list.** "What should I watch?" on the [home page](/) selects finished matches to watch without revealing who won.
+- **Use the match list.** "What should I watch?" on the [Watch page](/watch) selects finished matches to watch without revealing who won.
 
 If you have been away from the game for a while, [CS2 basics: what changed since CS:GO](/guides/cs2-basics-for-returning-viewers) covers what changed.

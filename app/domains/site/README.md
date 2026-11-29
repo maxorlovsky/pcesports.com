@@ -4,18 +4,22 @@ What every page shares, and the pages that belong to no other domain. It is the 
 depend on it, and it depends on none.
 
 - `index.ts` (plain TypeScript, for the app, the server and Node scripts): `SITE_URL` (the canonical
-  `https://www.pcesports.com`), `SITE_NAME`, `CONTACT_EMAIL`, `absoluteUrl`, `SITEMAP_PATHS` (the home page and this
-  domain's pages; a new page here adds its path) and `sitemapXml(paths)`, which `server/routes/sitemap.xml.ts` gives
-  these and the guides' (`guides` domain, `guidePaths`), and `DATA_CREDITS`, the credits the footer shows (a domain
-  whose pages show third-party data adds its credit here: `Source: PandaScore` today).
+  `https://www.pcesports.com`), `SITE_NAME`, `CONTACT_EMAIL`, `absoluteUrl`, `SITEMAP_PATHS` (the Watch page's `/watch`
+  and this domain's pages; a new page here adds its path; `/` shows the Watch page under that address, so it stays out)
+  and `sitemapXml(paths)`, which `server/routes/sitemap.xml.ts` gives these and the guides' (`guides` domain,
+  `guidePaths`), and `DATA_CREDITS`, the credits the footer shows (a domain whose pages show third-party data adds its
+  credit here: `Source: PandaScore` today).
   It also exports the consent rules (`analytics.ts`): `analyticsController`, which decides when the tag loads, stops
   and counts a page, the stored choice's parser, and which cookies a withdrawal deletes (`tests/site.test.mjs`).
 - `ui/index.ts` (the app only): `usePageSeo`, which every page's content calls once for its title, description,
   canonical URL and Open Graph tags (`noindex` for the error page).
 - `views/`: what the shell renders, one file each: `SiteLayout` (`app/layouts/default.vue`), `PrivacyPage`
-  (`app/pages/privacy.vue`) and `ErrorPage` (`app/error.vue`). The home page is the `watch` domain's.
-- Internal: `site.ts`, `analytics.ts`, `ui/SiteHeader.vue`, `ui/SiteFooter.vue`, `ui/usePageSeo.ts`, and the
-  analytics consent: `ui/ConsentBanner.vue` (in the layout, after the footer) and `ui/useAnalyticsConsent.ts`.
+  (`app/pages/privacy.vue`) and `ErrorPage` (`app/error.vue`). The Watch page (`/watch` and `/`) is the `watch`
+  domain's.
+- Internal: `site.ts`, `analytics.ts`, `ui/SiteHeader.vue` (the wordmark, "CS2" as text, and the Watch and Guides tabs,
+  each current on its own pages: Watch on `/` and `/watch`, Guides on `/guides` and every guide), `ui/SiteFooter.vue`,
+  `ui/usePageSeo.ts`, and the analytics consent: `ui/ConsentBanner.vue` (in the layout, after the footer) and
+  `ui/useAnalyticsConsent.ts`.
 
 Analytics: Google Analytics (GA4) counts page views, and only after the visitor's "Accept" in the banner. The choice is
 kept in `localStorage`; the banner and the footer's "Cookie settings" render only after mount, so no page's HTML holds
@@ -32,7 +36,7 @@ streams, the web stream shows "Enhanced measurement" off with "Measuring: Page v
 on" for user-provided data collection. Don't go by the `gtag.js` Google serves for the ID: 40 minutes after both were
 switched off it still listed every enhanced-measurement flag as `true` (`"vtp_enableScroll":true` and the rest); whether
 it catches up later is unknown. After a deploy, GA's Realtime report shows what arrives. Accept on the home page, follow
-the footer's "Privacy" link, scroll that page to the bottom, go back to the home page (the header's link or the
+the footer's "Privacy" link, scroll that page to the bottom, go back to the Watch page (the header's Watch tab or the
 browser's back button), and last click the footer's outbound "Source: PandaScore" link. Read Realtime while it shows one
 user in the last 30 minutes (yours, with no earlier run of this check in that time: it counts every visitor): it should
 show 3 `page_view` events (besides GA's own `first_visit`, `session_start` and `user_engagement`), and no `scroll` or

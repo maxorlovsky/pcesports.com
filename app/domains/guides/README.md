@@ -12,11 +12,11 @@ Short, evergreen guides for people who don't follow every match: `/guides` lists
   The views import `load.ts`'s `findGuide` and `guideSummaries` themselves.
 - `views/GuidesIndexPage.vue` (`app/pages/guides/index.vue`) and `views/GuidePage.vue` (`app/pages/guides/[slug].vue`):
   the list and a guide. Both read the guides at build time, on the server only (`useAsyncData` with
-  `import.meta.server`, as the home page reads its list), so the files and `load.ts` never reach the browser, and the
+  `import.meta.server`, as the Watch page reads its list), so the files and `load.ts` never reach the browser, and the
   list's payload holds no guide's body.
 - `ui/GuideBody.vue` and `ui/GuideText.vue`: a guide's blocks as HTML, through Vue's templates (no `v-html`).
-- `content/<slug>.md`: one file per guide. The site's other pages link to `/guides`: the footer (`site`) and the home
-  page (`watch`), below the list.
+- `content/<slug>.md`: one file per guide. The site's other pages link to `/guides`: the header and the footer
+  (`site`) and the Watch page (`watch`), below the list.
 
 ## Adding a guide
 
@@ -27,7 +27,8 @@ crawls the list's links) and the build check (`tools/check-build.mjs`, `guidePag
 ```md
 ---
 title: The page's h1 and title
-description: The meta description and the list's line, 50 to 160 characters.
+description: The meta description, 50 to 160 characters.
+category: Competition
 order: 5
 ---
 **The short answer:** lead with it.
@@ -46,8 +47,10 @@ A paragraph. Lines join until a blank line.
 The format is a Markdown subset: `##` and `###` headings, paragraphs, `- ` and `1. ` lists, `**bold**` and links
 (a path on the site, or `https://`). An underscore inside a word is text (`GAM3RS_X`). Anything else (an `#` heading,
 emphasis, code, HTML, images, tables, quotes) fails the build with its file and line, so a guide never renders
-differently from how it reads. The header holds `title`, `description` and `order` (the list's order, lowest first),
-each as `name: value`.
+differently from how it reads. The header holds `title`, `description`, `category` and `order`,
+each as `name: value`. `/guides` shows one column per category (`CATEGORIES` in `guides.ts`: Competition, Rankings,
+Watching CS2, in that order), each guide by its title, in its column's `order`, lowest first; a category the list has
+no column for fails the build. The description is the page's meta description; the list doesn't show it.
 
 ## Facts from the code
 

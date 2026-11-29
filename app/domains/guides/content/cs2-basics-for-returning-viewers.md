@@ -1,6 +1,7 @@
 ---
 title: CS2 basics: what changed since CS:GO
 description: Returning to CS2 after CS:GO? Catch up on rounds, overtime, money, smokes and the map pool. As of November 2026.
+category: Watching CS2
 order: 7
 ---
 **The short answer:** the core game is familiar. Two teams of five compete in rounds, with money limiting what each player can buy. For viewers, the biggest change is shorter maps, with at most 24 rounds before overtime, compared with 30 in CS:GO. Smoke grenades behave differently too, and the map pool has changed. As of November 2026, it is Ancient, Anubis, Cache, Dust II, Inferno, Mirage and Nuke.
@@ -66,4 +67,4 @@ The Majors have changed too. [CS2 Majors explained: format, invitations and stag
 
 ## Ready to watch
 
-These basics are enough to follow a match again. To choose one, use "What should I watch?" on the [home page](/). For ways to avoid learning the result before you watch, see [Watch CS2 VODs without spoilers](/guides/watch-cs2-without-spoilers).
+These basics are enough to follow a match again. To choose one, use "What should I watch?" on the [Watch page](/watch). For ways to avoid learning the result before you watch, see [Watch CS2 VODs without spoilers](/guides/watch-cs2-without-spoilers).

@@ -25,7 +25,7 @@ request into dev or master (`.github/workflows/ci.yml`), except the nginx one.
 | `npm run lint` | ESLint (TypeScript, Vue) and Stylelint (CSS, Vue styles) |
 | `npm run typecheck` | `vue-tsc` through `nuxt typecheck` |
 | `npm test` | `tests/`, with Node's test runner: the architecture rules (`docs/architecture.md`), AGENTS.md's size, the build folder in a scratch copy (`nuxt.config.ts`), the build check, the deploy script, the `site` domain's consent rules, the `matches`, `vods` and `watch` rules, the guides (their format, length, typography, the rating guide's facts, and no spoiler the build check reads), the data job (against fake APIs and a scratch origin) and the release (its version rules, and the CI workflow's release, merge-back and deploy jobs, their steps run on a scratch origin) |
-| `npm run generate` then `npm run check:build` | each page's content is in its HTML (readable with JavaScript off; the guides' pages are read from `app/domains/guides/content/`), its title, description, canonical URL and Open Graph tags, the sitemap and robots.txt, nothing of the old site, no Google analytics tag in a page's HTML, and no result of a listed match (a result field, a winner's id or name, a map length, a score or map count in a page or a script's strings) (`tools/check-build.mjs`) |
+| `npm run generate` then `npm run check:build` | each page's content is in its HTML (readable with JavaScript off; the guides' pages are read from `app/domains/guides/content/`), its title, description, canonical URL and Open Graph tags, the sitemap and robots.txt, nothing of the old site, no Google analytics tag in a page's HTML, no result of a listed match (a result field, a winner's id or name, a map length, a score or map count in a page or a script's strings), and no listed team on the Watch page, by name or crest, shown before the click or in another team's side (`tools/check-build.mjs`) |
 | `npm run nginx:test` | `tools/nginx/nginx.prod.conf` in a throwaway nginx: its TLS rules (see "On max-cloud"), `nginx -t`, then the answers of the pages, the redirects to www, the old URLs, Let's Encrypt's challenge and the three headers of every HTTPS 2xx and 3xx answer (`tools/nginx/test.sh`). Needs nginx, so it runs on the factory machine, not in CI |
 
 ## Where things are
@@ -38,7 +38,7 @@ request into dev or master (`.github/workflows/ci.yml`), except the nginx one.
     privacy and 404 pages' content.
   - `matches` and `vods`: the CS2 matches from PandaScore and their official VODs, which the data job keeps current
     (see "Data job").
-  - `watch`: the after-match rating and the "What should I watch?" list the data job writes, and the home page that
+  - `watch`: the after-match rating and the "What should I watch?" list the data job writes, and the Watch page that
     shows it (its `README.md` has the formula and the no-spoiler rules).
   - `guides`: the guides, one Markdown file each in `app/domains/guides/content/`, at `/guides` and `/guides/<slug>`
     (its `README.md`: adding a guide, the format, the rules every guide keeps). `docs/guides-sources.md` lists the
@@ -46,10 +46,11 @@ request into dev or master (`.github/workflows/ci.yml`), except the nginx one.
 - `app/app.vue`, `app/pages/`, `app/layouts/`, `app/error.vue`, `server/routes/`: the thin shell Nuxt needs in fixed
   places; each file renders or serves one domain's view or function.
 - `app/assets/css/tokens.css`: the design tokens (colours, type, spacing, radii) as CSS variables, which components
-  take their colours, fonts and spacing from. The brand colours are `--color-main` `#5587e4` and `--color-secondary` `#e5dc2d`, on black.
+  take their colours, fonts and spacing from: the approved Watch design's orange, `--color-main` `#ffad57`, on navy
+  `#0b101a`, Inter for text and Barlow Condensed (SIL Open Font License, self-hosted) for headings.
 - `server/routes/sitemap.xml.ts`: prerendered into `sitemap.xml` at build time.
-- `public/`: copied as is: the logo, the favicon, `robots.txt` and `og.png`, the Open Graph image
-  (`tools/og-image.mjs` renders it).
+- `public/`: copied as is: the logo, the favicon, `robots.txt`, `og.png`, the Open Graph image
+  (`tools/og-image.mjs` renders it), and `art/crests/`, the teams' icons (the `watch` domain's README, "Artwork").
 - `tools/nginx/`: production's vhost and the old URLs' redirects (`docs/old-urls.md`).
 - `tools/deploy/`: the deploy and its SSH forced command. `tools/data-job/`: the data job, and `pull.mjs`, which puts
   the data branch's files in place for a build. `tools/release/`: the next release's version (see "Releasing").
@@ -99,7 +100,7 @@ Each run:
 4. reads the new uploads of each whitelisted VOD channel through its uploads playlist, re-reads the uploads it first saw
    live, re-checks the whitelist once a day, refreshes every linked video weekly, and links each match to its VOD
    (`app/domains/vods/README.md`, "The matcher"; a run whose PandaScore read failed links nothing new);
-5. rates the finished matches of the last 7 days that have a VOD, for the home page's list
+5. rates the finished matches of the last 7 days that have a VOD, for the Watch page's list
    (`app/domains/watch/README.md`): the team ratings are replayed from a year of PandaScore's tier s and a results,
    which the state folder keeps. The first run reads that year (about a dozen requests), and a run after the job was
    off longer than the 3 days each run reads catches up on the stretch it missed; until such a read succeeds the list
@@ -125,7 +126,7 @@ them (no reflog holds them), so old YouTube ids don't linger in `.git`. Both dep
 build without it.
 
 **What it stores.** Committed: the matches (PandaScore's data, credited "Source: PandaScore" wherever shown), per
-match, YouTube's video and channel ids, and the home page's list (`watch.json`: what the page shows, with the video id
+match, YouTube's video and channel ids, and the Watch page's list (`watch.json`: what the page shows, with the video id
 and no result). On the machine only, in `state.json`: each upload's title, publish time and length, kept 14 days after
 they were last read, when each linked video was last refreshed, and a year of tier s and a results for the team
 ratings. `report.md` gives the list's count per label, and lists the finished matches with no VOD 12 hours after their

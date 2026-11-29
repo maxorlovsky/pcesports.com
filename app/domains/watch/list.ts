@@ -1,4 +1,4 @@
-// The list the home page shows, as the data job writes it (data/watch.json): finished tier-1 matches with an official
+// The list the Watch page shows, as the data job writes it (data/watch.json): finished tier-1 matches with an official
 // VOD, in order, each with what the page shows and nothing else. No score, winner, map count, rating or stakes goes
 // in it: the build ships what it reads from here.
 import { eventOf, startOf } from '../matches/index.ts';

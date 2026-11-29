@@ -25,11 +25,12 @@ function page({ title = 'A page', path, body, noindex = false }) {
 function build(change = {}, data = { matches: [], entries: [] }) {
   dir = mkdtempSync(join(tmpdir(), 'pce-build-'));
   const files = {
-    'index.html': page({ path: '/', body: '<h2>What should I watch?</h2>' }),
+    'index.html': page({ path: '/watch', body: '<h2>What should I watch?</h2>' }),
+    'watch.html': page({ path: '/watch', body: '<h2>What should I watch?</h2>' }),
     'privacy.html': page({ path: '/privacy', body: '<h2>What we collect</h2>' }),
     '404.html': page({ body: '<h1>This page is not here</h1>', noindex: true }),
     ...Object.fromEntries(GUIDE_PAGES.map((guide) => [guide.file, page({ path: guide.path, body: [guide.text].flat().map((text) => `<h2>${text.replace(/"/g, '&quot;')}</h2>`).join('') })])),
-    'sitemap.xml': `<urlset>${['/', '/privacy', ...GUIDE_PAGES.map((guide) => guide.path)].map((path) => `<url><loc>${SITE}${path}</loc></url>`).join('')}</urlset>`,
+    'sitemap.xml': `<urlset>${['/watch', '/privacy', ...GUIDE_PAGES.map((guide) => guide.path)].map((path) => `<url><loc>${SITE}${path}</loc></url>`).join('')}</urlset>`,
     'robots.txt': `User-agent: *\nSitemap: ${SITE}/sitemap.xml\n`,
     'og.png': 'png',
     '_nuxt/app.js': 'console.log(1)',
@@ -51,12 +52,14 @@ test('a whole build passes', () => {
 
 const broken = [
   ['a missing page', { 'privacy.html': null }, /privacy\.html is missing/],
-  ['content built by a script only', { 'index.html': page({ path: '/', body: '<div id="app"></div>' }) }, /"What should I watch\?" is not in its HTML/],
-  ['content only in an inline script', { 'index.html': page({ path: '/', body: '<script>window.data = "What should I watch?"</script>' }) }, /"What should I watch\?" is not in its HTML/],
+  ['content built by a script only', { 'index.html': page({ path: '/watch', body: '<div id="app"></div>' }) }, /"What should I watch\?" is not in its HTML/],
+  ['content only in an inline script', { 'index.html': page({ path: '/watch', body: '<script>window.data = "What should I watch?"</script>' }) }, /"What should I watch\?" is not in its HTML/],
   ['a wrong canonical', { 'privacy.html': page({ path: '/privacy/', body: 'What we collect' }) }, /canonical is .*\/privacy\/, expected/],
-  ['a page without a title', { 'index.html': page({ path: '/', body: 'What should I watch?' }).replace(/<title>.*<\/title>/, '') }, /index\.html: no <title>/],
+  ['a page without a title', { 'index.html': page({ path: '/watch', body: 'What should I watch?' }).replace(/<title>.*<\/title>/, '') }, /index\.html: no <title>/],
   ['an indexable 404 page', { '404.html': page({ body: 'This page is not here' }) }, /the 404 page is not noindex/],
   ['a noindex page', { 'privacy.html': page({ path: '/privacy', body: 'What we collect', noindex: true }) }, /noindex on an indexable page/],
+  ['a home page with its own address', { 'index.html': page({ path: '/', body: 'What should I watch?' }) }, /index\.html: canonical is .*\.com\/, expected .*\/watch/],
+  ['a sitemap that lists the home page too', { 'sitemap.xml': `<urlset>${['/', '/watch', '/privacy', ...GUIDE_PAGES.map((guide) => guide.path)].map((path) => `<url><loc>${SITE}${path}</loc></url>`).join('')}</urlset>` }, /sitemap\.xml lists/],
   ['a sitemap missing a page', { 'sitemap.xml': `<urlset><url><loc>${SITE}/</loc></url></urlset>` }, /sitemap\.xml lists/],
   ['a missing guide', { [FIRST_GUIDE.file]: null }, new RegExp(`${FIRST_GUIDE.file} is missing`)],
   ['a guide without its body', { [FIRST_GUIDE.file]: page({ path: FIRST_GUIDE.path, body: '<div id="app"></div>' }) }, /is not in its HTML/],
@@ -66,7 +69,7 @@ const broken = [
   ['the Twitter link', { '_nuxt/app.js': 'href="https://twitter.com/pcesports"' }, /twitter/],
   ['the icon font', { '_nuxt/app.css': '@font-face{font-family:icomoon}' }, /icomoon/],
   ['a source map', { '_nuxt/app.js.map': '{}' }, /a source map/],
-  ['the analytics tag in a page', { 'index.html': page({ path: '/', body: '<h2>What should I watch?</h2><script async src="https://www.googletagmanager.com/gtag/js?id=G-1"></script>' }) }, /index\.html: names Google's analytics tag/],
+  ['the analytics tag in a page', { 'index.html': page({ path: '/watch', body: '<h2>What should I watch?</h2><script async src="https://www.googletagmanager.com/gtag/js?id=G-1"></script>' }) }, /index\.html: names Google's analytics tag/],
   ['a page view sent from a page', { 'privacy.html': page({ path: '/privacy', body: '<h2>What we collect</h2><script>gtag(\'config\', \'G-1\')</script>' }) }, /privacy\.html: names Google's analytics tag/],
 ];
 for (const [name, change, expected] of broken) {
@@ -81,27 +84,33 @@ const LISTED = {
   matches: [{ id: 7, teams: [{ id: 3240, name: 'MOUZ' }, { id: 3216, name: 'Natus Vincere' }], winnerId: 3240, score: [2, 1], bestOf: 3, mapSeconds: [3125, 2710, 3962] }],
   entries: [{ matchId: 7, start: '2026-11-02T02:00:00Z', event: 'IEM Beijing 2026', stage: 'Playoffs · Semifinal 1', teams: ['MOUZ', 'Natus Vincere'], label: 'Must watch', videoId: 'v7' }],
 };
-const listedPage = (body) => page({
-  path: '/',
-  body: '<h2>What should I watch?</h2><p>IEM Beijing 2026</p><p>Playoffs · Semifinal 1</p><time datetime="2026-11-02">Mon 2 Nov</time>'
-    + '<details><summary>Show teams</summary>MOUZ vs Natus Vincere</details>'
-    + `<a aria-label="Watch the VOD: IEM Beijing 2026, Playoffs · Semifinal 1, on YouTube" href="https://www.youtube.com/watch?v=v7">Watch the VOD</a>${body}`,
+/** The Watch page's card of match 7: each side's hidden part as given. */
+const card = (first = 'M MOUZ', second = 'NV Natus Vincere', open = '') => '<ol><li class="card top" data-v-1>'
+  + '<p>Playoffs · Semifinal 1</p><time datetime="2026-11-02">Mon 2 Nov</time>'
+  + `<details class="side side-0" data-v-2${open}><summary>? Team hidden (reveal the first team) Hide the first team</summary>${first}</details> vs `
+  + `<details class="side side-1" data-v-2><summary>? Team hidden (reveal the second team) Hide the second team</summary>${second}</details>`
+  + '<a aria-label="Watch VOD: IEM Beijing 2026, Playoffs · Semifinal 1, on YouTube" href="https://www.youtube.com/watch?v=v7">Watch VOD ↗</a></li></ol>';
+const listedPage = (body, cards = card()) => page({
+  path: '/watch',
+  body: `<h1>What should I watch?</h1><h2>IEM Beijing 2026</h2><p>1 Nov–2 Nov 2026</p><h3>Must watch · official full-match replays</h3>${cards}${body}`,
 }).replace('</head>', '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"></head>');
 
 // A bundle's own code: the router's score field, digits around a minus, `.map(` with a number, and the page's strings
 const BUNDLE = 'return{re:o,score:r};const n=e.length-2-1;t.map(e=>e*3);x(`How it works: Never the score.`,"2026-11-02")';
 
 test('a build that lists a match without its result passes, years, sizes and the router\'s own score field and all', () => {
-  // A time and a decimal around the score's digits are neither a score nor a spoiler
-  const index = listedPage('<p>Natus Vincere won their quarterfinal; winners of the week: none</p><p>Kick-off 10:2-1 slot, 1.2-1 odds, 2-1:30 runtime</p><p>© 2014-2026</p><p>3125 fans</p><p>The result: a list of matches.</p><svg><path d="M3 0-3 4 2-1z"/></svg>'
+  // A time and a decimal around the score's digits are neither a score nor a spoiler. A loser named as one is no
+  // spoiler either, on a page that may name the teams (the Watch page may not, before the tap).
+  const index = listedPage('<p>Kick-off 10:2-1 slot, 1.2-1 odds, 2-1:30 runtime</p><p>© 2014-2026</p><p>3125 fans</p><p>The result: a list of matches.</p><svg><path d="M3 0-3 4 2-1z"/></svg>'
     + '<script>window.__NUXT__={};window.__NUXT__.config={public:{},app:{baseURL:"/"}}</script>');
+  const privacy = page({ path: '/privacy', body: '<h2>What we collect</h2><p>Natus Vincere won their quarterfinal; winners of the week: none</p>' });
   // Map lengths that are also the event's year and the Open Graph image's width
   const data = { ...LISTED, matches: [{ ...LISTED.matches[0], mapSeconds: [2026, 1200, 3962] }] };
   // A CSS string that a backslash carries over a line break goes on as one word: "2-10", not a score
   const css = '.x::after{content:"Since 2-1\\\n0 BC"}';
-  assert.deepEqual(build({ 'index.html': index, '_payload.json': '[{"teams":1,"label":2},["MOUZ","Natus Vincere"],"Must watch"]', '_nuxt/app.js': BUNDLE, '_nuxt/entry.css': css }, data), []);
+  assert.deepEqual(build({ 'index.html': index, 'privacy.html': privacy, '_payload.json': '[{"teams":1,"label":2},["MOUZ","Natus Vincere"],"Must watch"]', '_nuxt/app.js': BUNDLE, '_nuxt/entry.css': css }, data), []);
   // A listed match with no number to look for: nothing to find, and no crash
-  const unnumbered = listedPage('<p data-x="1">MOUZ &#99999999;</p>');
+  const unnumbered = listedPage('<p data-x="1">IEM &#99999999;</p>');
   assert.deepEqual(build({ 'index.html': unnumbered }, { ...LISTED, matches: [{ ...LISTED.matches[0], winnerId: null, mapSeconds: [] }] }), []);
 });
 
@@ -189,6 +198,31 @@ const spoiled = [
   ['the score as values in a bundle', { '_nuxt/app.js': 'window.m={score:[2,1]}' }, /_nuxt\/app\.js: holds the score or map count of listed match 7/],
   ['the map count as a value in a bundle', { '_nuxt/app.js': 'window.m={maps:3}' }, /_nuxt\/app\.js: holds the score or map count of listed match 7/],
   ['a listed match the data lacks', { 'index.html': listedPage('') }, /the watch list holds match 8, which the matches data lacks/, { ...LISTED, entries: [...LISTED.entries, { ...LISTED.entries[0], matchId: 8 }] }],
+  ['a team in its side\'s closed part', { 'index.html': listedPage('', card('M MOUZ', 'NV Natus Vincere').replace('? Team hidden (reveal the first team)', '? MOUZ')) }, /index\.html: names MOUZ before the click/],
+  ['a side open before the click', { 'index.html': listedPage('', card('M MOUZ', 'NV Natus Vincere', ' open')) }, /index\.html: a team's side is open before the click/],
+  ['a side open before the click, its attribute in capitals', { 'index.html': listedPage('', card('M MOUZ', 'NV Natus Vincere', ' OPEN')) }, /index\.html: a team's side is open before the click/],
+  ['a side open before the click, written as open=""', { 'index.html': listedPage('', card('M MOUZ', 'NV Natus Vincere', ' open=""')) }, /index\.html: a team's side is open before the click/],
+  ['a side that reveals both teams, its card linking the video another way', { 'index.html': listedPage('', card('MOUZ vs Natus Vincere').replace('https://www.youtube.com/watch?v=v7', 'https://youtu.be/v7')) }, /index\.html: 2 of 2 team sides sit in no card/],
+  ['a side outside any card', { 'index.html': listedPage('', card().replace('<li class="card top" data-v-1>', '<li class="match">')) }, /index\.html: 2 of 2 team sides sit in no card/],
+  ['a card with one side', { 'index.html': listedPage('', card().replace(/<details class="side side-1"[\s\S]*?<\/details>/, '')) }, /index\.html: the card of IEM Beijing 2026, Playoffs · Semifinal 1 has 1 team sides, not 2/],
+  ['a side that reveals both teams', { 'index.html': listedPage('', card('MOUZ vs Natus Vincere')) }, /index\.html: a side of IEM Beijing 2026, Playoffs · Semifinal 1 reveals Natus Vincere and MOUZ, not only MOUZ/],
+  ['the sides swapped', { 'watch.html': listedPage('', card('NV Natus Vincere', 'M MOUZ')) }, /watch\.html: a side of .* reveals Natus Vincere, not only MOUZ/],
+  ['a side that reveals no team', { 'index.html': listedPage('', card('M MOUZ', 'NV')) }, /index\.html: a side of .* reveals no team, not only Natus Vincere/],
+  ['a team in a disclosure whose class only starts with side', { 'index.html': listedPage('<details class="side-note"><summary>Note</summary>MOUZ</details>') }, /index\.html: names MOUZ before the click/],
+  ['a team in the VOD link\'s name', { 'index.html': listedPage('<a aria-label="Watch VOD: MOUZ vs Natus Vincere" href="#">VOD</a>') }, /index\.html: names Natus Vincere before the click/],
+  ['a team in a tooltip', { 'index.html': listedPage('<span title="Team hidden: MOUZ">?</span>') }, /index\.html: names MOUZ before the click/],
+  ['a team on /watch', { 'watch.html': listedPage('<p>Natus Vincere</p>') }, /watch\.html: names Natus Vincere before the click/],
+  ['a team in a side that is not a team\'s disclosure', { 'index.html': listedPage('<details><summary>Details</summary>MOUZ</details>') }, /index\.html: names MOUZ before the click/],
+  ['a team\'s crest in its side\'s closed part', { 'index.html': listedPage('', card('<img src="/art/crests/mouz.svg" alt=""> MOUZ').replace('? Team hidden (reveal the first team)', '<img src="/art/crests/mouz.svg" alt=""> Team hidden (reveal the first team)')) }, /index\.html: shows MOUZ's crest before the click/],
+  ['a crest preloaded outside its side', { 'watch.html': listedPage('<link rel="preload" as="image" href="https://www.pcesports.com/art/crests/navi.svg">') }, /watch\.html: shows Natus Vincere's crest before the click/],
+  ['a crest as a style\'s image', { 'index.html': listedPage('<span style="background:url(&#x2F;art&#x2F;crests&#x2F;mouz.svg)"></span>') }, /index\.html: shows MOUZ's crest before the click/],
+  ['a crest by a relative address', { 'index.html': listedPage('', card().replace('? Team hidden (reveal the first team)', '<img src="art/crests/mouz.svg" alt=""> Team hidden (reveal the first team)')) }, /index\.html: shows MOUZ's crest before the click/],
+  ['a crest by a percent-encoded address', { 'index.html': listedPage('<img src="/art/crests/%6douz.svg" alt="">') }, /index\.html: shows MOUZ's crest before the click/],
+  ['a crest by a backslashed address', { 'index.html': listedPage('<img src="\\art\\crests\\navi.svg" alt="">') }, /index\.html: shows Natus Vincere's crest before the click/],
+  ['a crest in the page\'s style block', { 'index.html': listedPage('<style>.side-closed{background:url(/art/crests/mouz.svg)}</style>') }, /index\.html: shows MOUZ's crest before the click/],
+  ['a crest by a CSS escape', { 'index.html': listedPage('<style>.side-closed{background:url(/art\\2f crests\\2f mouz.svg)}</style>') }, /index\.html: shows MOUZ's crest before the click/],
+  ['a crest in a stylesheet', { '_nuxt/entry.css': '.side-closed .crest{background:url(../art/crests/navi.svg)}' }, /_nuxt\/entry\.css: shows Natus Vincere's crest/],
+  ['the crests swapped', { 'index.html': listedPage('', card('<img src="/art/crests/navi.svg" alt=""> MOUZ', '<img src="/art/crests/mouz.svg" alt=""> Natus Vincere')) }, /index\.html: a side of .* shows Natus Vincere's crest, not MOUZ's/],
   ['the map lengths field in the HTML', { 'index.html': listedPage('<script>window.x={"mapSeconds":[]}</script>') }, /holds a match result field \("mapSeconds":\)/],
 ];
 
@@ -211,4 +245,14 @@ test('the check reads the data the build was made from, and nothing without it',
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+test('a side may show its own team\'s crest, and any crest no listed team has', () => {
+  const crested = card('<img src="/art/crests/mouz.svg" alt=""> MOUZ', '<img src="/art/crests/navi.svg" alt=""> Natus Vincere');
+  assert.deepEqual(build({ 'index.html': listedPage('<img src="/art/crests/faze.svg" alt="">', crested) }, LISTED), []);
+});
+
+test('the word "open" in a side\'s other attributes is no open side', () => {
+  const titled = card().replace('<details class="side side-0" data-v-2', '<details class="side side-0" data-v-2 title="tap to open it"');
+  assert.deepEqual(build({ 'index.html': listedPage('', titled) }, LISTED), []);
 });

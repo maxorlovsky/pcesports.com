@@ -21,13 +21,13 @@ export default defineNuxtConfig({
   // visible (docs/architecture.md, "Auto-imports"). Vue's and Nuxt's own APIs (computed, useHead, NuxtLink) still are.
   components: { dirs: [] },
   imports: { scan: false },
-  css: ['@fontsource-variable/inter/wght.css', '~/assets/css/tokens.css', '~/assets/css/base.css'],
+  css: ['@fontsource-variable/inter/wght.css', '@fontsource/barlow-condensed/latin-700.css', '~/assets/css/tokens.css', '~/assets/css/base.css'],
   app: {
     head: {
       htmlAttrs: { lang: 'en' },
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-        { name: 'theme-color', content: '#000000' },
+        { name: 'theme-color', content: '#0b101a' },
         { name: 'color-scheme', content: 'dark' },
       ],
       link: [{ rel: 'icon', href: '/favicon.ico', sizes: '16x16' }],
@@ -37,7 +37,7 @@ export default defineNuxtConfig({
   features: { inlineStyles: true },
   nitro: {
     prerender: {
-      routes: ['/', '/privacy', '/guides', '/sitemap.xml'],
+      routes: ['/', '/watch', '/privacy', '/guides', '/sitemap.xml'],
       crawlLinks: true,
       failOnError: true,
       // `privacy.html`, not `privacy/index.html`: nginx serves `/privacy` without a trailing-slash redirect.

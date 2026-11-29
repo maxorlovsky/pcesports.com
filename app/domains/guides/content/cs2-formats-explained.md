@@ -1,6 +1,7 @@
 ---
 title: CS2 formats explained: best-of-3, Swiss and brackets
 description: Best-of-1, best-of-3 and best-of-5, Swiss stages, groups, single and double elimination, and the round names on match cards.
+category: Competition
 order: 3
 ---
 **The short answer:** a CS2 match is played over a set of maps. The team that wins more maps wins the match. Tournaments group matches into stages. An opening group or Swiss stage gives each team more than one chance. A final bracket decides the title, and losing there often means elimination.

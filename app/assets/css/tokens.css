@@ -3,30 +3,35 @@
  * than repeating a value, so the site is restyled in one place.
  */
 :root {
-  /* Brand */
-  --color-main: #5587e4;
-  --color-main-strong: #7aa3f0;
-  --color-main-soft: rgba(85, 135, 228, 0.14);
-  --color-secondary: #e5dc2d;
-  --color-secondary-soft: rgba(229, 220, 45, 0.12);
+  /* Brand: the approved Watch design's orange on navy */
+  --color-main: #ffad57;
+  --color-main-strong: #ffc78c;
+  --color-main-soft: rgba(255, 173, 87, 0.14);
+  --color-secondary: #ffd9a8;
+  --color-secondary-soft: rgba(255, 217, 168, 0.12);
 
-  /* Dark theme surfaces, from the page's black up */
-  --color-bg: #000;
-  --color-surface: #0b0e14;
-  --color-surface-raised: #121722;
-  --color-border: #1f2633;
-  --color-border-strong: #2c3546;
-  --color-header-bg: rgba(0, 0, 0, 0.82);
+  /* Dark theme surfaces, from the page's navy up */
+  --color-bg: #0b101a;
+  --color-surface: #111827;
+  --color-surface-raised: #151e2d;
+  --color-surface-high: #19273a;
+  --color-border: #222d3d;
+  --color-border-strong: #2f3d51;
+  --color-header-bg: rgba(8, 13, 21, 0.92);
 
   /* Text */
-  --color-text: #e9edf4;
-  --color-text-muted: #a3adbd;
-  --color-text-faint: #8590a3;
-  --color-link: var(--color-main-strong);
-  --color-focus: var(--color-secondary);
+  --color-text: #f1f4f5;
+  --color-text-muted: #abb5c3;
+  --color-text-faint: #8f9bad;
+  --color-link: var(--color-main);
+  --color-on-main: #1a1108;
+  --color-focus: var(--color-main);
 
   /* Type */
   --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', roboto, sans-serif;
+
+  /* The condensed display face of headings, the banner and the header (Barlow Condensed, SIL OFL 1.1) */
+  --font-display: 'Barlow Condensed', 'Arial Narrow', var(--font-sans);
   --font-mono: ui-monospace, 'SF Mono', menlo, consolas, monospace;
   --font-size-xs: 0.8125rem;
   --font-size-sm: 0.9375rem;

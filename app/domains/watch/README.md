@@ -1,8 +1,8 @@
 # watch
 
 "What should I watch?": the after-match rating of each finished tier-1 CS2 match, the list the data job writes, and the
-home page that shows it. Depends on `site` (the page's SEO), `matches` (the matches and their results) and `vods`
-(each match's official VOD).
+Watch page that shows it (at `/watch`, and at `/` under the same canonical address). Depends on `site` (the page's SEO),
+`matches` (the matches and their results) and `vods` (each match's official VOD).
 
 - `index.ts` (plain TypeScript, for the data job and the tests):
   - `toResult`, `mergeResults`, `replay`, `winChance`, `RESULTS_DAYS`: team strength, an Elo rating replayed over the
@@ -12,13 +12,19 @@ home page that shows it. Depends on `site` (the page's SEO), `matches` (the matc
     rating.
   - `watchEntries`, `strengthScale`, `recentEntries`, `inList`, `SCALE_DAYS`: the list, in order; `LIST_DAYS` and
     `LABELS` (`page.ts`, which the page imports too).
-  - `shownEntries`, `WATCH_DATA`: what the home page reads at build time (`data.ts`).
+  - `shownEntries`, `WATCH_DATA`: what the Watch page reads at build time (`data.ts`).
+  - `eventSections`, `dayRange` (`sections.ts`): the page's layout, one section per event; `crestOf`, `bannerOf`,
+    `initialsOf`, `ART_REGISTRY`, `ART_DIR` (`art.ts`): the artwork it may show (see "Artwork").
   - the types `Result`, `BeforeMatch`, `ClosenessInput`, `Rated`, `StrengthScale`, `WatchEntry`,
     `WatchData`, `ShownEntry`, `Label`.
-- `views/HomePage.vue` (`app/pages/index.vue`): the hero and the list of the last `LIST_DAYS` (7) days, grouped by
-  label, each match as the site's own card: event, stage, date and label, its teams behind a "Show teams" tap
-  (`<details>`, no script), and a "Watch the VOD" link to the official video. It says so plainly when the list is
-  empty. Below "How it works", it links to the guides (`/guides`).
+- `views/WatchPage.vue` (`app/pages/watch.vue` and `app/pages/index.vue`): the list of the last `LIST_DAYS` (7) days,
+  one section per event under its banner (`ui/EventBanner.vue`), the event of the list's first match first, and in each
+  event its labels best first, each match in the list's order. A match is a head-to-head card (`ui/MatchCard.vue`):
+  stage and date, its two teams, each behind its own tap (`ui/TeamSide.vue`, a `<details>`, no script), and a "Watch
+  VOD" link to the official video, filled on the list's first match. "Hide teams" closes every revealed team at once; it
+  needs the page's script, so it shows once that runs and a team is open, and the hint "Tap a crest to reveal one team"
+  shows otherwise. With an empty list the page says so and links three starter guides by path (the `guides` domain sits
+  above this one). Below "How it works", it links to the guides (`/guides`).
 - `data/watch.json`: the last `LIST_DAYS`' entries only, so a match ageing out is a change the job publishes and the
   site is rebuilt without it. Not in the code branches. The data job publishes it on the `data` branch, and
   `tools/data-job/pull.mjs` puts it here for a build (git ignores the folder). Shape:
@@ -58,8 +64,40 @@ Invariants:
   match's result fields or its winner's id or map lengths are in the build's data (JSON, inline scripts, value
   attributes), or its score, map count or winner is written out in the usual ways in a page, its data, its styles or
   a script's strings (`tools/check-build.mjs` names what it can't read).
-- **Teams on tap.** Later rounds name who won earlier ones, so every entry hides its teams until the visitor taps.
+- **Teams on tap, one at a time.** Later rounds name who won earlier ones, so every entry hides its teams until the
+  visitor taps, and each tap reveals one team: its name and crest, nothing of the other side. Closed, a side shows "?"
+  and "Team hidden" and its accessible name says which side it is, never which team. `npm run check:build` fails if the
+  Watch page names a listed team, or shows its crest (any reference to its file, however written, in the page or a
+  stylesheet), anywhere but inside that team's own closed side, or a side is open before the click (`revealProblems`).
+  Anything new a side shows of its team (a crest, a colour, a flag) joins that check in the same change.
+- **The page's order says no more than the list's.** Events come in the order of their best match in the list, and
+  inside an event the list's own order holds (label, then stakes, then newest).
 - **Closeness has one entry point.** Everything it reads comes in through `ClosenessInput`: a paid source's per-map
   round scores would be one more field of its `maps`, and no other code changes.
 - The results come from PandaScore only, and no YouTube data goes into the rating ("Source: PandaScore", the footer's
   `DATA_CREDITS`).
+
+Three guides describe this page: `watch-cs2-without-spoilers.md` (the card and the reveal),
+`how-the-watch-rating-works.md` (the order) and `where-to-watch-official-cs2-vods.md` (the card and its link). A change
+to the page's order, cards or reveal rewrites their lines in the same change, saying exactly what the code does (the
+order is label, then stakes, not the rating).
+
+## Artwork
+
+`art.json` lists the artwork the page may show: each team crest and event banner with every name the list may give it
+(matched whatever their case), its file (under `public/art/`), its `source` (an https URL), its `permission` (who
+allowed this use, and when) and, for a crest drawn dark, `light` (a light tile). `tests/watch.test.mjs` fails on an
+entry without them, a name two entries share, a missing file, a file over 150 KB, or an SVG with anything but plain
+shapes, groups and gradients (no script, link, handler, escape, doctype or stylesheet, and no attribute value, a
+namespace aside, that could name an address), so no listed crest shows broken. A crest is `loading="lazy"` in a closed
+side: Chromium fetches it when the side opens, or at once with JavaScript off (lazy loading needs scripting).
+
+- **Team crests:** the teams' public icons as Counter-Strike 2 ships them, from
+  <https://github.com/Juknum/counter-strike-icons> (`cs2/panorama/images/tournaments/teams/`, Valve's short code as the
+  file name), shown to identify the team, by the site owner's ruling of 29 November 2026. Files exported with a doctype
+  had it removed, its entities written out. A team the file doesn't list (a new team, a name the data spells another
+  way) gets a plain crest with its initials (`initialsOf`): add its name to its entry, or its icon and an entry. No
+  player photos.
+- **Event banners:** none listed; every event gets the page's own art (an original shield and crosshair,
+  `ui/EventBanner.vue`). An organiser's event art needs the organiser's permission.
+- **The game:** "CS2" as text in the header, not Valve's Counter-Strike 2 logo.
