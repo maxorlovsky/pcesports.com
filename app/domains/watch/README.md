@@ -76,6 +76,11 @@ Invariants:
 - The results come from PandaScore only, and no YouTube data goes into the rating ("Source: PandaScore", the footer's
   `DATA_CREDITS`).
 
+Three guides describe this page: `watch-cs2-without-spoilers.md` (the card and the reveal),
+`how-the-watch-rating-works.md` (the order) and `where-to-watch-official-cs2-vods.md` (the card and its link). A change to the page's order, cards or
+reveal rewrites their lines in the same change, saying exactly what the code does (the order is label, then stakes,
+not the rating).
+
 ## Artwork
 
 The page shows only artwork that is cleared for it: `art.json` lists each team crest and event banner by the name the
