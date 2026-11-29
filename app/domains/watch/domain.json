@@ -5,7 +5,7 @@
     "team strength: an Elo rating replayed over a year of PandaScore tier s and a results",
     "the list the data job writes (data/watch.json): what the Watch page shows, in order, with no result in it",
     "the Watch page (/watch and /): each event under its banner, each match a head-to-head card whose teams reveal one at a time",
-    "the artwork the Watch page may show (art.json): cleared crests and banners only, each with its source and permission"
+    "the artwork the Watch page may show (art.json): the teams' crests and any event banner, each with its names, source and permission"
   ],
   "allowedDomainDependencies": ["site", "matches", "vods"]
 }

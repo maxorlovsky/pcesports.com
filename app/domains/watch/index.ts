@@ -12,4 +12,4 @@ export { WATCH_DATA, shownEntries } from './data.ts';
 export { dayRange, eventSections } from './sections.ts';
 export type { EventSection, LabelGroup } from './sections.ts';
 export { ART_DIR, ART_REGISTRY, bannerOf, crestOf, initialsOf } from './art.ts';
-export type { ArtRegistry, Artwork } from './art.ts';
+export type { ArtRegistry, Artwork, Crest } from './art.ts';

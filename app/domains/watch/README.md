@@ -77,21 +77,23 @@ Invariants:
   `DATA_CREDITS`).
 
 Three guides describe this page: `watch-cs2-without-spoilers.md` (the card and the reveal),
-`how-the-watch-rating-works.md` (the order) and `where-to-watch-official-cs2-vods.md` (the card and its link). A change to the page's order, cards or
-reveal rewrites their lines in the same change, saying exactly what the code does (the order is label, then stakes,
-not the rating).
+`how-the-watch-rating-works.md` (the order) and `where-to-watch-official-cs2-vods.md` (the card and its link). A change
+to the page's order, cards or reveal rewrites their lines in the same change, saying exactly what the code does (the
+order is label, then stakes, not the rating).
 
 ## Artwork
 
-The page shows only artwork that is cleared for it: `art.json` lists each team crest and event banner by the name the
-list writes, with its file (under `public/art/`), its `source` (an https URL) and its `permission` (who allowed this
-use, how and when). `tests/watch.test.mjs` fails on an entry without them or whose file is missing, so a listed crest
-never shows as a broken image. Everything else falls back:
+`art.json` lists the artwork the page may show: each team crest and event banner with every name the list may give it
+(matched whatever their case), its file (under `public/art/`), its `source` (an https URL), its `permission` (who
+allowed this use, and when) and, for a crest drawn dark, `light` (a light tile). `tests/watch.test.mjs` fails on an
+entry without them, a name two entries share, a missing file, a file over 150 KB, or an SVG with a script, a handler
+or an outside reference, so a listed crest never shows as a broken image. A crest loads only when its side opens.
 
-- a team: a plain crest with its initials (`initialsOf`), and its name;
-- an event: the page's own banner art (an original shield and crosshair, `ui/EventBanner.vue`);
-- the game: "CS2" as text in the header, not Valve's Counter-Strike 2 logo.
-
-None is listed yet. Logo mirrors such as <https://github.com/Juknum/counter-strike-icons> are not a clearance: a
-team's crest and an organiser's event art belong to them, and only they (or their published brand terms) can allow
-the site to show them. The site shows no player photos.
+- **Team crests:** the teams' public icons as Counter-Strike 2 ships them, from
+  <https://github.com/Juknum/counter-strike-icons> (`cs2/panorama/images/tournaments/teams/`, Valve's short code as
+  the file name), shown to identify the team, by the site owner's ruling of 29 November 2026. A team the file doesn't
+  list (a new team, a name the data spells another way) gets a plain crest with its initials (`initialsOf`): add its
+  name to its entry, or its icon and an entry. No player photos.
+- **Event banners:** none listed; every event gets the page's own art (an original shield and crosshair,
+  `ui/EventBanner.vue`). An organiser's event art needs the organiser's permission.
+- **The game:** "CS2" as text in the header, not Valve's Counter-Strike 2 logo.

@@ -1,7 +1,7 @@
 // The watch domain's rules: the team ratings, the rating and its labels, the order, and that neither the list nor
 // what the page reads holds a result.
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -179,50 +179,77 @@ test('an event\'s days name the month on both sides: "1-2 Nov" would read as a s
   assert.equal(dayRange('2026-12-30', '2027-01-02'), '30 Dec 2026–2 Jan 2027');
 });
 
-test('a crest or banner shows only from the cleared art; anything else falls back to initials and the page\'s own art', () => {
-  const cleared = { name: 'Team Liquid', file: 'crests/liquid.svg', source: 'https://example.com/liquid', permission: 'Team Liquid, by email, 2026-11-29' };
-  const registry = { crests: [cleared], banners: [{ ...cleared, name: 'IEM Beijing 2026', file: 'banners/iem.svg' }] };
-  assert.equal(crestOf('Team Liquid', registry), '/art/crests/liquid.svg');
-  assert.equal(crestOf('team liquid', registry), null);
+test('a crest or banner shows only from the registered art, by any of its names; anything else falls back to initials and the page\'s own art', () => {
+  const liquid = { names: ['Liquid', 'Team Liquid'], file: 'crests/liq.svg', source: 'https://example.com/liq', permission: 'The owner, 2026-11-29', light: true };
+  const navi = { names: ['Natus Vincere'], file: 'crests/navi.svg', source: 'https://example.com/navi', permission: 'The owner, 2026-11-29' };
+  const registry = { crests: [liquid, navi], banners: [{ ...navi, names: ['IEM Beijing 2026'], file: 'banners/iem.svg' }] };
+  assert.deepEqual(crestOf('Team Liquid', registry), { src: '/art/crests/liq.svg', light: true });
+  assert.deepEqual(crestOf('liquid', registry), { src: '/art/crests/liq.svg', light: true });
+  assert.deepEqual(crestOf('Natus Vincere', registry), { src: '/art/crests/navi.svg', light: false });
+  assert.equal(crestOf('Liquid Gaming', registry), null);
   assert.equal(crestOf('MOUZ', registry), null);
   assert.equal(bannerOf('IEM Beijing 2026', registry), '/art/banners/iem.svg');
   assert.equal(bannerOf('BLAST Open 2026', registry), null);
   assert.deepEqual(['Natus Vincere', 'Team Liquid', 'MOUZ', '100 Thieves', 'The MongolZ', 'Team', 'G2 Esports', 'Ninjas in Pyjamas', '', '!!'].map(initialsOf), ['NV', 'L', 'M', '1T', 'M', 'T', 'G', 'NP', '?', '?']);
+  // The teams of the data seen so far each have their crest
+  for (const team of ['Natus Vincere', 'Team Falcons', 'TheMongolz', 'MOUZ', 'Vitality', 'Spirit', 'FURIA', 'Liquid', 'BetBoom Team', 'Aurora Gaming']) assert.ok(crestOf(team), team);
 });
 
-/** What is wrong with a registry of artwork: an entry without its permission, an https source or its file. */
+/** The most an artwork file may weigh: a revealed crest loads on the tap. */
+const ART_MAX_BYTES = 150_000;
+
+/**
+ * What is wrong with a registry of artwork: an entry without names, its permission, an https source or its file, a name
+ * two entries share (whatever its case), and an SVG that is too heavy or could run or fetch anything.
+ */
 function artProblems(registry, dir = ART_DIR) {
   const problems = [];
   for (const kind of ['crests', 'banners']) {
-    const names = registry[kind].map((art) => art.name);
+    const names = registry[kind].flatMap((art) => art.names ?? []).map((name) => name.toLowerCase());
     if (new Set(names).size !== names.length) problems.push(`${kind}: a name twice`);
     for (const art of registry[kind]) {
-      if (!art.name || !art.permission?.trim()) problems.push(`${kind}: ${art.name} needs a name and the permission to show it`);
-      if (!/^https:\/\//.test(art.source ?? '')) problems.push(`${kind}: ${art.name}'s source is no https URL`);
-      if (!/^[\w./-]+\.(svg|png|webp)$/.test(art.file ?? '') || art.file.includes('..') || !existsSync(join(dir, art.file))) {
-        problems.push(`${kind}: ${art.name}'s file ${dir}/${art.file} is missing`);
+      const name = art.names?.[0];
+      if (!art.names?.length || art.names.some((other) => !other.trim()) || !art.permission?.trim()) problems.push(`${kind}: ${name} needs its names and the permission to show it`);
+      if (!/^https:\/\//.test(art.source ?? '')) problems.push(`${kind}: ${name}'s source is no https URL`);
+      const file = join(dir, art.file ?? '');
+      if (!/^[\w./-]+\.(svg|png|webp)$/.test(art.file ?? '') || art.file.includes('..') || !existsSync(file)) {
+        problems.push(`${kind}: ${name}'s file ${dir}/${art.file} is missing`);
+        continue;
+      }
+      if (statSync(file).size > ART_MAX_BYTES) problems.push(`${kind}: ${name}'s file weighs more than ${ART_MAX_BYTES} bytes`);
+      if (art.file.endsWith('.svg') && /<script|<foreignObject|\son\w+\s*=|(?:href|src)\s*=\s*["']\s*(?:https?:|\/\/|javascript:)|url\(\s*["']?\s*(?:https?:|\/\/)|@import/i.test(readFileSync(file, 'utf8'))) {
+        problems.push(`${kind}: ${name}'s SVG holds a script, a handler or an outside reference`);
       }
     }
   }
   return problems;
 }
 
-test('every artwork in art.json is a file of public/art with its source and the permission to show it', () => {
+test('every artwork in art.json is a light, safe file of public/art with its source and the permission to show it', () => {
   assert.deepEqual(artProblems(ART_REGISTRY), []);
   // The check bites: each entry here lacks one thing
   const dir = mkdtempSync(join(tmpdir(), 'pce-art-'));
   try {
-    writeFileSync(join(dir, 'liquid.svg'), '<svg/>');
-    const good = { name: 'Team Liquid', file: 'liquid.svg', source: 'https://example.com/liquid', permission: 'Team Liquid, by email, 2026-11-29' };
+    writeFileSync(join(dir, 'liq.svg'), '<svg/>');
+    writeFileSync(join(dir, 'heavy.svg'), `<svg>${' '.repeat(ART_MAX_BYTES)}</svg>`);
+    writeFileSync(join(dir, 'script.svg'), '<svg><script>alert(1)</script></svg>');
+    writeFileSync(join(dir, 'handler.svg'), '<svg onload="alert(1)"/>');
+    writeFileSync(join(dir, 'remote.svg'), '<svg><image href="https://example.com/x.png"/></svg>');
+    const good = { names: ['Liquid', 'Team Liquid'], file: 'liq.svg', source: 'https://example.com/liq', permission: 'The owner, 2026-11-29' };
     assert.deepEqual(artProblems({ crests: [good], banners: [] }, dir), []);
     const bad = [
       [{ ...good, permission: ' ' }, /permission/],
-      [{ ...good, source: 'http://example.com/liquid' }, /no https URL/],
+      [{ ...good, names: [] }, /needs its names/],
+      [{ ...good, source: 'http://example.com/liq' }, /no https URL/],
       [{ ...good, file: 'mouz.svg' }, /mouz\.svg is missing/],
-      [{ ...good, file: '../liquid.svg' }, /is missing/],
+      [{ ...good, file: '../liq.svg' }, /is missing/],
+      [{ ...good, file: 'heavy.svg' }, /weighs more/],
+      [{ ...good, file: 'script.svg' }, /holds a script/],
+      [{ ...good, file: 'handler.svg' }, /holds a script/],
+      [{ ...good, file: 'remote.svg' }, /outside reference/],
     ];
     for (const [art, problem] of bad) assert.match(artProblems({ crests: [], banners: [art] }, dir).join('\n'), problem);
-    assert.match(artProblems({ crests: [good, good], banners: [] }, dir).join('\n'), /a name twice/);
+    assert.match(artProblems({ crests: [good, { ...good, names: ['team liquid'] }], banners: [] }, dir).join('\n'), /a name twice/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

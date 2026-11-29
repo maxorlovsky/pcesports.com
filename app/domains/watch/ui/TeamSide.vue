@@ -26,7 +26,7 @@ const initials = computed(() => initialsOf(props.team));
       <span class="side-hide visually-hidden">Hide the {{ which }} team</span>
     </summary>
     <div class="side-face side-revealed">
-      <img v-if="crest" :src="crest" alt="" class="crest crest-art" width="64" height="64">
+      <img v-if="crest" :src="crest.src" alt="" class="crest crest-art" :class="{ 'crest-light': crest.light }" width="64" height="64" loading="lazy">
       <span v-else class="crest crest-initials" aria-hidden="true">{{ initials }}</span>
       <span class="side-name">{{ team }}</span>
     </div>
@@ -104,8 +104,13 @@ const initials = computed(() => initialsOf(props.team));
 }
 
 .crest-art {
+  padding: 0.375rem;
   object-fit: contain;
   background: #0d131f;
+}
+
+.crest-art.crest-light {
+  background: #e9edf1;
 }
 
 .side-name {

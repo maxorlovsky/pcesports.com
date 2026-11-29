@@ -6,7 +6,7 @@ defineProps<{
   titleId: string;
   /** The listed matches' days, already written out ("2 Nov–8 Nov 2026"). */
   dates?: string;
-  /** The event's cleared banner art (`bannerOf`), or null for the page's own. */
+  /** The event's banner art (`bannerOf`), or null for the page's own. */
   art?: string | null;
   /** A smaller banner, for every event after the first. */
   compact?: boolean;
