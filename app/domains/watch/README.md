@@ -67,7 +67,8 @@ Invariants:
 - **Teams on tap, one at a time.** Later rounds name who won earlier ones, so every entry hides its teams until the
   visitor taps, and each tap reveals one team: its name and crest, nothing of the other side. Closed, a side shows "?"
   and "Team hidden" and its accessible name says which side it is, never which team. `npm run check:build` fails if
-  the Watch page names a listed team anywhere but inside that team's closed side (`teamsBeforeTheClick`).
+  the Watch page names a listed team anywhere but inside that team's own closed side, or a side is open before the
+  click (`revealProblems`).
 - **The page's order says no more than the list's.** Events come in the order of their best match in the list, and
   inside an event the list's own order holds (label, then stakes, then newest).
 - **Closeness has one entry point.** Everything it reads comes in through `ClosenessInput`: a paid source's per-map

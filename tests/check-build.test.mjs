@@ -84,13 +84,15 @@ const LISTED = {
   matches: [{ id: 7, teams: [{ id: 3240, name: 'MOUZ' }, { id: 3216, name: 'Natus Vincere' }], winnerId: 3240, score: [2, 1], bestOf: 3, mapSeconds: [3125, 2710, 3962] }],
   entries: [{ matchId: 7, start: '2026-11-02T02:00:00Z', event: 'IEM Beijing 2026', stage: 'Playoffs · Semifinal 1', teams: ['MOUZ', 'Natus Vincere'], label: 'Must watch', videoId: 'v7' }],
 };
-const listedPage = (body) => page({
+/** The Watch page's card of match 7: each side's hidden part as given. */
+const card = (first = 'M MOUZ', second = 'NV Natus Vincere', open = '') => '<ol><li class="card top" data-v-1>'
+  + '<p>Playoffs · Semifinal 1</p><time datetime="2026-11-02">Mon 2 Nov</time>'
+  + `<details class="side side-0" data-v-2${open}><summary>? Team hidden (reveal the first team) Hide the first team</summary>${first}</details> vs `
+  + `<details class="side side-1" data-v-2><summary>? Team hidden (reveal the second team) Hide the second team</summary>${second}</details>`
+  + '<a aria-label="Watch VOD: IEM Beijing 2026, Playoffs · Semifinal 1, on YouTube" href="https://www.youtube.com/watch?v=v7">Watch VOD ↗</a></li></ol>';
+const listedPage = (body, cards = card()) => page({
   path: '/watch',
-  body: '<h1>What should I watch?</h1><h2>IEM Beijing 2026</h2><p>1 Nov–2 Nov 2026</p><h3>Must watch · official full-match replays</h3>'
-    + '<p>Playoffs · Semifinal 1</p><time datetime="2026-11-02">Mon 2 Nov</time>'
-    + '<details class="side side-0"><summary>? Team hidden (reveal the first team) Hide the first team</summary>M MOUZ</details> vs '
-    + '<details class="side side-1"><summary>? Team hidden (reveal the second team) Hide the second team</summary>NV Natus Vincere</details>'
-    + `<a aria-label="Watch VOD: IEM Beijing 2026, Playoffs · Semifinal 1, on YouTube" href="https://www.youtube.com/watch?v=v7">Watch VOD ↗</a>${body}`,
+  body: `<h1>What should I watch?</h1><h2>IEM Beijing 2026</h2><p>1 Nov–2 Nov 2026</p><h3>Must watch · official full-match replays</h3>${cards}${body}`,
 }).replace('</head>', '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"></head>');
 
 // A bundle's own code: the router's score field, digits around a minus, `.map(` with a number, and the page's strings
@@ -196,7 +198,13 @@ const spoiled = [
   ['the score as values in a bundle', { '_nuxt/app.js': 'window.m={score:[2,1]}' }, /_nuxt\/app\.js: holds the score or map count of listed match 7/],
   ['the map count as a value in a bundle', { '_nuxt/app.js': 'window.m={maps:3}' }, /_nuxt\/app\.js: holds the score or map count of listed match 7/],
   ['a listed match the data lacks', { 'index.html': listedPage('') }, /the watch list holds match 8, which the matches data lacks/, { ...LISTED, entries: [...LISTED.entries, { ...LISTED.entries[0], matchId: 8 }] }],
-  ['a team in its side\'s closed part', { 'index.html': listedPage('<details class="side"><summary>? MOUZ</summary></details>') }, /index\.html: names MOUZ before the click/],
+  ['a team in its side\'s closed part', { 'index.html': listedPage('', card('M MOUZ', 'NV Natus Vincere').replace('? Team hidden (reveal the first team)', '? MOUZ')) }, /index\.html: names MOUZ before the click/],
+  ['a side open before the click', { 'index.html': listedPage('', card('M MOUZ', 'NV Natus Vincere', ' open')) }, /index\.html: a team's side is open before the click/],
+  ['a side open before the click, by its name', { 'index.html': listedPage('', card('M MOUZ', 'NV Natus Vincere', ' open=""')) }, /index\.html: names MOUZ before the click/],
+  ['a side that reveals both teams', { 'index.html': listedPage('', card('MOUZ vs Natus Vincere')) }, /index\.html: a side of IEM Beijing 2026, Playoffs · Semifinal 1 reveals Natus Vincere and MOUZ, not only MOUZ/],
+  ['the sides swapped', { 'watch.html': listedPage('', card('NV Natus Vincere', 'M MOUZ')) }, /watch\.html: a side of .* reveals Natus Vincere, not only MOUZ/],
+  ['a side that reveals no team', { 'index.html': listedPage('', card('M MOUZ', 'NV')) }, /index\.html: a side of .* reveals no team, not only Natus Vincere/],
+  ['a team in a disclosure whose class only starts with side', { 'index.html': listedPage('<details class="side-note"><summary>Note</summary>MOUZ</details>') }, /index\.html: names MOUZ before the click/],
   ['a team in the VOD link\'s name', { 'index.html': listedPage('<a aria-label="Watch VOD: MOUZ vs Natus Vincere" href="#">VOD</a>') }, /index\.html: names Natus Vincere before the click/],
   ['a team in a tooltip', { 'index.html': listedPage('<span title="Team hidden: MOUZ">?</span>') }, /index\.html: names MOUZ before the click/],
   ['a team on /watch', { 'watch.html': listedPage('<p>Natus Vincere</p>') }, /watch\.html: names Natus Vincere before the click/],

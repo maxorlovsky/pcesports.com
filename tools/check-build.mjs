@@ -40,19 +40,55 @@ export const PAGES = [
 /** The files of the Watch page (`/watch`, and `/` that shows it), whose teams wait for a tap. */
 const WATCH_PAGES = PAGES.filter((page) => page.path === '/watch').map((page) => page.file);
 
+const hasClass = (attributes, name) => new RegExp(`\\sclass="(?:[^"]*\\s)?${name}(?:\\s[^"]*)?"`).test(attributes);
+const isOpen = (attributes) => /\sopen(?:[\s=]|$)/.test(attributes);
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** A `<details class="side">` and its parts: what its `<summary>` shows, and the hidden part after it. */
+const SIDE = /<details\b([^>]*)>((?:(?!<\/details>)[\s\S])*?<\/summary>)?([\s\S]*?)<\/details>/g;
+
 /**
- * The listed teams a Watch page names before any tap: its HTML with each side's hidden part taken out (what follows
- * the `<summary>` of a `<details class="side">`), read as text and as the attributes a reader or a screen reader
- * gets. Its scripts and styles are left out: the payload carries the names for the tap, as the page's HTML does.
- * Names match whole and in their own case, so a word of the page's copy that a team's name contains doesn't count.
+ * The listed teams `html` names, as text or in the attributes a reader or a screen reader gets, longest names first,
+ * so "Team Falcons" doesn't count "Falcons" as well. Names match whole and in their own case: a word of the page's copy
+ * that a team's name contains doesn't count.
  */
-export function teamsBeforeTheClick(html, entries) {
-  const shown = html
-    .replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ')
-    .replace(/(<details\b[^>]*\bclass="[^"]*\bside\b[^"]*"[^>]*>[\s\S]*?<\/summary>)[\s\S]*?<\/details>/g, '$1</details>');
-  const text = decode(`${shown.replace(/<[^>]+>/g, ' ')} ${[...shown.matchAll(TEXT_ATTRIBUTES)].map((match) => match[3]).join(' ')}`);
+function teamsIn(html, names) {
+  let text = decode(`${html.replace(/<[^>]+>/g, ' ')} ${[...html.matchAll(TEXT_ATTRIBUTES)].map((match) => match[3]).join(' ')}`);
+  const found = [];
+  for (const name of [...names].sort((a, b) => b.length - a.length)) {
+    const pattern = new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(name)}(?![\\p{L}\\p{N}])`, 'gu');
+    if (!pattern.test(text)) continue;
+    found.push(name);
+    text = text.replace(pattern, ' ');
+  }
+  return found;
+}
+
+/**
+ * What a Watch page shows of the listed teams before the click, as problems: a team's side open from the start, a team
+ * named anywhere but in a closed side's hidden part (what follows its `<summary>`), and a side whose hidden part shows
+ * anything but its own team (its card's match, read from the card's VOD link, first team on the first side). Scripts
+ * and styles are left out: the payload carries the names for the tap, as the page's HTML does.
+ */
+export function revealProblems(html, entries) {
   const names = [...new Set(entries.flatMap((entry) => entry.teams ?? []))];
-  return names.filter((name) => new RegExp(`(?<![\\p{L}\\p{N}])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'u').test(text));
+  const byVideo = new Map(entries.map((entry) => [entry.videoId, entry]));
+  const page = html.replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ');
+  const problems = [];
+  if ([...page.matchAll(SIDE)].some((side) => hasClass(side[1], 'side') && isOpen(side[1]))) problems.push('a team\'s side is open before the click');
+  const shown = page.replace(SIDE, (side, attributes, summary = '') => (hasClass(attributes, 'side') && !isOpen(attributes) ? `<details${attributes}>${summary}</details>` : side));
+  for (const team of teamsIn(shown, names)) problems.push(`names ${team} before the click, outside its own closed side`);
+  for (const card of page.matchAll(/<li\b([^>]*)>([\s\S]*?)<\/li>/g)) {
+    if (!hasClass(card[1], 'card')) continue;
+    const entry = byVideo.get(card[2].match(/watch\?v=([\w-]+)/)?.[1]);
+    if (!entry) continue;
+    const sides = [...card[2].matchAll(SIDE)].filter((side) => hasClass(side[1], 'side'));
+    sides.forEach((side, index) => {
+      const own = entry.teams[index];
+      const revealed = teamsIn(side[3], names);
+      if (revealed.length !== 1 || revealed[0] !== own) problems.push(`a side of ${entry.event}, ${entry.stage} reveals ${revealed.join(' and ') || 'no team'}, not only ${own}`);
+    });
+  }
+  return problems;
 }
 
 /** What the old site had and the new one must not: the deleted Twitter account, the LoL background, the icon font. */
@@ -246,7 +282,7 @@ export function checkBuild(dir, { data = buildData() } = {}) {
       if (attr(html, /<meta property="og:url" content="([^"]+)"/) !== expected) problem(`${file}: og:url is not ${expected}`);
       if (/<meta name="robots" content="[^"]*noindex/.test(html)) problem(`${file}: noindex on an indexable page`);
       if (WATCH_PAGES.includes(file)) {
-        for (const team of teamsBeforeTheClick(html, data.entries)) problem(`${file}: names ${team} before the click, outside that team's closed side`);
+        for (const message of revealProblems(html, data.entries)) problem(`${file}: ${message}`);
       }
     } else {
       if (canonical) problem(`${file}: the 404 page has a canonical URL`);
