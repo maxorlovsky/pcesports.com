@@ -9,7 +9,7 @@ import { join, resolve } from 'node:path';
 import { after, before, test } from 'node:test';
 import { fetchData, pruneData, publishData } from '../tools/data-job/data-branch.mjs';
 import { MATCHES_FILE, VODS_FILE, WATCH_FILE, runJob } from '../tools/data-job/job.mjs';
-import { BLAST_VODS, ESL_ARCHIVES, PGL_VODS, fakeApis, rawMatch, upload } from './fixtures/cs2.mjs';
+import { BLAST_VODS, ESL_ARCHIVES, ESL_HIGHLIGHTS, PGL_HIGHLIGHTS, PGL_VODS, fakeApis, rawMatch, upload } from './fixtures/cs2.mjs';
 
 const REPO = resolve(import.meta.dirname, '..');
 const START = '2026-11-02T02:00:00Z';
@@ -42,6 +42,7 @@ function world() {
     matches: [rawMatch({ id: 1, start: START }), rawMatch({ id: 2, start: later(5).toISOString(), teams: ['mouz', 'vitality'], status: 'running' })],
     uploads: {
       [ESL_ARCHIVES]: [upload({ id: 'vod1', title: 'NAVI vs. Falcons - IEM Beijing 2026 - Group A', publishedAt: later(3).toISOString() })],
+      [ESL_HIGHLIGHTS]: [upload({ id: 'hl1', channelId: ESL_HIGHLIGHTS, title: 'WIN OR GO HOME! NAVI vs Falcons - HIGHLIGHTS - IEM Beijing 2026 | CS2', publishedAt: later(4).toISOString(), duration: 'PT45M57S' })],
       [PGL_VODS]: [],
       [BLAST_VODS]: [],
     },
@@ -67,11 +68,15 @@ test('a run publishes the matches and YouTube ids only, as the data branch one c
   assert.equal(deploys, 1);
   assert.deepEqual(dataFiles(origin), [MATCHES_FILE, VODS_FILE, WATCH_FILE]);
   assert.equal(git(origin, 'rev-list', '--count', 'data'), '1');
-  assert.deepEqual(dataFile(origin, VODS_FILE), { vods: [{ matchId: 1, videoId: 'vod1', channelId: ESL_ARCHIVES }] });
+  assert.deepEqual(dataFile(origin, VODS_FILE), {
+    vods: [{ matchId: 1, videoId: 'vod1', channelId: ESL_ARCHIVES }],
+    highlights: [{ matchId: 1, videoId: 'hl1', channelId: ESL_HIGHLIGHTS }],
+  });
   assert.deepEqual(dataFile(origin, MATCHES_FILE).matches.map((match) => match.id), [1, 2]);
-  // The title, YouTube's publish time and length stay on the machine
-  const published = git(origin, 'show', `data:${VODS_FILE}`) + git(origin, 'show', `data:${MATCHES_FILE}`);
-  for (const local of ['IEM Beijing 2026 - Group A', 'PT1H45M', later(3).toISOString()]) assert.ok(!published.includes(local), local);
+  assert.deepEqual(dataFile(origin, WATCH_FILE).entries.map((entry) => [entry.videoId, entry.highlightId]), [['vod1', 'hl1']]);
+  // The titles, YouTube's publish times and lengths stay on the machine
+  const published = [VODS_FILE, MATCHES_FILE, WATCH_FILE].map((path) => git(origin, 'show', `data:${path}`)).join('');
+  for (const local of ['IEM Beijing 2026 - Group A', 'WIN OR GO HOME', 'HIGHLIGHTS', 'PT1H45M', 'PT45M57S', later(3).toISOString(), later(4).toISOString()]) assert.ok(!published.includes(local), local);
   assert.match(readFileSync(join(state, 'state.json'), 'utf8'), /IEM Beijing 2026 - Group A/);
   // No search.list, ever
   assert.ok(apis.calls.every((call) => call.endpoint !== 'search'));
@@ -276,10 +281,74 @@ test('a linked video is re-read within 7 days, and dropped from the data once Yo
   assert.equal(videoCalls().length, before, 'no refresh before 7 days');
   data.uploads[ESL_ARCHIVES] = [];
   const run = await runJob({ ...options, now: later(6 + 24 * 7) });
-  assert.ok(videoCalls().slice(before).some((ids) => ids.split(',').includes('vod1')));
+  assert.ok(videoCalls().slice(before).some((ids) => ids.split(',').includes('vod1') && ids.split(',').includes('hl1')));
   assert.deepEqual(run.errors, []);
-  assert.deepEqual(dataFile(origin, VODS_FILE), { vods: [] });
+  // The highlights are refreshed with it, and stay while YouTube returns them; the list needs the full match
+  assert.deepEqual(dataFile(origin, VODS_FILE), { vods: [], highlights: [{ matchId: 1, videoId: 'hl1', channelId: ESL_HIGHLIGHTS }] });
+  assert.deepEqual(dataFile(origin, WATCH_FILE).entries, []);
   assert.ok(!readFileSync(join(state, 'state.json'), 'utf8').includes('vod1'));
+});
+
+test('highlights YouTube no longer returns (deleted, private) leave the full match and its direct link', async () => {
+  const { clone, origin, state } = scratch('highlight-gone');
+  const data = world();
+  const apis = fakeApis(data);
+  const options = { cwd: clone, secrets: SECRETS, fetch: apis.fetch, push: true, deploy: async () => {} };
+  await runJob({ ...options, stateDir: state, now: later(6) });
+  assert.equal(dataFile(origin, WATCH_FILE).entries[0].highlightId, 'hl1');
+  // A new state folder refreshes every linked video at once: the highlights are gone, the full match stays
+  const fresh = (name) => join(dir, 'highlight-gone', name);
+  data.uploads[ESL_HIGHLIGHTS] = [];
+  const run = await runJob({ ...options, stateDir: fresh('state-2'), now: later(7) });
+  assert.deepEqual(run.errors, []);
+  assert.deepEqual(dataFile(origin, VODS_FILE), { vods: [{ matchId: 1, videoId: 'vod1', channelId: ESL_ARCHIVES }], highlights: [] });
+  assert.deepEqual(dataFile(origin, WATCH_FILE).entries.map((entry) => [entry.matchId, entry.videoId, 'highlightId' in entry]), [[1, 'vod1', false]]);
+  const kept = JSON.parse(readFileSync(join(fresh('state-2'), 'state.json'), 'utf8'));
+  assert.ok(!kept.uploads.hl1 && !kept.refreshed.hl1 && kept.refreshed.vod1);
+  // While the results leave a gap the list keeps its entries, and an entry has highlights only while they are linked
+  data.uploads[ESL_HIGHLIGHTS] = [upload({ id: 'hl2', channelId: ESL_HIGHLIGHTS, title: 'NAVI vs Falcons - HIGHLIGHTS - IEM Beijing 2026 | CS2', publishedAt: later(5).toISOString(), duration: 'PT20M' })];
+  data.fail = ['tournaments'];
+  await runJob({ ...options, stateDir: fresh('state-3'), now: later(8) });
+  assert.deepEqual(dataFile(origin, WATCH_FILE).entries.map((entry) => [entry.videoId, entry.highlightId]), [['vod1', 'hl2']]);
+  data.uploads[ESL_HIGHLIGHTS] = [];
+  const gap = await runJob({ ...options, stateDir: fresh('state-4'), now: later(9) });
+  assert.match(gap.errors.join('\n'), /results for the team ratings/);
+  assert.deepEqual(dataFile(origin, VODS_FILE).highlights, []);
+  assert.deepEqual(dataFile(origin, WATCH_FILE).entries.map((entry) => [entry.videoId, 'highlightId' in entry]), [['vod1', false]]);
+});
+
+test('linked highlights that a second candidate makes doubtful leave the next run\'s data, and its report says so', async () => {
+  const { clone, origin, state } = scratch('highlight-doubtful');
+  const data = world();
+  const apis = fakeApis(data);
+  const options = { cwd: clone, stateDir: state, secrets: SECRETS, fetch: apis.fetch, push: true, deploy: async () => {} };
+  await runJob({ ...options, now: later(6) });
+  assert.equal(dataFile(origin, WATCH_FILE).entries[0].highlightId, 'hl1');
+  data.uploads[ESL_HIGHLIGHTS].unshift(upload({ id: 'hl1b', channelId: ESL_HIGHLIGHTS, title: 'NAVI vs Falcons - HIGHLIGHTS - IEM Beijing 2026 | CS2', publishedAt: later(6.2).toISOString(), duration: 'PT20M' }));
+  const run = await runJob({ ...options, now: later(7) });
+  assert.deepEqual(run.errors, []);
+  assert.deepEqual(dataFile(origin, VODS_FILE).highlights, []);
+  assert.deepEqual(dataFile(origin, WATCH_FILE).entries.map((entry) => [entry.videoId, 'highlightId' in entry]), [['vod1', false]]);
+  assert.match(readFileSync(join(state, 'report.md'), 'utf8'), /none was linked \(1\)\n\n- Natus Vincere vs Team Falcons \(1\): hl1, hl1b/);
+});
+
+test('data from before highlights reads as none: its full matches stay, listed and playable', async () => {
+  const { clone, origin, state } = scratch('old-data');
+  const data = world();
+  data.uploads[ESL_HIGHLIGHTS] = [];
+  const apis = fakeApis(data);
+  const options = { cwd: clone, stateDir: state, secrets: SECRETS, fetch: apis.fetch, push: true, deploy: async () => {} };
+  await runJob({ ...options, now: later(6) });
+  // The data branch as an older job wrote it: no highlights list, no highlights on an entry
+  const old = new Map([MATCHES_FILE, WATCH_FILE].map((path) => [path, git(origin, 'show', `data:${path}`)]));
+  old.set(VODS_FILE, JSON.stringify({ vods: [{ matchId: 1, videoId: 'vod1', channelId: ESL_ARCHIVES }] }));
+  publishData(clone, old, { base: git(origin, 'rev-parse', 'data'), now: later(7), minGapMs: 0 });
+  // Its highlights go up after that run
+  data.uploads[ESL_HIGHLIGHTS] = [{ ...world().uploads[ESL_HIGHLIGHTS][0], publishedAt: later(7.5).toISOString() }];
+  const run = await runJob({ ...options, now: later(8) });
+  assert.deepEqual(run.errors, []);
+  assert.deepEqual(dataFile(origin, VODS_FILE).vods.map((link) => link.videoId), ['vod1']);
+  assert.deepEqual(dataFile(origin, WATCH_FILE).entries.map((entry) => [entry.videoId, entry.highlightId]), [['vod1', 'hl1']]);
 });
 
 test('a whitelisted channel its parent no longer features is not read, and the run says so', async () => {
@@ -288,11 +357,12 @@ test('a whitelisted channel its parent no longer features is not read, and the r
   const apis = fakeApis(data);
   const run = await runJob({ cwd: clone, stateDir: state, now: later(6), secrets: SECRETS, fetch: apis.fetch, push: false });
   assert.match(run.errors.join('\n'), /ESL Archives .* is no longer read: ESL Counter-Strike no longer features it/);
+  assert.match(run.errors.join('\n'), /PGL Counter-Strike Highlights .* is no longer read: PGL no longer features it/);
   const read = apis.calls.filter((call) => call.endpoint === 'playlistItems').map((call) => call.params.playlistId);
-  assert.ok(!read.includes(`UU${ESL_ARCHIVES.slice(2)}`) && !read.includes(`UU${PGL_VODS.slice(2)}`));
+  assert.ok(![ESL_ARCHIVES, PGL_VODS, ESL_HIGHLIGHTS, PGL_HIGHLIGHTS].some((id) => read.includes(`UU${id.slice(2)}`)));
   // StarLadder's VODs are on its main channel, which no other channel has to vouch for
   assert.ok(read.includes('UUx1kGL8Qox1jEiHRMsnn9Ag'));
-  assert.deepEqual(JSON.parse(readFileSync(join(state, 'out', 'vods.json'), 'utf8')), { vods: [] });
+  assert.deepEqual(JSON.parse(readFileSync(join(state, 'out', 'vods.json'), 'utf8')), { vods: [], highlights: [] });
 });
 
 test('the watch list: rated from a year of results read once, with no result in what it publishes', async () => {

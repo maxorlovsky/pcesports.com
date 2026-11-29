@@ -10,7 +10,7 @@ Here, a **VOD** (video on demand) means a full recording of a match that the org
 
 ## The channels
 
-These channels contain the organisers' full-match VODs. PCesports reads them to find the video for each match. The list below comes directly from the site's channel list, so it always reflects the channels the site uses.
+These channels contain the organisers' full-match VODs. PCesports reads them to find the video for each match. The list below comes directly from the site's channel list, so it always reflects the full-match channels the site uses.
 
 {{vodChannels}}
 
@@ -43,9 +43,9 @@ Only matches with a full-match VOD appear in the site's list. Matches from these
 
 ## How this site uses the VODs
 
-- **One link for each match.** The site finds each finished match's video on the organiser's channel by matching the teams and event in its title.
-- **A card without video details.** The list on the [Watch page](/watch) shows each match as the site's own card, with no thumbnail, no video length and no title from YouTube. "Watch VOD" opens the organiser's video on YouTube.
-- **Only official videos.** Every linked VOD comes from the organiser. The site does not link copies uploaded by other people.
+- **One full match for each match, and its highlights where they exist.** The site finds each finished match's full-match video on the organiser's channel by matching the teams and event in its title. ESL, PGL, BLAST and StarLadder also post official highlights on highlights channels of their own, which their main channels feature. The site finds a match's highlights the same way, and leaves them out when it can't tell which match a video belongs to.
+- **A card without video details.** The list on the [Watch page](/watch) shows each match as the site's own card, with no thumbnail, no video length and no title from YouTube. "Watch VOD" opens the organiser's full-match video on YouTube. When the site has found the match's official highlights too, "Watch VOD" opens a menu with two choices instead: "Official highlights" and "Full match".
+- **Only official videos.** Every linked video comes from the organiser. The site does not link copies uploaded by other people.
 - **Checked every day.** Every day, the site checks each channel's uploads playlist against its record. If the channel was found through the main channel, it also checks that the main channel still features it. A failed check stops the site from reading that channel.
 - **Deleted videos are removed.** The site rechecks each link at least once a week and removes videos that have been deleted.
 

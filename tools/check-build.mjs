@@ -101,7 +101,7 @@ function crestsIn(text, crests) {
 /**
  * What a Watch page shows of the listed teams before the click, as problems: a team's side open from the start, a team
  * named or its crest shown anywhere but in a closed side's hidden part (what follows its `<summary>`), and a side whose
- * hidden part shows anything but its own team, by name or crest (its card's match, read from the card's VOD link, first
+ * hidden part shows anything but its own team, by name or crest (its card's match, read from the card's first VOD link, first
  * team on the first side). A side the check can't tie to a listed match's card is a problem too, so a change to the
  * card's markup can't turn the check off. Scripts and styles are left out: the payload carries the names for the tap,
  * as the page's HTML does; a style block counts for crests, which a stylesheet can show. The build's CSS files are
@@ -109,7 +109,8 @@ function crestsIn(text, crests) {
  */
 export function revealProblems(html, entries, crests = listedCrests(entries)) {
   const names = [...new Set(entries.flatMap((entry) => entry.teams ?? []))];
-  const byVideo = new Map(entries.map((entry) => [entry.videoId, entry]));
+  // A card links its full match, and its official highlights too when it offers both: either tells its match.
+  const byVideo = new Map(entries.flatMap((entry) => [[entry.videoId, entry], ...(entry.highlightId ? [[entry.highlightId, entry]] : [])]));
   const page = html.replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ');
   const problems = [];
   if ([...page.matchAll(SIDE)].some((side) => hasClass(side[1], 'side') && isOpen(side[1]))) problems.push('a team\'s side is open before the click');

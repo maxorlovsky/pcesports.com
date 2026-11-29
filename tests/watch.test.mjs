@@ -123,18 +123,26 @@ test('the list: matches of the last days with a VOD only, by label, then stakes,
   const matches = raws.map(toMatch);
   const links = [1, 2, 3, 4, 6, 7].map((matchId) => ({ matchId, videoId: `vod${matchId}`, channelId: 'c' }));
   // Match 7 began before the list's days: it is left out (and out of the ratings, which stay as they were)
-  const entries = watchEntries(matches, links, raws.filter((raw) => raw.id !== 7).map(toResult).filter(Boolean), now);
+  // Highlights go with their match's entry; those of a match with no full VOD (5) put nothing in the list
+  const highlights = [2, 5].map((matchId) => ({ matchId, videoId: `hl${matchId}`, channelId: 'h' }));
+  const entries = watchEntries(matches, links, raws.filter((raw) => raw.id !== 7).map(toResult).filter(Boolean), now, highlights);
   assert.deepEqual(entries.map((entry) => [entry.matchId, entry.label]), [[2, 'Must watch'], [4, 'Worth a watch'], [1, 'For fans'], [3, 'For fans']]);
   assert.deepEqual(entries[0], {
-    matchId: 2, start: at(1), event: 'IEM Beijing 2026', stage: 'Playoffs · Grand Final', teams: ['MOUZ', 'Vitality'], label: 'Must watch', videoId: 'vod2',
+    matchId: 2, start: at(1), event: 'IEM Beijing 2026', stage: 'Playoffs · Grand Final', teams: ['MOUZ', 'Vitality'], label: 'Must watch', videoId: 'vod2', highlightId: 'hl2',
   });
+  assert.ok(entries.slice(1).every((entry) => !('highlightId' in entry)));
+  // Highlights change neither the list nor its order
+  assert.deepEqual(watchEntries(matches, links, raws.filter((raw) => raw.id !== 7).map(toResult).filter(Boolean), now).map((entry) => entry.matchId), entries.map((entry) => entry.matchId));
   assert.doesNotMatch(JSON.stringify(entries), /score|winner|mapSeconds|stakes|"2-1"/);
 
   // The page: the last LIST_DAYS only, cut to what it shows
   const shown = recentEntries(entries, new Date(Date.parse(at(0.3)) + LIST_DAYS * DAY));
   assert.deepEqual(shown.map((entry) => entry.videoId), ['vod2', 'vod3']);
-  assert.deepEqual(Object.keys(shown[0]).sort(), ['date', 'event', 'label', 'matchId', 'stage', 'teams', 'videoId']);
+  assert.deepEqual(Object.keys(shown[0]).sort(), ['date', 'event', 'highlightId', 'label', 'matchId', 'stage', 'teams', 'videoId']);
+  assert.equal(shown[0].highlightId, 'hl2');
   assert.equal(shown[0].date, at(1).slice(0, 10));
+  // An entry of older data has no highlights, and shows none
+  assert.deepEqual(Object.keys(shown[1]).sort(), ['date', 'event', 'label', 'matchId', 'stage', 'teams', 'videoId']);
 });
 
 test('watched replays: kept by match id, newest last; anything stored that isn\'t a list of ids reads as none', () => {

@@ -169,12 +169,13 @@ The channel list isn't typed: `{{vodChannels}}` is filled from `app/domains/vods
 
 | Fact (as of November 2026) | Source |
 |---|---|
-| How a channel was checked: linked by the organiser's site, or featured by the main channel it links; full-match channels only | R1, "Official channel whitelist" |
+| How a channel was checked: linked by the organiser's site, or featured by the main channel it links; the list shows the full-match channels only | R1, "Official channel whitelist" |
 | Titles name the teams and the event, not the result; ESL's and PGL's name the stage, StarLadder's don't; a later round's title gives away earlier results | R1, "What the VODs give away", and its "Official channel whitelist" |
 | ESL's and PGL's main channels post short clips naming who went through or was out | R1 |
 | The video page shows the length, and often chapters, which can give away the map count | R1, "What the VODs give away" (most ESL and PGL VODs list one chapter per map); Y1 |
 | Perfect World, FISSURE and GAM3RS_X post no full-match videos on YouTube (checked 2026-11-08; the Thunderpick World Championship's site through a Wayback snapshot of 2026-07-18; GAM3RS_X's own site links no YouTube) | R1, "The other 2026 S-Tier organisers" |
 | At ESL and PGL, VODs were up within hours of each match (IEM Beijing 2026, PGL Masters Bucharest 2026) | R1, "Window and matches", "Numbers" ("every VOD was up within hours of its match") |
+| ESL, PGL, BLAST and StarLadder post official highlights on highlights channels of their own, each featured by its main channel; the site links a match's highlights by its teams and event, never when two videos could be its highlights, and the card's "Watch VOD" then offers "Official highlights" and "Full match" | R1, "Official channel whitelist" (the highlights rows, checked 2026-11-29); `app/domains/vods/README.md`, "The matcher"; `app/domains/watch/ui/MatchCard.vue` |
 | The site's list shows only matches with a VOD; it re-checks daily that each featured VOD channel is still featured and that each channel's uploads playlist is the listed one, and stops reading one that fails; it re-reads each link at least weekly and drops deleted videos | `app/domains/watch/list.ts` (`watchEntries`); `app/domains/vods/README.md`; `app/domains/vods/refresh.ts` (`REFRESH_DAYS`) |
 
 ## Reading time

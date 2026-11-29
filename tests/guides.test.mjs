@@ -221,6 +221,8 @@ test('the VOD guide lists every VOD channel of the whitelist, and a channel adde
   const guide = guides.find((each) => each.slug === VOD_GUIDE);
   assert.deepEqual(channelLinks(guide), VOD_CHANNELS.map((channel) => ({ kind: 'link', text: channel.name, href: `https://www.youtube.com/channel/${channel.id}` })));
   for (const channel of VOD_CHANNELS) assert.ok(textOfGuide(guide).includes(`${channel.organizers.join(' and ')}: ${channel.name}`), channel.name);
+  // StarLadder's VODs are on its main channel; its highlights channel beside it doesn't change that
+  assert.match(textOfGuide(guide), /^StarLadder: StarLadder CS2, its main channel$/m);
   // The source types no channel: every one comes from the whitelist (a main channel may share its organiser's name).
   for (const channel of CHANNELS_LIST) assert.ok(!sources[VOD_GUIDE].includes(channel.id), `${channel.id} is typed by hand`);
   for (const channel of VOD_CHANNELS) assert.ok(!sources[VOD_GUIDE].includes(channel.name), `${channel.name} is typed by hand`);
