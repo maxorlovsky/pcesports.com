@@ -232,6 +232,9 @@ check https $www /sitemap.xml 200 "<loc>$canon/guides/watch-cs2-without-spoilers
 check https $www /robots.txt 200 "Sitemap: $canon/sitemap.xml"
 check https $www /og.png 200
 check https $www /art/crests/navi.svg 200 '<svg'
+# Under nosniff, an <img> shows an SVG only when it is served as one
+if tr -d '\r' < "$work_dir/headers" | grep -qix 'content-type: image/svg+xml'; then echo "ok   a crest is image/svg+xml"
+else echo "FAIL a crest is not served as image/svg+xml"; failures=$((failures + 1)); fi
 # One address per page
 check https $www /privacy/ 301 "$canon/privacy"
 check https $www /privacy.html 301 "$canon/privacy"

@@ -76,6 +76,14 @@
     },
     {
       "names": [
+        "Chinggis Warriors"
+      ],
+      "file": "crests/chin.svg",
+      "source": "https://github.com/Juknum/counter-strike-icons/blob/caf42709069134497d1c2fc15a3105b0b26ca9fb/cs2/panorama/images/tournaments/teams/chin.svg",
+      "permission": "The site's owner, 2026-11-29: a team's public icon, shown to identify the team"
+    },
+    {
+      "names": [
         "Complexity",
         "Complexity Gaming"
       ],
@@ -83,6 +91,15 @@
       "source": "https://github.com/Juknum/counter-strike-icons/blob/caf42709069134497d1c2fc15a3105b0b26ca9fb/cs2/panorama/images/tournaments/teams/cplx.svg",
       "permission": "The site's owner, 2026-11-29: a team's public icon, shown to identify the team",
       "light": true
+    },
+    {
+      "names": [
+        "DENDELE CS",
+        "DENDELE"
+      ],
+      "file": "crests/dend.svg",
+      "source": "https://github.com/Juknum/counter-strike-icons/blob/caf42709069134497d1c2fc15a3105b0b26ca9fb/cs2/panorama/images/tournaments/teams/dend.svg",
+      "permission": "The site's owner, 2026-11-29: a team's public icon, shown to identify the team"
     },
     {
       "names": [
@@ -110,6 +127,15 @@
     },
     {
       "names": [
+        "Evil Geniuses"
+      ],
+      "file": "crests/evl.svg",
+      "source": "https://github.com/Juknum/counter-strike-icons/blob/caf42709069134497d1c2fc15a3105b0b26ca9fb/cs2/panorama/images/tournaments/teams/evl.svg",
+      "permission": "The site's owner, 2026-11-29: a team's public icon, shown to identify the team",
+      "light": true
+    },
+    {
+      "names": [
         "Team Falcons",
         "Falcons"
       ],
@@ -132,6 +158,14 @@
       ],
       "file": "crests/fntc.svg",
       "source": "https://github.com/Juknum/counter-strike-icons/blob/caf42709069134497d1c2fc15a3105b0b26ca9fb/cs2/panorama/images/tournaments/teams/fntc.svg",
+      "permission": "The site's owner, 2026-11-29: a team's public icon, shown to identify the team"
+    },
+    {
+      "names": [
+        "FlyQuest"
+      ],
+      "file": "crests/fq.svg",
+      "source": "https://github.com/Juknum/counter-strike-icons/blob/caf42709069134497d1c2fc15a3105b0b26ca9fb/cs2/panorama/images/tournaments/teams/fq.svg",
       "permission": "The site's owner, 2026-11-29: a team's public icon, shown to identify the team"
     },
     {
@@ -163,10 +197,26 @@
     },
     {
       "names": [
+        "Gaimin Gladiators"
+      ],
+      "file": "crests/gaim.svg",
+      "source": "https://github.com/Juknum/counter-strike-icons/blob/caf42709069134497d1c2fc15a3105b0b26ca9fb/cs2/panorama/images/tournaments/teams/gaim.svg",
+      "permission": "The site's owner, 2026-11-29: a team's public icon, shown to identify the team"
+    },
+    {
+      "names": [
         "GamerLegion"
       ],
       "file": "crests/gl.svg",
       "source": "https://github.com/Juknum/counter-strike-icons/blob/caf42709069134497d1c2fc15a3105b0b26ca9fb/cs2/panorama/images/tournaments/teams/gl.svg",
+      "permission": "The site's owner, 2026-11-29: a team's public icon, shown to identify the team"
+    },
+    {
+      "names": [
+        "GOSH"
+      ],
+      "file": "crests/gosh.svg",
+      "source": "https://github.com/Juknum/counter-strike-icons/blob/caf42709069134497d1c2fc15a3105b0b26ca9fb/cs2/panorama/images/tournaments/teams/gosh.svg",
       "permission": "The site's owner, 2026-11-29: a team's public icon, shown to identify the team"
     },
     {
@@ -183,6 +233,15 @@
       ],
       "file": "crests/huns.svg",
       "source": "https://github.com/Juknum/counter-strike-icons/blob/caf42709069134497d1c2fc15a3105b0b26ca9fb/cs2/panorama/images/tournaments/teams/huns.svg",
+      "permission": "The site's owner, 2026-11-29: a team's public icon, shown to identify the team"
+    },
+    {
+      "names": [
+        "IHC Esports",
+        "IHC"
+      ],
+      "file": "crests/ihc.svg",
+      "source": "https://github.com/Juknum/counter-strike-icons/blob/caf42709069134497d1c2fc15a3105b0b26ca9fb/cs2/panorama/images/tournaments/teams/ihc.svg",
       "permission": "The site's owner, 2026-11-29: a team's public icon, shown to identify the team"
     },
     {
@@ -309,10 +368,27 @@
     },
     {
       "names": [
+        "NRG",
+        "NRG Esports"
+      ],
+      "file": "crests/nrg.svg",
+      "source": "https://github.com/Juknum/counter-strike-icons/blob/caf42709069134497d1c2fc15a3105b0b26ca9fb/cs2/panorama/images/tournaments/teams/nrg.svg",
+      "permission": "The site's owner, 2026-11-29: a team's public icon, shown to identify the team"
+    },
+    {
+      "names": [
         "OG"
       ],
       "file": "crests/og.svg",
       "source": "https://github.com/Juknum/counter-strike-icons/blob/caf42709069134497d1c2fc15a3105b0b26ca9fb/cs2/panorama/images/tournaments/teams/og.svg",
+      "permission": "The site's owner, 2026-11-29: a team's public icon, shown to identify the team"
+    },
+    {
+      "names": [
+        "THE ONE"
+      ],
+      "file": "crests/one.svg",
+      "source": "https://github.com/Juknum/counter-strike-icons/blob/caf42709069134497d1c2fc15a3105b0b26ca9fb/cs2/panorama/images/tournaments/teams/one.svg",
       "permission": "The site's owner, 2026-11-29: a team's public icon, shown to identify the team"
     },
     {
@@ -326,7 +402,8 @@
     },
     {
       "names": [
-        "PARIVISION"
+        "PARIVISION",
+        "PVISION"
       ],
       "file": "crests/pvis.svg",
       "source": "https://github.com/Juknum/counter-strike-icons/blob/caf42709069134497d1c2fc15a3105b0b26ca9fb/cs2/panorama/images/tournaments/teams/pvis.svg",
@@ -338,6 +415,14 @@
       ],
       "file": "crests/ratm.svg",
       "source": "https://github.com/Juknum/counter-strike-icons/blob/caf42709069134497d1c2fc15a3105b0b26ca9fb/cs2/panorama/images/tournaments/teams/ratm.svg",
+      "permission": "The site's owner, 2026-11-29: a team's public icon, shown to identify the team"
+    },
+    {
+      "names": [
+        "Renegades"
+      ],
+      "file": "crests/ren.svg",
+      "source": "https://github.com/Juknum/counter-strike-icons/blob/caf42709069134497d1c2fc15a3105b0b26ca9fb/cs2/panorama/images/tournaments/teams/ren.svg",
       "permission": "The site's owner, 2026-11-29: a team's public icon, shown to identify the team"
     },
     {

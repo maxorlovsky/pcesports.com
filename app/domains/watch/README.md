@@ -86,14 +86,16 @@ order is label, then stakes, not the rating).
 `art.json` lists the artwork the page may show: each team crest and event banner with every name the list may give it
 (matched whatever their case), its file (under `public/art/`), its `source` (an https URL), its `permission` (who
 allowed this use, and when) and, for a crest drawn dark, `light` (a light tile). `tests/watch.test.mjs` fails on an
-entry without them, a name two entries share, a missing file, a file over 150 KB, or an SVG with a script, a handler
-or an outside reference, so a listed crest never shows as a broken image. A crest loads only when its side opens.
+entry without them, a name two entries share, a missing file, a file over 150 KB, or an SVG with anything but plain
+shapes, groups and gradients (no script, link, handler, escape, doctype or outside `url()`), so a listed crest never
+shows as a broken image. A crest is `loading="lazy"` in a closed side: Chromium fetches it only when the side opens.
 
 - **Team crests:** the teams' public icons as Counter-Strike 2 ships them, from
-  <https://github.com/Juknum/counter-strike-icons> (`cs2/panorama/images/tournaments/teams/`, Valve's short code as
-  the file name), shown to identify the team, by the site owner's ruling of 29 November 2026. A team the file doesn't
-  list (a new team, a name the data spells another way) gets a plain crest with its initials (`initialsOf`): add its
-  name to its entry, or its icon and an entry. No player photos.
+  <https://github.com/Juknum/counter-strike-icons> (`cs2/panorama/images/tournaments/teams/`, Valve's short code as the
+  file name), shown to identify the team, by the site owner's ruling of 29 November 2026. Files exported with a doctype
+  had it removed, its entities written out. A team the file doesn't list (a new team, a name the data spells another
+  way) gets a plain crest with its initials (`initialsOf`): add its name to its entry, or its icon and an entry. No
+  player photos.
 - **Event banners:** none listed; every event gets the page's own art (an original shield and crosshair,
   `ui/EventBanner.vue`). An organiser's event art needs the organiser's permission.
 - **The game:** "CS2" as text in the header, not Valve's Counter-Strike 2 logo.

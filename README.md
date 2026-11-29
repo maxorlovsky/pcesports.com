@@ -49,8 +49,8 @@ request into dev or master (`.github/workflows/ci.yml`), except the nginx one.
   take their colours, fonts and spacing from: the approved Watch design's orange, `--color-main` `#ffad57`, on navy
   `#0b101a`, Inter for text and Barlow Condensed (SIL Open Font License, self-hosted) for headings.
 - `server/routes/sitemap.xml.ts`: prerendered into `sitemap.xml` at build time.
-- `public/`: copied as is: the logo, the favicon, `robots.txt` and `og.png`, the Open Graph image
-  (`tools/og-image.mjs` renders it).
+- `public/`: copied as is: the logo, the favicon, `robots.txt`, `og.png`, the Open Graph image
+  (`tools/og-image.mjs` renders it), and `art/crests/`, the teams' icons (the `watch` domain's README, "Artwork").
 - `tools/nginx/`: production's vhost and the old URLs' redirects (`docs/old-urls.md`).
 - `tools/deploy/`: the deploy and its SSH forced command. `tools/data-job/`: the data job, and `pull.mjs`, which puts
   the data branch's files in place for a build. `tools/release/`: the next release's version (see "Releasing").

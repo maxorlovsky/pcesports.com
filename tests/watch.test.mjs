@@ -191,12 +191,30 @@ test('a crest or banner shows only from the registered art, by any of its names;
   assert.equal(bannerOf('IEM Beijing 2026', registry), '/art/banners/iem.svg');
   assert.equal(bannerOf('BLAST Open 2026', registry), null);
   assert.deepEqual(['Natus Vincere', 'Team Liquid', 'MOUZ', '100 Thieves', 'The MongolZ', 'Team', 'G2 Esports', 'Ninjas in Pyjamas', '', '!!'].map(initialsOf), ['NV', 'L', 'M', '1T', 'M', 'T', 'G', 'NP', '?', '?']);
-  // The teams of the data seen so far each have their crest
-  for (const team of ['Natus Vincere', 'Team Falcons', 'TheMongolz', 'MOUZ', 'Vitality', 'Spirit', 'FURIA', 'Liquid', 'BetBoom Team', 'Aurora Gaming']) assert.ok(crestOf(team), team);
+  // Every team of the lists seen so far (November 2026) has its crest
+  const seen = ['100 Thieves', '9z', 'Astralis', 'Aurora Gaming', 'B8', 'BetBoom Team', 'Chinggis Warriors', 'DENDELE CS', 'Eternal Fire', 'FURIA', 'FUT Esports', 'FaZe', 'FlyQuest', 'G2', 'GOSH', 'Heroic', 'Imperial', 'Legacy', 'Liquid', 'Lynn Vision', 'M80', 'MIBR', 'MOUZ', 'NIP', 'Natus Vincere', 'Nemiga', 'PARIVISION', 'PVISION', 'Spirit', 'THE ONE', 'TYLOO', 'Team Falcons', 'TheMongolz', 'Vitality', 'Wildcard'];
+  assert.deepEqual(seen.filter((team) => !crestOf(team)), []);
 });
 
 /** The most an artwork file may weigh: a revealed crest loads on the tap. */
 const ART_MAX_BYTES = 150_000;
+/**
+ * The SVG elements an artwork may use, whatever their namespace prefix: shapes, groups and gradients, nothing that runs,
+ * animates, embeds or links. Each file is also served at its own address, where a script would run.
+ */
+const SVG_ELEMENTS = new Set(['svg', 'g', 'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'defs', 'lineargradient', 'radialgradient', 'stop', 'clippath', 'mask', 'switch', 'title', 'desc']);
+
+/** What an SVG holds beyond `SVG_ELEMENTS`: another element, a link, a handler, an escape, a doctype, an outside `url()`. */
+function svgProblem(svg) {
+  const element = [...svg.matchAll(/<([A-Za-z][\w.:-]*)/g)].map((match) => match[1].split(':').pop().toLowerCase()).find((name) => !SVG_ELEMENTS.has(name));
+  if (element) return `a <${element}>`;
+  if (/\shref\s*=|:href\s*=/i.test(svg)) return 'a link';
+  if (/\son\w+\s*=/i.test(svg)) return 'a handler';
+  if (/&#|\\|javascript:/i.test(svg)) return 'an escape or a script URL';
+  if (/<!(?:DOCTYPE|ENTITY)|@import/i.test(svg)) return 'a doctype or an import';
+  if (/url\(\s*["']?\s*(?!#)/i.test(svg)) return 'an outside url()';
+  return null;
+}
 
 /**
  * What is wrong with a registry of artwork: an entry without names, its permission, an https source or its file, a name
@@ -217,9 +235,8 @@ function artProblems(registry, dir = ART_DIR) {
         continue;
       }
       if (statSync(file).size > ART_MAX_BYTES) problems.push(`${kind}: ${name}'s file weighs more than ${ART_MAX_BYTES} bytes`);
-      if (art.file.endsWith('.svg') && /<script|<foreignObject|\son\w+\s*=|(?:href|src)\s*=\s*["']\s*(?:https?:|\/\/|javascript:)|url\(\s*["']?\s*(?:https?:|\/\/)|@import/i.test(readFileSync(file, 'utf8'))) {
-        problems.push(`${kind}: ${name}'s SVG holds a script, a handler or an outside reference`);
-      }
+      const unsafe = art.file.endsWith('.svg') ? svgProblem(readFileSync(file, 'utf8')) : null;
+      if (unsafe) problems.push(`${kind}: ${name}'s SVG holds ${unsafe}, beyond plain shapes`);
     }
   }
   return problems;
@@ -232,11 +249,23 @@ test('every artwork in art.json is a light, safe file of public/art with its sou
   try {
     writeFileSync(join(dir, 'liq.svg'), '<svg/>');
     writeFileSync(join(dir, 'heavy.svg'), `<svg>${' '.repeat(ART_MAX_BYTES)}</svg>`);
-    writeFileSync(join(dir, 'script.svg'), '<svg><script>alert(1)</script></svg>');
-    writeFileSync(join(dir, 'handler.svg'), '<svg onload="alert(1)"/>');
-    writeFileSync(join(dir, 'remote.svg'), '<svg><image href="https://example.com/x.png"/></svg>');
+    const unsafe = {
+      'script.svg': ['<svg><script>alert(1)</script></svg>', /a <script>/],
+      'namespaced.svg': ['<svg><s:script xmlns:s="http://www.w3.org/2000/svg">alert(1)</s:script></svg>', /a <script>/],
+      'animate.svg': ['<svg><a><animate attributeName="href" values="javascript:alert(1)"/></a></svg>', /a <a>/],
+      'handler.svg': ['<svg onload="alert(1)"/>', /a handler/],
+      'link.svg': ['<svg><path xlink:href="#x"/></svg>', /a link/],
+      'escaped.svg': ['<svg><path d="M0" style="fill:u\\72l(https://example.com/x)"/></svg>', /an escape/],
+      'reference.svg': ['<svg><path fill="&#106;"/></svg>', /an escape/],
+      'remote.svg': ['<svg><path style="fill:url(https://example.com/x)"/></svg>', /an outside url/],
+      'doctype.svg': ['<!DOCTYPE svg [<!ENTITY x "y">]><svg/>', /a doctype/],
+    };
+    for (const [file, [svg]] of Object.entries(unsafe)) writeFileSync(join(dir, file), svg);
+    // A gradient a shape fills itself with is fine
+    writeFileSync(join(dir, 'gradient.svg'), '<svg><defs><linearGradient id="a"><stop/></linearGradient></defs><path fill="url(#a)"/></svg>');
     const good = { names: ['Liquid', 'Team Liquid'], file: 'liq.svg', source: 'https://example.com/liq', permission: 'The owner, 2026-11-29' };
-    assert.deepEqual(artProblems({ crests: [good], banners: [] }, dir), []);
+    assert.deepEqual(artProblems({ crests: [good, { ...good, names: ['Gradient'], file: 'gradient.svg' }], banners: [] }, dir), []);
+    for (const [file, [, problem]] of Object.entries(unsafe)) assert.match(artProblems({ crests: [{ ...good, file }], banners: [] }, dir).join('\n'), problem, file);
     const bad = [
       [{ ...good, permission: ' ' }, /permission/],
       [{ ...good, names: [] }, /needs its names/],
@@ -244,9 +273,6 @@ test('every artwork in art.json is a light, safe file of public/art with its sou
       [{ ...good, file: 'mouz.svg' }, /mouz\.svg is missing/],
       [{ ...good, file: '../liq.svg' }, /is missing/],
       [{ ...good, file: 'heavy.svg' }, /weighs more/],
-      [{ ...good, file: 'script.svg' }, /holds a script/],
-      [{ ...good, file: 'handler.svg' }, /holds a script/],
-      [{ ...good, file: 'remote.svg' }, /outside reference/],
     ];
     for (const [art, problem] of bad) assert.match(artProblems({ crests: [], banners: [art] }, dir).join('\n'), problem);
     assert.match(artProblems({ crests: [good, { ...good, names: ['team liquid'] }], banners: [] }, dir).join('\n'), /a name twice/);
