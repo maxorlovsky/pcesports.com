@@ -1,5 +1,5 @@
 // YouTube's storage rule (Developer Policies III.E.4): API data kept without a user's authorisation is deleted or
-// refreshed within 30 calendar days. The committed links (YouTube's ids) are re-read with videos.list every
+// refreshed within 30 calendar days. The committed links (YouTube's ids, full matches and highlights alike) are re-read with videos.list every
 // `REFRESH_DAYS`; a video YouTube no longer returns is dropped. Titles and the rest stay on the job's machine only,
 // and go after `KEEP_UPLOADS_DAYS`.
 import type { VodLink } from './match.ts';
@@ -26,11 +26,11 @@ export function dueForRefresh(links: VodLink[], refreshed: RefreshTimes, now: Da
     .map((link) => link.videoId);
 }
 
-export interface RefreshResult {
-  links: VodLink[];
+export interface RefreshResult<T extends VodLink = VodLink> {
+  links: T[];
   refreshed: RefreshTimes;
   /** Links dropped, with why. */
-  dropped: { link: VodLink; reason: 'deleted' | 'moved' | 'expired' }[];
+  dropped: { link: T; reason: 'deleted' | 'moved' | 'expired' }[];
 }
 
 /**
@@ -38,12 +38,12 @@ export interface RefreshResult {
  * YouTube returned: a checked video it no longer returns (deleted, made private) or that changed channel is dropped,
  * and so is any link last read `MAX_AGE_DAYS` ago or more. Refresh times of videos no link holds are forgotten.
  */
-export function applyRefresh(links: VodLink[], refreshed: RefreshTimes, checked: string[], found: Upload[], now: Date): RefreshResult {
+export function applyRefresh<T extends VodLink>(links: T[], refreshed: RefreshTimes, checked: string[], found: Upload[], now: Date): RefreshResult<T> {
   const asked = new Set(checked);
   const returned = new Map(found.map((upload) => [upload.id, upload]));
   const times: RefreshTimes = {};
-  const kept: VodLink[] = [];
-  const dropped: RefreshResult['dropped'] = [];
+  const kept: T[] = [];
+  const dropped: RefreshResult<T>['dropped'] = [];
   for (const link of links) {
     if (asked.has(link.videoId)) {
       const video = returned.get(link.videoId);

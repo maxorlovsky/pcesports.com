@@ -2,7 +2,7 @@
 
 "What should I watch?": the after-match rating of each finished tier-1 CS2 match, the list the data job writes, and the
 Watch page that shows it (at `/watch`, and at `/` under the same canonical address). Depends on `site` (the page's SEO),
-`matches` (the matches and their results) and `vods` (each match's official VOD).
+`matches` (the matches and their results) and `vods` (each match's official VOD, and its official highlights).
 
 - `index.ts` (plain TypeScript, for the data job and the tests):
   - `toResult`, `mergeResults`, `replay`, `winChance`, `RESULTS_DAYS`: team strength, an Elo rating replayed over the
@@ -22,8 +22,8 @@ Watch page that shows it (at `/watch`, and at `/` under the same canonical addre
 - `views/WatchPage.vue` (`app/pages/watch.vue` and `app/pages/index.vue`): the list of the last `LIST_DAYS` (7) days,
   one section per event under its banner (`ui/EventBanner.vue`), the event of the list's first match first, and in each
   event its labels best first, each match in the list's order. A match is a head-to-head card (`ui/MatchCard.vue`):
-  stage and date, its two teams, each behind its own tap (`ui/TeamSide.vue`, a `<details>`, no script), and a "Watch
-  VOD" link to the official video, filled on the list's first match. "Hide teams" closes every revealed team at once; it
+  stage and date, its two teams, each behind its own tap (`ui/TeamSide.vue`, a `<details>`, no script), and "Watch
+  VOD", filled on the list's first match (see "Two cuts"). "Hide teams" closes every revealed team at once; it
   needs the page's script, so it shows once that runs and a team is open, and the hint "Tap a crest to reveal one team"
   shows otherwise. Each card also has "Mark watched", and the shortlist's head the progress ("1 of 3 watched") and
   "Hide watched" (see "Watched replays"). With an empty list the page says so and links three starter guides by path
@@ -34,6 +34,21 @@ Watch page that shows it (at `/watch`, and at `/` under the same canonical addre
   `{ source, entries: WatchEntry[] }`.
 - The results the ratings are replayed from stay in the data job's state folder (`state.json`, `results`), never in
   the data branch.
+
+## Two cuts
+
+An entry has its full-match VOD (`videoId`) and, when the `vods` domain linked them, the organiser's official
+highlights (`highlightId`); entries of older data have none.
+
+- **Full match only:** "Watch VOD ↗" opens it directly, as a plain link.
+- **Both:** "Watch VOD" with a downward chevron opens a menu of two links, "Official highlights ↗" then "Full match ↗",
+  each opening that video directly. The menu is a `<details>` (a disclosure of links, not an ARIA menu), so it opens
+  with a click, a tap, Enter or Space, and without the page's script too. The script adds the rest: Escape closes it and
+  puts the focus back on "Watch VOD", the arrow keys move between its links, and a press or a focus outside it, or
+  picking a link, closes it. Each link's accessible name says which cut and which match, never a team.
+- Nothing about the cuts goes on the card: no title, length, thumbnail or claim about either video, and highlights
+  change neither the list nor its order. A highlight the job drops (deleted, private, 30 days unread) leaves the
+  direct link.
 
 ## Watched replays
 

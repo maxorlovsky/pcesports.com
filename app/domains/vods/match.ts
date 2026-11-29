@@ -1,5 +1,5 @@
-// Links a match to its full-match VOD: the experiment's matcher (docs/feasibility/cs2-data-and-vods.md section 2),
-// with the rematch guard the report proposes.
+// Links a match to its full-match VOD, and to its official highlights where the organiser posts them: the experiment's
+// matcher (docs/feasibility/cs2-data-and-vods.md section 2), with the rematch guard the report proposes.
 import { eventOf, startOf } from '../matches/index.ts';
 import type { Match, Team } from '../matches/index.ts';
 import ALIASES from './aliases.json' with { type: 'json' };
@@ -12,6 +12,11 @@ export const PUBLISH_WINDOW_HOURS = 72;
 /** Shorter is a clip or a Short, longer a whole broadcast day: neither is one match. */
 const MIN_VOD_SECONDS = 20 * 60;
 const MAX_VOD_SECONDS = 6 * 3600;
+/**
+ * Official highlights run from minutes to over an hour (a long best-of-three), so their length can't tell them from a
+ * full match: the channel and the title do. Shorter than this is a Short or a single play.
+ */
+const MIN_HIGHLIGHT_SECONDS = 3 * 60;
 /** A match without a VOD this long after its start is listed in the job's report. */
 export const MISSING_AFTER_HOURS = 12;
 
@@ -29,12 +34,26 @@ export interface Channel {
 
 /** The whitelist (channels.json). */
 export const CHANNELS_LIST: Channel[] = CHANNELS.channels;
-/** The channels holding full-match VODs: the only ones the job polls and links from. */
+/** The channels holding full-match VODs: the only ones a full match is linked from. */
 export const VOD_CHANNELS: Channel[] = CHANNELS_LIST.filter((channel) => channel.role === 'vods');
+/** The channels holding the organisers' official highlights: the only ones a highlight is linked from. */
+export const HIGHLIGHT_CHANNELS: Channel[] = CHANNELS_LIST.filter((channel) => channel.role === 'highlights');
+/** Every channel the job reads uploads from, and re-checks daily. */
+export const POLLED_CHANNELS: Channel[] = [...VOD_CHANNELS, ...HIGHLIGHT_CHANNELS];
 const MANUAL_ALIASES: Record<string, string[]> = ALIASES.aliases;
 
 /** A match's VOD as the data job stores it (`app/domains/vods/data/vods.json`): YouTube's ids and nothing else. */
 export interface VodLink {
+  matchId: number;
+  videoId: string;
+  channelId: string;
+}
+
+/**
+ * A match's official highlights as the data job stores them (`vods.json`'s `highlights`, which older data lacks):
+ * YouTube's ids and nothing else, from a highlights channel only.
+ */
+export interface HighlightLink {
   matchId: number;
   videoId: string;
   channelId: string;
@@ -61,11 +80,25 @@ export function spellings(team: Team, aliases: Record<string, string[]> = MANUAL
   return out;
 }
 
+type Sides = { left: string; right: string; rest: string };
+const sides = (parts: RegExpExecArray | null): Sides | null => (parts ? { left: norm(parts[1] ?? ''), right: norm(parts[2] ?? ''), rest: norm(parts[3] ?? '') } : null);
+/** The word a highlights video's title carries; a full match's never does. */
+const HIGHLIGHTS_WORD = /\bhighlights?\b/i;
+
 /** "[A] Team A vs. Team B - Event - Stage" -> its two sides and the rest, or null. */
-export function splitTitle(title: string): { left: string; right: string; rest: string } | null {
+export function splitTitle(title: string): Sides | null {
   const bare = title.replace(/^\s*\[[^\]]*\]\s*/, '');
-  const parts = /^(.+?)\s+vs\.?\s+(.+?)\s+[-|–]\s+(.*)$/i.exec(bare);
-  return parts ? { left: norm(parts[1] ?? ''), right: norm(parts[2] ?? ''), rest: norm(parts[3] ?? '') } : null;
+  return sides(/^(.+?)\s+vs\.?\s+(.+?)\s+[-|–]\s+(.*)$/i.exec(bare));
+}
+
+/**
+ * "WINNER TO STAGE 2! Team A vs Team B - HIGHLIGHTS - Event - Stage | CS2" (PGL, ESL, StarLadder) or "… - Official
+ * Highlights - Event" (BLAST) -> its two sides and the rest, or null. The words before the first "!" are the
+ * organiser's hook and are dropped; any other title ("BEST CLUTCHES of …", a single play) is no match's highlights.
+ */
+export function splitHighlightTitle(title: string): Sides | null {
+  const bare = title.replace(/^\s*\[[^\]]*\]\s*/, '').replace(/^[^!]*!\s+/, '');
+  return sides(/^(.+?)\s+vs\.?\s+(.+?)\s+[-|–]\s+(?:official\s+)?highlights\s+[-|–]\s+(.*)$/i.exec(bare));
 }
 
 const names = (side: string, set: Set<string>) => [side, core(side)].some((form) => form && (set.has(form) || set.has(form.replace(/ /g, ''))));
@@ -83,12 +116,43 @@ export function durationSeconds(duration: string): number | null {
   return part(1) * 86400 + part(2) * 3600 + part(3) * 60 + part(4);
 }
 
-/** A finished upload of full-match length: not a stream still running, a clip or a broadcast day. */
-export function isVodLength(upload: Upload): boolean {
+const lengthWithin = (upload: Upload, min: number, max: number) => {
   if (upload.liveBroadcastContent !== 'none') return false;
   const seconds = durationSeconds(upload.duration);
-  return seconds !== null && seconds >= MIN_VOD_SECONDS && seconds <= MAX_VOD_SECONDS;
+  return seconds !== null && seconds >= min && seconds <= max;
+};
+
+/** A finished upload of full-match length: not a stream still running, a clip or a broadcast day. */
+export function isVodLength(upload: Upload): boolean {
+  return lengthWithin(upload, MIN_VOD_SECONDS, MAX_VOD_SECONDS);
 }
+
+/** A finished upload long enough to be a match's highlights: not a stream still running, a Short or a broadcast day. */
+export function isHighlightLength(upload: Upload): boolean {
+  return lengthWithin(upload, MIN_HIGHLIGHT_SECONDS, MAX_VOD_SECONDS);
+}
+
+/**
+ * What tells one kind of video from the other: the channels it comes from, its title's form and its length, and what a
+ * match with more than one candidate gets. A full match takes the earliest, as the report measured; highlights take
+ * none, since a missed highlight beats a wrong one, and a match's full VOD stays its first link.
+ */
+interface Kind {
+  channels: Channel[];
+  split: (title: string) => Sides | null;
+  length: (upload: Upload) => boolean;
+  ambiguous: 'earliest' | 'none';
+}
+
+const FULL_MATCH: Kind = {
+  channels: VOD_CHANNELS,
+  // A highlights video on a full-match channel is never the full match, however long.
+  split: (title) => (HIGHLIGHTS_WORD.test(title) ? null : splitTitle(title)),
+  length: isVodLength,
+  ambiguous: 'earliest',
+};
+
+const HIGHLIGHTS: Kind = { channels: HIGHLIGHT_CHANNELS, split: splitHighlightTitle, length: isHighlightLength, ambiguous: 'none' };
 
 const pairKey = (match: Match) => match.teams.map((team) => team.id).sort((a, b) => a - b).join('-');
 
@@ -124,6 +188,15 @@ function publishWindow(match: Match, matches: Match[]): { from: number; to: numb
 
 /** The uploads that could be this match's VOD, earliest first. */
 export function candidates(match: Match, matches: Match[], uploads: Upload[], channelIds: Set<string>): Upload[] {
+  return candidatesOf(FULL_MATCH, match, matches, uploads, channelIds);
+}
+
+/** The uploads that could be this match's official highlights, earliest first. */
+export function highlightCandidates(match: Match, matches: Match[], uploads: Upload[], channelIds: Set<string>): Upload[] {
+  return candidatesOf(HIGHLIGHTS, match, matches, uploads, channelIds);
+}
+
+function candidatesOf(kind: Kind, match: Match, matches: Match[], uploads: Upload[], channelIds: Set<string>): Upload[] {
   const [teamA, teamB] = match.teams;
   if (!teamA || !teamB || match.teams.length !== 2 || !played(match)) return [];
   const window = publishWindow(match, matches);
@@ -131,14 +204,14 @@ export function candidates(match: Match, matches: Match[], uploads: Upload[], ch
   const first = spellings(teamA);
   const second = spellings(teamB);
   const words = eventWords(eventOf(match));
-  const organizerChannels = new Set(VOD_CHANNELS.filter((channel) => channel.organizers.includes(match.organizer) && channelIds.has(channel.id)).map((channel) => channel.id));
+  const organizerChannels = new Set(kind.channels.filter((channel) => channel.organizers.includes(match.organizer) && channelIds.has(channel.id)).map((channel) => channel.id));
 
   return uploads
     .filter((upload) => {
-      if (!organizerChannels.has(upload.channelId) || !isVodLength(upload)) return false;
+      if (!organizerChannels.has(upload.channelId) || !kind.length(upload)) return false;
       const at = Date.parse(upload.publishedAt);
       if (at < window.from || at >= window.to) return false;
-      const title = splitTitle(upload.title);
+      const title = kind.split(upload.title);
       if (!title) return false;
       const teamsNamed = (names(title.left, first) && names(title.right, second)) || (names(title.left, second) && names(title.right, first));
       return teamsNamed && words.some((word) => title.rest.includes(word));
@@ -146,9 +219,12 @@ export function candidates(match: Match, matches: Match[], uploads: Upload[], ch
     .sort((a, b) => a.publishedAt.localeCompare(b.publishedAt) || a.id.localeCompare(b.id));
 }
 
-export interface LinkResult {
-  links: VodLink[];
-  /** Matches that had more than one candidate: the earliest won, the rest are listed for a look. */
+export interface LinkResult<T = VodLink> {
+  links: T[];
+  /**
+   * Matches that had more than one candidate, listed for a look: for a full match the earliest won; highlights link
+   * none of them.
+   */
   ambiguous: { matchId: number; videoIds: string[] }[];
 }
 
@@ -162,9 +238,21 @@ export interface LinkResult {
  * `channelIds` are the VOD channels the whitelist check let through.
  */
 export function linkVods(matches: Match[], uploads: Upload[], stored: VodLink[], channelIds: Set<string>, { assign = true } = {}): LinkResult {
+  return linkKind(FULL_MATCH, matches, uploads, stored, channelIds, assign);
+}
+
+/**
+ * Every match's official highlights, by the same rules as `linkVods` with the highlights channels and title, except
+ * that a match with more than one candidate gets none. `stored` is the data's `highlights`, empty in older data.
+ */
+export function linkHighlights(matches: Match[], uploads: Upload[], stored: HighlightLink[], channelIds: Set<string>, { assign = true } = {}): LinkResult<HighlightLink> {
+  return linkKind(HIGHLIGHTS, matches, uploads, stored, channelIds, assign);
+}
+
+function linkKind(kind: Kind, matches: Match[], uploads: Upload[], stored: VodLink[], channelIds: Set<string>, assign: boolean): LinkResult {
   const byId = new Map(matches.map((match) => [match.id, match]));
   const uploadsById = new Map(uploads.map((upload) => [upload.id, upload]));
-  const whitelisted = new Set(VOD_CHANNELS.map((channel) => channel.id));
+  const whitelisted = new Set(kind.channels.map((channel) => channel.id));
   const fits = (link: VodLink) => {
     const match = byId.get(link.matchId);
     if (!match || !played(match) || !whitelisted.has(link.channelId)) return false;
@@ -182,10 +270,13 @@ export function linkVods(matches: Match[], uploads: Upload[], stored: VodLink[],
   const byStart = [...matches].sort((a, b) => (startOf(a) ?? '').localeCompare(startOf(b) ?? '') || a.id - b.id);
   for (const match of byStart) {
     if (!assign || linkedMatches.has(match.id)) continue;
-    const found = candidates(match, matches, uploads, channelIds).filter((upload) => !used.has(upload.id));
+    const found = candidatesOf(kind, match, matches, uploads, channelIds).filter((upload) => !used.has(upload.id));
     const pick = found[0];
     if (!pick) continue;
-    if (found.length > 1) ambiguous.push({ matchId: match.id, videoIds: found.map((upload) => upload.id) });
+    if (found.length > 1) {
+      ambiguous.push({ matchId: match.id, videoIds: found.map((upload) => upload.id) });
+      if (kind.ambiguous === 'none') continue;
+    }
     links.push({ matchId: match.id, videoId: pick.id, channelId: pick.channelId });
     used.add(pick.id);
   }
@@ -210,4 +301,11 @@ export function unmatchedUploads(uploads: Upload[], links: VodLink[]): Upload[] 
   const linked = new Set(links.map((link) => link.videoId));
   const vodChannels = new Set(VOD_CHANNELS.map((channel) => channel.id));
   return uploads.filter((upload) => vodChannels.has(upload.channelId) && isVodLength(upload) && !linked.has(upload.id));
+}
+
+/** Uploads of the highlights channels titled as a match's highlights that no match links (a team spelling to add, say). */
+export function unmatchedHighlights(uploads: Upload[], links: HighlightLink[]): Upload[] {
+  const linked = new Set(links.map((link) => link.videoId));
+  const highlightChannels = new Set(HIGHLIGHT_CHANNELS.map((channel) => channel.id));
+  return uploads.filter((upload) => highlightChannels.has(upload.channelId) && isHighlightLength(upload) && splitHighlightTitle(upload.title) && !linked.has(upload.id));
 }

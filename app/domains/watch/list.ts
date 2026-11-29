@@ -3,7 +3,7 @@
 // in it: the build ships what it reads from here.
 import { eventOf, startOf } from '../matches/index.ts';
 import type { Match } from '../matches/index.ts';
-import type { VodLink } from '../vods/index.ts';
+import type { HighlightLink, VodLink } from '../vods/index.ts';
 import { replay } from './elo.ts';
 import type { Result } from './elo.ts';
 import { LABELS, LIST_DAYS } from './page.ts';
@@ -31,6 +31,8 @@ export interface WatchEntry {
   label: Label;
   /** The official full-match VOD on YouTube. */
   videoId: string;
+  /** The organiser's official highlights on YouTube, when it posts them; older data never has them. */
+  highlightId?: string;
 }
 
 /** `data/watch.json`. */
@@ -57,12 +59,14 @@ export function strengthScale(results: Result[], before: ReturnType<typeof repla
 /**
  * Every finished, played match with a VOD that began in the `LIST_DAYS` before `now`, rated: by label, then by stakes
  * (known before the match, so the order says no more than the label does), then newest first. Only those days: a
- * match ageing out changes the data, so the job publishes and the site is built again without it.
+ * match ageing out changes the data, so the job publishes and the site is built again without it. A match's official
+ * highlights go with its entry; they never put a match in the list or change its place.
  */
-export function watchEntries(matches: Match[], links: VodLink[], results: Result[], now: Date): WatchEntry[] {
+export function watchEntries(matches: Match[], links: VodLink[], results: Result[], now: Date, highlights: HighlightLink[] = []): WatchEntry[] {
   const before = replay(results);
   const scale = strengthScale(results, before, now);
   const videos = new Map(links.map((link) => [link.matchId, link.videoId]));
+  const highlightOf = new Map(highlights.map((link) => [link.matchId, link.videoId]));
   const rated = [];
   for (const match of matches) {
     const videoId = videos.get(match.id);
@@ -71,6 +75,7 @@ export function watchEntries(matches: Match[], links: VodLink[], results: Result
     const [home, away] = match.teams;
     if (!rating || !videoId || !start || !home || !away) continue;
     const round = roundOf(match);
+    const highlightId = highlightOf.get(match.id);
     rated.push({
       stakes: rating.stakes,
       entry: {
@@ -81,6 +86,7 @@ export function watchEntries(matches: Match[], links: VodLink[], results: Result
         teams: [home.name, away.name] as [string, string],
         label: rating.label,
         videoId,
+        ...(highlightId ? { highlightId } : {}),
       },
     });
   }
@@ -94,6 +100,8 @@ export interface ShownEntry {
   /** PandaScore's id: the match's identity, which a replaced upload keeps (the visitor's watched replays are kept by it). */
   matchId: number;
   videoId: string;
+  /** Its official highlights: with them the card offers both cuts, without them it links the full match alone. */
+  highlightId?: string;
   date: string;
   event: string;
   stage: string;
@@ -111,5 +119,5 @@ export function inList(start: string, now: Date): boolean {
 export function recentEntries(entries: WatchEntry[], now: Date): ShownEntry[] {
   return entries
     .filter((entry) => inList(entry.start, now))
-    .map(({ matchId, videoId, start, event, stage, teams, label }) => ({ matchId, videoId, date: start.slice(0, 10), event, stage, teams, label }));
+    .map(({ matchId, videoId, highlightId, start, event, stage, teams, label }) => ({ matchId, videoId, ...(highlightId ? { highlightId } : {}), date: start.slice(0, 10), event, stage, teams, label }));
 }

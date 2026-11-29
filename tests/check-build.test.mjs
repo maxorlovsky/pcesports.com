@@ -256,3 +256,13 @@ test('the word "open" in a side\'s other attributes is no open side', () => {
   const titled = card().replace('<details class="side side-0" data-v-2', '<details class="side side-0" data-v-2 title="tap to open it"');
   assert.deepEqual(build({ 'index.html': listedPage('', titled) }, LISTED), []);
 });
+
+test('a card offering both cuts is read by either link: its official highlights come first, in a disclosure of their own', () => {
+  const menu = '<details class="vod-menu"><summary class="vod" aria-label="Watch VOD: IEM Beijing 2026, Playoffs · Semifinal 1, Mon 2 Nov, official highlights or full match">Watch VOD</summary>'
+    + '<div class="vod-options"><a class="vod-option" href="https://www.youtube.com/watch?v=h7">Official highlights ↗</a><a class="vod-option" href="https://www.youtube.com/watch?v=v7">Full match ↗</a></div></details>';
+  const both = card().replace(/<a aria-label="Watch VOD[\s\S]*?<\/a>/, menu);
+  const data = { ...LISTED, entries: [{ ...LISTED.entries[0], highlightId: 'h7' }] };
+  assert.deepEqual(build({ 'index.html': listedPage('', both) }, data), []);
+  // A highlights link the data doesn't hold ties the card to no match
+  assert.ok(build({ 'index.html': listedPage('', both) }, LISTED).some((problem) => /2 of 2 team sides sit in no card/.test(problem)));
+});

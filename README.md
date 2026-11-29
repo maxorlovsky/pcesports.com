@@ -97,9 +97,10 @@ Each run:
 2. pulls master (fast-forward only) and runs the job it pulled, as the deploy does;
 3. reads PandaScore's matches scheduled from 3 days ago to 14 days ahead, keeps the tier-1 ones (tier `s` or `a` from a
    league in `app/domains/matches/leagues.json`), and merges them into the stored list (30 days back);
-4. reads the new uploads of each whitelisted VOD channel through its uploads playlist, re-reads the uploads it first saw
-   live, re-checks the whitelist once a day, refreshes every linked video weekly, and links each match to its VOD
-   (`app/domains/vods/README.md`, "The matcher"; a run whose PandaScore read failed links nothing new);
+4. reads the new uploads of each whitelisted VOD and highlights channel through its uploads playlist, re-reads the
+   uploads it first saw live, re-checks the whitelist once a day, refreshes every linked video weekly, and links each
+   match to its VOD and its official highlights (`app/domains/vods/README.md`, "The matcher"; a run whose PandaScore
+   read failed links nothing new);
 5. rates the finished matches of the last 7 days that have a VOD, for the Watch page's list
    (`app/domains/watch/README.md`): the team ratings are replayed from a year of PandaScore's tier s and a results,
    which the state folder keeps. The first run reads that year (about a dozen requests), and a run after the job was
@@ -126,18 +127,20 @@ them (no reflog holds them), so old YouTube ids don't linger in `.git`. Both dep
 build without it.
 
 **What it stores.** Committed: the matches (PandaScore's data, credited "Source: PandaScore" wherever shown), per
-match, YouTube's video and channel ids, and the Watch page's list (`watch.json`: what the page shows, with the video id
-and no result). On the machine only, in `state.json`: each upload's title, publish time and length, kept 14 days after
+match, YouTube's video and channel ids (of its full match, and of its highlights where linked), and the Watch page's
+list (`watch.json`: what the page shows, with the video ids and no result). On the machine only, in `state.json`: each upload's title, publish time and length, kept 14 days after
 they were last read, when each linked video was last refreshed, and a year of tier s and a results for the team
 ratings. `report.md` gives the list's count per label, and lists the finished matches with no VOD 12 hours after their
-start, the full-length uploads no match links, the dropped links, the tier-1 leagues left out, and every link, for
-hand checks.
+start, the full-length uploads no match links, the highlights no match links and the matches whose highlights had
+two candidates (so none was linked), the dropped links, the tier-1 leagues left out, and every link, for hand checks.
 
-**YouTube quota:** measured per run with the 4 VOD channels: 4 units (one `playlistItems.list` each), plus 1 when there
-are uploads to read (`videos.list`), plus 1 when linked videos fall due for their weekly refresh (per 50), plus 4 once a
-day for the whitelist check. A cold first run cost 9 and a 15-day backfill 10. A day of 15-minute runs is 96 x 4 = 384
-units when nothing is new, about 580 on a busy day: under 6% of the 10,000-unit daily quota (a failing whitelist check
-retries every run, up to 4 units more each, still under 10%). `job.log` gives each run's units and the day's total
+**YouTube quota:** per run with the 4 VOD and 4 highlights channels: 8 units (one `playlistItems.list` each), plus 1
+when there are uploads to read (`videos.list`, both kinds in one call), plus 1 when linked videos fall due for their
+weekly refresh (per 50), plus 5 once a day for the whitelist check (one `channels.list`, and one `channelSections.list`
+for each of the 4 parents). With the 4 VOD channels alone, measured, a cold first run cost 9 and a 15-day backfill 10;
+with the highlights channels, a cold first run costs 14 against the tests' fake API. A day of 15-minute runs is
+96 x 8 = 768 units when nothing is new, about 1,000 on a busy day: about 10% of the 10,000-unit daily quota (a failing
+whitelist check retries every run, up to 5 units more each, still under 15%). `job.log` gives each run's units and the day's total
 (`today=`). PandaScore: 5 requests per run, about 20 an hour of its 1,000, plus about 12 for a year of results on a
 first run.
 

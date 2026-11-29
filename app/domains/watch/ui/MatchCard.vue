@@ -18,7 +18,49 @@ const emit = defineEmits<{
 
 const dateFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
 const day = computed(() => dateFormat.format(new Date(`${props.entry.date}T00:00:00Z`)));
-const vodUrl = computed(() => `https://www.youtube.com/watch?v=${encodeURIComponent(props.entry.videoId)}`);
+const youtube = (id: string) => `https://www.youtube.com/watch?v=${encodeURIComponent(id)}`;
+const vodUrl = computed(() => youtube(props.entry.videoId));
+const highlightsUrl = computed(() => (props.entry.highlightId ? youtube(props.entry.highlightId) : null));
+const match = computed(() => `${props.entry.event}, ${props.entry.stage}, ${day.value}`);
+
+// With both cuts, "Watch VOD" opens a menu of the two links: a <details>, so it opens without the page's script too.
+// The script adds what a menu is expected to do: Escape closes it and gives the focus back, the arrow keys move between
+// its links, and a press or a focus outside it, or picking a link, closes it.
+const menu = ref<HTMLDetailsElement | null>(null);
+const menuLinks = () => [...(menu.value?.querySelectorAll<HTMLAnchorElement>('.vod-option') ?? [])];
+const closeMenu = (focusSummary = false) => {
+  if (!menu.value?.open) return;
+  menu.value.open = false;
+  if (focusSummary) menu.value.querySelector<HTMLElement>('summary')?.focus();
+};
+const onPointerOutside = (event: PointerEvent) => {
+  if (!menu.value?.contains(event.target as Node)) closeMenu();
+};
+const onMenuToggle = () => {
+  if (menu.value?.open) document.addEventListener('pointerdown', onPointerOutside);
+  else document.removeEventListener('pointerdown', onPointerOutside);
+};
+onBeforeUnmount(() => document.removeEventListener('pointerdown', onPointerOutside));
+const onMenuKey = (event: KeyboardEvent) => {
+  if (!menu.value) return;
+  if (event.key === 'Escape' && menu.value.open) {
+    event.preventDefault();
+    closeMenu(true);
+    return;
+  }
+  if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+  event.preventDefault();
+  menu.value.open = true;
+  const links = menuLinks();
+  const at = links.indexOf(document.activeElement as HTMLAnchorElement);
+  const step = event.key === 'ArrowDown' ? 1 : -1;
+  const next = at === -1 ? (step === 1 ? 0 : links.length - 1) : (at + step + links.length) % links.length;
+  links[next]?.focus();
+};
+const onMenuFocusOut = (event: FocusEvent) => {
+  const to = event.relatedTarget as Node | null;
+  if (to && !menu.value?.contains(to)) closeMenu();
+};
 
 const card = ref<HTMLElement | null>(null);
 const sides = () => [...(card.value?.querySelectorAll<HTMLDetailsElement>('details.side') ?? [])];
@@ -63,12 +105,43 @@ watch(() => props.watched, (watched) => {
       <TeamSide :team="entry.teams[1]" :side="1" />
     </div>
     <div class="card-actions">
+      <details
+        v-if="highlightsUrl"
+        ref="menu"
+        class="vod-menu"
+        @toggle="onMenuToggle"
+        @keydown="onMenuKey"
+        @focusout="onMenuFocusOut"
+      >
+        <summary class="vod" :aria-label="`Watch VOD: ${match}, official highlights or full match`">
+          Watch VOD <span class="vod-chevron" aria-hidden="true" />
+        </summary>
+        <div class="vod-options">
+          <a
+            class="vod-option"
+            :href="highlightsUrl"
+            target="_blank"
+            rel="noopener"
+            :aria-label="`Official highlights: ${match}, on YouTube`"
+            @click="closeMenu()"
+          >Official highlights <span aria-hidden="true">↗</span></a>
+          <a
+            class="vod-option"
+            :href="vodUrl"
+            target="_blank"
+            rel="noopener"
+            :aria-label="`Full match: ${match}, on YouTube`"
+            @click="closeMenu()"
+          >Full match <span aria-hidden="true">↗</span></a>
+        </div>
+      </details>
       <a
+        v-else
         class="vod"
         :href="vodUrl"
         target="_blank"
         rel="noopener"
-        :aria-label="`Watch VOD: ${entry.event}, ${entry.stage}, ${day}, on YouTube`"
+        :aria-label="`Watch VOD: ${match}, on YouTube`"
       >Watch VOD <span class="vod-out" aria-hidden="true">↗</span></a>
       <!-- Its name says what a press does and which match it is for; the visible words start it -->
       <button v-if="controls" type="button" class="mark" @click="toggleWatched">
@@ -76,11 +149,11 @@ watch(() => props.watched, (watched) => {
           <path d="m4 12.5 5 5L20 6.5" />
         </svg>
         <template v-if="watched">
-          Watched<span class="visually-hidden">: {{ entry.event }}, {{ entry.stage }}, {{ day }}.{{ ' ' }}</span>
+          Watched<span class="visually-hidden">: {{ match }}.{{ ' ' }}</span>
           <span class="mark-undo">Undo</span>
         </template>
         <template v-else>
-          Mark watched<span class="visually-hidden">: {{ entry.event }}, {{ entry.stage }}, {{ day }}</span>
+          Mark watched<span class="visually-hidden">: {{ match }}</span>
         </template>
       </button>
     </div>
@@ -166,6 +239,80 @@ watch(() => props.watched, (watched) => {
   color: var(--color-main);
   font-weight: var(--font-weight-bold);
   text-decoration: none;
+}
+
+/* Both cuts: the menu's summary is the card's "Watch VOD", its links drop below it, over what follows */
+.vod-menu {
+  position: relative;
+  display: grid;
+}
+
+summary.vod {
+  list-style: none;
+  cursor: pointer;
+}
+
+summary.vod::-webkit-details-marker {
+  display: none;
+}
+
+.vod-chevron {
+  width: 0.45rem;
+  height: 0.45rem;
+  margin: -0.2rem 0 0 var(--space-1);
+  border-right: 2px solid currentcolor;
+  border-bottom: 2px solid currentcolor;
+  transform: rotate(45deg);
+}
+
+.vod-menu[open] .vod-chevron {
+  margin-top: 0.25rem;
+  transform: rotate(225deg);
+}
+
+.vod-menu[open] summary.vod {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.vod-options {
+  position: absolute;
+  z-index: 2;
+  top: 100%;
+  left: -1px;
+  display: flex;
+  flex-direction: column;
+  min-width: calc(100% + 2px);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface-raised);
+  box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.45);
+}
+
+.vod-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  text-decoration: none;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+
+.vod-option + .vod-option {
+  border-top: 1px solid var(--color-border-strong);
+}
+
+.vod-option:hover {
+  background: var(--color-main-soft);
+  color: var(--color-main-strong);
+}
+
+.vod-option:focus-visible {
+  outline-offset: -3px;
 }
 
 .mark {
