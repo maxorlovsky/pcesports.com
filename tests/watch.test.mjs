@@ -205,8 +205,9 @@ const ART_MAX_BYTES = 150_000;
 const SVG_ELEMENTS = new Set(['svg', 'g', 'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'defs', 'lineargradient', 'radialgradient', 'stop', 'clippath', 'mask', 'switch', 'title', 'desc']);
 
 /**
- * What an SVG holds beyond `SVG_ELEMENTS`: another element (any tag but a closing one, a comment, a doctype or the XML
- * declaration, whatever its name starts with), a link, a handler, an escape, a doctype, an outside address.
+ * What an SVG holds beyond `SVG_ELEMENTS`: another element (any tag but a closing tag, a comment, a doctype, CDATA or a
+ * processing instruction, whatever its name starts with), a stylesheet, a link, a handler, an escape, a doctype, or an
+ * attribute value that could name an address (`image-set('//…')`, a relative file).
  */
 function svgProblem(svg) {
   const element = [...svg.matchAll(/<(?![/!?])([^\s/>]*)/g)].map((match) => match[1].split(':').pop().toLowerCase()).find((name) => !SVG_ELEMENTS.has(name));
@@ -217,8 +218,17 @@ function svgProblem(svg) {
   if (/&#|\\|javascript:/i.test(svg)) return 'an escape or a script URL';
   if (/<!(?:DOCTYPE|ENTITY)|@import/i.test(svg)) return 'a doctype or an import';
   if (/url\(\s*["']?\s*(?!#)/i.test(svg)) return 'an outside url()';
-  // A namespace is named by an address it never fetches; any other address might be
-  if (/:\/\//.test(svg.replace(/\sxmlns(?::[^\s=]+)?\s*=\s*("[^"]*"|'[^']*')/g, ''))) return 'an outside address';
+  // A namespace is named by an address it never fetches. Any other value holds no quote, slash, bracket or reference, so
+  // it names no address, only a gradient (`url(#id)`) or a numeric transform.
+  for (const [, name, quoted] of svg.matchAll(/\s([^\s=<>]+)\s*=\s*("[^"]*"|'[^']*')/g)) {
+    const value = quoted.slice(1, -1);
+    if (/^xmlns(?::|$)/.test(name)) {
+      if (!/^https?:\/\/[\w./-]+$/.test(value)) return 'a value that could name an address';
+      continue;
+    }
+    const plain = value.replace(/url\(#[\w.-]+\)|\b(?:matrix|translate|scale|rotate|skewX|skewY)\([\d\s.,eE+-]*\)/g, '');
+    if (/[()'"/\\&<>]/.test(plain)) return 'a value that could name an address';
+  }
   return null;
 }
 
@@ -267,12 +277,16 @@ test('every artwork in art.json is a light, safe file of public/art with its sou
       'doctype.svg': ['<!DOCTYPE svg [<!ENTITY x "y">]><svg/>', /a doctype/],
       'underscored.svg': ['<svg><_:script xmlns:_="http://www.w3.org/2000/svg">alert(1)</_:script></svg>', /a <script>/],
       'accented.svg': ['<svg><é:script xmlns:é="http://www.w3.org/2000/svg">alert(1)</é:script></svg>', /a <script>/],
-      'image-set.svg': ['<svg style="background-image:image-set(\'http://tracker.test/x.png\' 1x)"/>', /an outside address/],
+      'image-set.svg': ['<svg style="background-image:image-set(\'http://tracker.test/x.png\' 1x)"/>', /could name an address/],
+      'protocol-relative.svg': ['<svg style="background-image:image-set(\'//tracker.test/x.png\' 1x)"/>', /could name an address/],
+      'relative.svg': ['<svg><rect style="mask-image:image-set(\'x.png\' 1x)"/></svg>', /could name an address/],
+      'hidden-in-xmlns.svg': ['<svg><title> xmlns=\'</title><rect style="cursor:image-set(//tracker.test/x.png 1x)"/>\'</title></svg>', /could name an address/],
+      'quoted.svg': ['<svg style="background-image:image-set(/* xmlns=\'*/&quot;http://tracker.test/x.png&quot;/*\' */ 1x)"/>', /could name an address/],
       'stylesheet.svg': ['<?xml-stylesheet href="s.css"?><svg/>', /a stylesheet/],
     };
     for (const [file, [svg]] of Object.entries(unsafe)) writeFileSync(join(dir, file), svg);
     // A gradient a shape fills itself with is fine
-    writeFileSync(join(dir, 'gradient.svg'), '<svg><defs><linearGradient id="a"><stop/></linearGradient></defs><path fill="url(#a)"/></svg>');
+    writeFileSync(join(dir, 'gradient.svg'), '<svg xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="a" gradientTransform="matrix(1 0 0 -1 0 1.5e2)"><stop/></linearGradient></defs><path fill="url(#a)" transform="translate(-2,3)"/></svg>');
     const good = { names: ['Liquid', 'Team Liquid'], file: 'liq.svg', source: 'https://example.com/liq', permission: 'The owner, 2026-11-29' };
     assert.deepEqual(artProblems({ crests: [good, { ...good, names: ['Gradient'], file: 'gradient.svg' }], banners: [] }, dir), []);
     for (const [file, [, problem]] of Object.entries(unsafe)) assert.match(artProblems({ crests: [{ ...good, file }], banners: [] }, dir).join('\n'), problem, file);
