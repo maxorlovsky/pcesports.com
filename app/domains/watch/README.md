@@ -13,6 +13,8 @@ Watch page that shows it (at `/watch`, and at `/` under the same canonical addre
   - `watchEntries`, `strengthScale`, `recentEntries`, `inList`, `SCALE_DAYS`: the list, in order; `LIST_DAYS` and
     `LABELS` (`page.ts`, which the page imports too).
   - `shownEntries`, `WATCH_DATA`: what the Watch page reads at build time (`data.ts`).
+  - `parseWatched`, `markWatched`, `watchedCount`, `WATCHED_KEY`, `WATCHED_LIMIT` (`watched.ts`): the visitor's
+    watched replays, as the page keeps them in the browser (see "Watched replays").
   - `eventSections`, `dayRange` (`sections.ts`): the page's layout, one section per event; `crestOf`, `bannerOf`,
     `initialsOf`, `ART_REGISTRY`, `ART_DIR` (`art.ts`): the artwork it may show (see "Artwork").
   - the types `Result`, `BeforeMatch`, `ClosenessInput`, `Rated`, `StrengthScale`, `WatchEntry`,
@@ -23,7 +25,8 @@ Watch page that shows it (at `/watch`, and at `/` under the same canonical addre
   stage and date, its two teams, each behind its own tap (`ui/TeamSide.vue`, a `<details>`, no script), and a "Watch
   VOD" link to the official video, filled on the list's first match. "Hide teams" closes every revealed team at once; it
   needs the page's script, so it shows once that runs and a team is open, and the hint "Tap a crest to reveal one team"
-  shows otherwise. With an empty list the page says so and links three starter guides by path (the `guides` domain sits
+  shows otherwise. Each card also has "Mark watched", and the shortlist's head the progress ("1 of 3 watched") and
+  "Hide watched" (see "Watched replays"). With an empty list the page says so and links three starter guides by path (the `guides` domain sits
   above this one). Below "How it works", it links to the guides (`/guides`).
 - `data/watch.json`: the last `LIST_DAYS`' entries only, so a match ageing out is a change the job publishes and the
   site is rebuilt without it. Not in the code branches. The data job publishes it on the `data` branch, and
@@ -31,6 +34,25 @@ Watch page that shows it (at `/watch`, and at `/` under the same canonical addre
   `{ source, entries: WatchEntry[] }`.
 - The results the ratings are replayed from stay in the data job's state folder (`state.json`, `results`), never in
   the data branch.
+
+## Watched replays
+
+A visitor marks a replay watched on its card. The page keeps the marks in the browser's local storage
+(`ui/useWatched.ts`, `WATCHED_KEY`): a JSON array of PandaScore match ids, the newest `WATCHED_LIMIT` (200), so a
+replaced upload of the same match keeps its mark. Nothing leaves the browser.
+
+- **Only with the script and storage.** The controls render after mount, and not at all where storage can't be read
+  and written (blocked, no room): the page is then as it is without JavaScript, every side closed and every link
+  static. Corrupt or foreign storage reads as no marks, and the next mark writes a clean list.
+- **Watched shows both teams.** "Mark watched" opens both sides of that card, and a card marked on an earlier visit
+  opens both once the page has read the storage. Other cards keep their sides. "Undo" (the same button) removes the
+  mark and puts the card's sides back as they were when this visit marked it; for a mark from an earlier visit, both
+  close. Opening the VOD marks nothing.
+- **Progress counts the shortlist**, every listed match of every event, whatever "Hide watched" shows; a mark for a
+  match no longer listed doesn't count.
+- **"Hide watched"** (a toggle, for this visit only, shown once a listed match is marked) hides the watched cards, a
+  label with none left and, in an event with none left, says so. When the visitor marks a card while it is on, the
+  focus moves to the next card still shown, or the one before, or else to the toggle.
 
 ## The rating
 

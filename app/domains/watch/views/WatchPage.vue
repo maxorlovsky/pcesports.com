@@ -7,6 +7,8 @@ import { LIST_DAYS } from '../page.ts';
 import { dayRange, eventSections } from '../sections.ts';
 import EventBanner from '../ui/EventBanner.vue';
 import MatchCard from '../ui/MatchCard.vue';
+import { useWatched } from '../ui/useWatched.ts';
+import { watchedCount } from '../watched.ts';
 
 // `/watch` and `/` both show this page: one canonical address, `/watch`, which the sitemap lists.
 usePageSeo({
@@ -30,6 +32,28 @@ const sections = computed(() => eventSections(entries.value ?? []).map((section,
   art: bannerOf(section.event),
 })));
 const topVideo = computed(() => entries.value?.[0]?.videoId);
+
+// Watched replays: kept in the browser, so the controls show only once the page's script has read the storage, and
+// not at all where storage is blocked. The progress counts the whole shortlist, whatever "Hide watched" shows.
+const { available: canMark, watched, setWatched } = useWatched();
+const hideWatched = ref(false);
+const listed = computed(() => (entries.value ?? []).map((entry) => entry.matchId));
+const watchedListed = computed(() => watchedCount(listed.value, [...watched.value]));
+const isShown = (entry: ShownEntry) => !(hideWatched.value && watched.value.has(entry.matchId));
+const hideWatchedButton = ref<HTMLButtonElement[]>([]);
+
+// A card that "Hide watched" takes away takes the focus with it: it goes to the next card still shown, or the one
+// before, or else the button that shows the watched ones again.
+const onWatched = async (entry: ShownEntry, value: boolean, card: HTMLElement) => {
+  setWatched(entry.matchId, value);
+  if (!value || !hideWatched.value) return;
+  await nextTick();
+  const cards = [...(page.value?.querySelectorAll<HTMLElement>('.card') ?? [])];
+  const at = cards.indexOf(card);
+  const shown = (other: HTMLElement) => other.getClientRects().length > 0;
+  const next = cards.slice(at + 1).find(shown) ?? cards.slice(0, Math.max(at, 0)).reverse().find(shown);
+  (next?.querySelector<HTMLElement>('.mark') ?? hideWatchedButton.value[0])?.focus();
+};
 
 // "Hide teams" closes every revealed side at once. It needs the page's script, so it shows only once that runs; the
 // toggle event doesn't bubble, so the page listens in the capture phase.
@@ -83,22 +107,61 @@ const promises = [
 
         <div v-if="index === 0" class="shortlist-head">
           <p ref="shortlistTitle" class="shortlist-title" tabindex="-1">Replay shortlist</p>
-          <button v-if="revealed" type="button" class="hide-teams" @click="hideTeams">
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
-              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
-              <circle cx="12" cy="12" r="3" />
-            </svg>
-            Hide teams
-          </button>
-          <p v-else class="shortlist-hint">Tap a crest to reveal one team</p>
+          <div class="shortlist-tools">
+            <p v-if="canMark" class="progress" aria-live="polite">
+              <span class="progress-bar" :style="{ '--steps': listed.length }" aria-hidden="true">
+                <span v-for="(_, step) in listed" :key="step" class="progress-step" :class="{ done: step < watchedListed }" />
+              </span>
+              {{ watchedListed }} of {{ listed.length }} watched
+            </p>
+            <button
+              v-if="canMark && (watchedListed || hideWatched)"
+              ref="hideWatchedButton"
+              type="button"
+              class="tool"
+              :aria-pressed="hideWatched"
+              @click="hideWatched = !hideWatched"
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+                <path d="m4 12.5 5 5L20 6.5" />
+              </svg>
+              Hide watched
+            </button>
+            <button v-if="revealed" type="button" class="tool" @click="hideTeams">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              Hide teams
+            </button>
+            <p v-else class="shortlist-hint">Tap a crest to reveal one team</p>
+          </div>
         </div>
 
-        <section v-for="(group, groupIndex) in section.groups" :key="group.label" class="group" :aria-labelledby="`${section.id}-${groupIndex}`">
+        <section
+          v-for="(group, groupIndex) in section.groups"
+          v-show="group.entries.some(isShown)"
+          :key="group.label"
+          class="group"
+          :aria-labelledby="`${section.id}-${groupIndex}`"
+        >
           <h3 :id="`${section.id}-${groupIndex}`" class="group-title">{{ group.label }} · official full-match replays</h3>
           <ol class="cards">
-            <MatchCard v-for="entry in group.entries" :key="entry.videoId" :entry="entry" :top="entry.videoId === topVideo" />
+            <MatchCard
+              v-for="entry in group.entries"
+              v-show="isShown(entry)"
+              :key="entry.videoId"
+              :entry="entry"
+              :top="entry.videoId === topVideo"
+              :controls="canMark"
+              :watched="canMark && watched.has(entry.matchId)"
+              @watched="(value, card) => onWatched(entry, value, card)"
+            />
           </ol>
         </section>
+        <p v-if="hideWatched && !section.groups.some((group) => group.entries.some(isShown))" class="all-watched">
+          Every replay of this event is marked watched.
+        </p>
       </section>
 
       <ul class="credits">
@@ -169,12 +232,50 @@ const promises = [
   text-transform: uppercase;
 }
 
+.shortlist-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.progress {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+}
+
+.progress-bar {
+  display: flex;
+  gap: 2px;
+  width: min(8rem, calc(var(--steps) * 1.25rem));
+}
+
+.progress-step {
+  flex: 1;
+  height: 4px;
+  background: var(--color-border-strong);
+}
+
+.progress-step.done {
+  background: var(--color-main);
+}
+
+.all-watched {
+  margin: var(--space-4) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
 .shortlist-hint {
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
 }
 
-.hide-teams {
+.tool {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
@@ -189,14 +290,20 @@ const promises = [
   touch-action: manipulation;
 }
 
-.hide-teams:hover {
+.tool:hover {
   border-color: var(--color-main);
 }
 
-.hide-teams svg {
+.tool svg {
   fill: none;
   stroke: currentcolor;
   stroke-width: 2;
+}
+
+.tool[aria-pressed='true'] {
+  border-color: var(--color-main);
+  background: var(--color-main-soft);
+  color: var(--color-main);
 }
 
 .group {

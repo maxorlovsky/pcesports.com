@@ -7,8 +7,8 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { toMatch } from '../app/domains/matches/index.ts';
 import {
-  ART_DIR, ART_REGISTRY, LABELS, LIST_DAYS, RESULTS_DAYS, WATCH_DATA, bannerOf, closeness, crestOf, dayRange, eventSections, initialsOf, eventPoints, labelOf, mergeResults, rate, recentEntries, replay, shownEntries, stagePoints,
-  toResult, watchEntries,
+  ART_DIR, ART_REGISTRY, LABELS, LIST_DAYS, RESULTS_DAYS, WATCHED_LIMIT, WATCH_DATA, bannerOf, closeness, crestOf, dayRange, eventSections, initialsOf, eventPoints, labelOf, mergeResults, rate, recentEntries, replay, shownEntries, stagePoints,
+  markWatched, parseWatched, toResult, watchEntries, watchedCount,
 } from '../app/domains/watch/index.ts';
 import { rawMatch } from './fixtures/cs2.mjs';
 
@@ -133,8 +133,34 @@ test('the list: matches of the last days with a VOD only, by label, then stakes,
   // The page: the last LIST_DAYS only, cut to what it shows
   const shown = recentEntries(entries, new Date(Date.parse(at(0.3)) + LIST_DAYS * DAY));
   assert.deepEqual(shown.map((entry) => entry.videoId), ['vod2', 'vod3']);
-  assert.deepEqual(Object.keys(shown[0]).sort(), ['date', 'event', 'label', 'stage', 'teams', 'videoId']);
+  assert.deepEqual(Object.keys(shown[0]).sort(), ['date', 'event', 'label', 'matchId', 'stage', 'teams', 'videoId']);
   assert.equal(shown[0].date, at(1).slice(0, 10));
+});
+
+test('watched replays: kept by match id, newest last; anything stored that isn\'t a list of ids reads as none', () => {
+  // Kept by the match: a replaced upload (a new video id) keeps its mark, and another match keeps its own
+  let ids = markWatched([], 7, true);
+  ids = markWatched(ids, 9, true);
+  assert.deepEqual(ids, [7, 9]);
+  assert.deepEqual(markWatched(ids, 7, true), [9, 7]);
+  assert.deepEqual(markWatched(ids, 7, false), [9]);
+  assert.deepEqual(markWatched(ids, 8, false), [7, 9]);
+  assert.deepEqual(parseWatched(JSON.stringify(ids)), [7, 9]);
+
+  // Corrupt or foreign storage leaves the page usable: no marks, and the next mark writes a clean list
+  for (const raw of [null, '', '{', 'null', '42', '"7"', '{"7":true}', '[{"id":7}]']) assert.deepEqual(parseWatched(raw), [], String(raw));
+  assert.deepEqual(parseWatched('[7, "9", -1, 0, 1.5, null, 7, 1e300, 11]'), [7, 11]);
+
+  // Only the newest marks are kept
+  const many = Array.from({ length: WATCHED_LIMIT + 5 }, (_, index) => index + 1);
+  assert.equal(parseWatched(JSON.stringify(many)).length, WATCHED_LIMIT);
+  assert.equal(parseWatched(JSON.stringify(many))[0], 6);
+  assert.deepEqual(markWatched(many.slice(0, WATCHED_LIMIT), 999, true).slice(-2), [WATCHED_LIMIT, 999]);
+  assert.equal(markWatched(many.slice(0, WATCHED_LIMIT), 999, true).length, WATCHED_LIMIT);
+
+  // The progress counts the listed matches only
+  assert.equal(watchedCount([1, 2, 3], [2, 3, 40]), 2);
+  assert.equal(watchedCount([1, 2, 3], []), 0);
 });
 
 test('the page reads the data file at build time, and lists nothing without one', () => {
