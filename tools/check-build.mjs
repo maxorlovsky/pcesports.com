@@ -3,8 +3,9 @@
 //   node tools/check-build.mjs <dir>
 // Each page must carry its content in the HTML itself (readable with JavaScript off) and its SEO tags; the sitemap
 // must list exactly the indexable pages, at the canonical host; nothing of the old site may come back; no page's HTML
-// may load Google's analytics tag, which waits for the visitor's "Accept"; and no result of a match the home page lists
-// (score, winner, map count) may be anywhere in it (AGENTS.md, "No spoilers").
+// may load Google's analytics tag, which waits for the visitor's "Accept"; no result of a match the Watch page lists
+// (score, winner, map count) may be anywhere in it (AGENTS.md, "No spoilers"); and the Watch page may name a listed
+// match's team only inside that team's own closed disclosure.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -36,6 +37,24 @@ export const PAGES = [
   { file: '404.html', path: null, text: 'This page is not here' },
   ...guidePages(),
 ];
+/** The files of the Watch page (`/watch`, and `/` that shows it), whose teams wait for a tap. */
+const WATCH_PAGES = PAGES.filter((page) => page.path === '/watch').map((page) => page.file);
+
+/**
+ * The listed teams a Watch page names before any tap: its HTML with each side's hidden part taken out (what follows
+ * the `<summary>` of a `<details class="side">`), read as text and as the attributes a reader or a screen reader
+ * gets. Its scripts and styles are left out: the payload carries the names for the tap, as the page's HTML does.
+ * Names match whole and in their own case, so a word of the page's copy that a team's name contains doesn't count.
+ */
+export function teamsBeforeTheClick(html, entries) {
+  const shown = html
+    .replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ')
+    .replace(/(<details\b[^>]*\bclass="[^"]*\bside\b[^"]*"[^>]*>[\s\S]*?<\/summary>)[\s\S]*?<\/details>/g, '$1</details>');
+  const text = decode(`${shown.replace(/<[^>]+>/g, ' ')} ${[...shown.matchAll(TEXT_ATTRIBUTES)].map((match) => match[3]).join(' ')}`);
+  const names = [...new Set(entries.flatMap((entry) => entry.teams ?? []))];
+  return names.filter((name) => new RegExp(`(?<![\\p{L}\\p{N}])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'u').test(text));
+}
+
 /** What the old site had and the new one must not: the deleted Twitter account, the LoL background, the icon font. */
 const BANNED = [/(twitter|x)\.com\/pcesports/i, /icomoon/i, /bg\.jpg/i, /fonts\.googleapis\.com/i];
 /**
@@ -226,6 +245,9 @@ export function checkBuild(dir, { data = buildData() } = {}) {
       if (canonical !== expected) problem(`${file}: canonical is ${canonical ?? 'missing'}, expected ${expected}`);
       if (attr(html, /<meta property="og:url" content="([^"]+)"/) !== expected) problem(`${file}: og:url is not ${expected}`);
       if (/<meta name="robots" content="[^"]*noindex/.test(html)) problem(`${file}: noindex on an indexable page`);
+      if (WATCH_PAGES.includes(file)) {
+        for (const team of teamsBeforeTheClick(html, data.entries)) problem(`${file}: names ${team} before the click, outside that team's closed side`);
+      }
     } else {
       if (canonical) problem(`${file}: the 404 page has a canonical URL`);
       if (!/<meta name="robots" content="noindex"/.test(html)) problem(`${file}: the 404 page is not noindex`);
