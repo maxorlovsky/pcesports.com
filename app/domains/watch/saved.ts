@@ -2,10 +2,17 @@
 // PandaScore's id, with what its card showed (event, stage, day, teams), so the Saved view can still name a match whose
 // video has gone. Never a YouTube id: what plays comes from the build's current links only (`data.ts`, `replayLinks`).
 // Plain, so the tests read the rules in Node; `ui/useSaved.ts` does the reading and writing in the browser.
+import { KEEP_DAYS } from '../matches/index.ts';
 import type { CardEntry } from './list.ts';
 
 /** The local storage key. */
 export const SAVED_KEY = 'pcesports-saved';
+
+/**
+ * A saved replay plays for as long as the data keeps its match's links: the matches data keeps a match this many days
+ * after it began, and the Saved view plays only the links of those (`replayLinks`).
+ */
+export const SAVED_DAYS = KEEP_DAYS;
 
 /** How many saved replays are kept, the newest saved: an entry stays until the visitor removes it. */
 export const SAVED_LIMIT = 100;

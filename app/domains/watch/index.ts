@@ -12,7 +12,7 @@ export { WATCH_DATA, replayLinks, shownEntries } from './data.ts';
 export { dayRange, eventSections } from './sections.ts';
 export type { EventSection, LabelGroup } from './sections.ts';
 export { WATCHED_LIMIT, markWatched, parseWatched, watchedCount } from './watched.ts';
-export { SAVED_KEY, SAVED_LIMIT, markSaved, parseSaved, savedCards, savedOf } from './saved.ts';
+export { SAVED_DAYS, SAVED_KEY, SAVED_LIMIT, markSaved, parseSaved, savedCards, savedOf } from './saved.ts';
 export type { ReplayLinks, SavedReplay } from './saved.ts';
 export { ART_DIR, ART_REGISTRY, bannerOf, crestOf, initialsOf } from './art.ts';
 export type { ArtRegistry, Artwork, Crest } from './art.ts';

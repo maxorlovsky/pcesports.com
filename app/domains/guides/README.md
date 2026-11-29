@@ -74,6 +74,9 @@ to the whitelist appears in the guide. The rest of the guide names no channel, a
 matches only through the list; what it says of particular organisers (their titles and clips, the ones with no VODs)
 is dated and sourced in `docs/guides-sources.md`.
 
+The spoilers guide (`watch-cs2-without-spoilers.md`) writes `{{savedDays}}`, how long a saved replay plays (`watch`'s
+`SAVED_DAYS`, the days the matches data keeps a match); `tests/guides.test.mjs` works it out again from `matches`.
+
 ## The rules every guide keeps
 
 The owner's rules (the site is for busy people), each held by `tests/guides.test.mjs` where a test can hold it:

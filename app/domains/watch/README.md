@@ -15,19 +15,22 @@ Watch page that shows it (at `/watch`, and at `/` under the same canonical addre
   - `shownEntries`, `WATCH_DATA`: what the Watch page reads at build time (`data.ts`).
   - `parseWatched`, `markWatched`, `watchedCount`, `WATCHED_LIMIT` (`watched.ts`): the visitor's watched replays, as
     the page keeps them in the browser (see "Watched replays").
+  - `parseSaved`, `markSaved`, `savedOf`, `savedCards`, `SAVED_KEY`, `SAVED_LIMIT`, `SAVED_DAYS` (`saved.ts`) and
+    `replayLinks` (`data.ts`): the visitor's saved replays and what the Saved view plays (see "Saved replays").
   - `eventSections`, `dayRange` (`sections.ts`): the page's layout, one section per event; `crestOf`, `bannerOf`,
     `initialsOf`, `ART_REGISTRY`, `ART_DIR` (`art.ts`): the artwork it may show (see "Artwork").
   - the types `Result`, `BeforeMatch`, `ClosenessInput`, `Rated`, `StrengthScale`, `WatchEntry`,
-    `WatchData`, `ShownEntry`, `Label`.
+    `WatchData`, `ShownEntry`, `CardEntry`, `SavedReplay`, `ReplayLinks`, `Label`.
 - `views/WatchPage.vue` (`app/pages/watch.vue` and `app/pages/index.vue`): the list of the last `LIST_DAYS` (7) days,
   one section per event under its banner (`ui/EventBanner.vue`), the event of the list's first match first, and in each
   event its labels best first, each match in the list's order. A match is a head-to-head card (`ui/MatchCard.vue`):
   stage and date, its two teams, each behind its own tap (`ui/TeamSide.vue`, a `<details>`, no script), and "Watch
   VOD", filled on the list's first match (see "Two cuts"). "Hide teams" closes every revealed team at once; it
   needs the page's script, so it shows once that runs and a team is open, and the hint "Tap a crest to reveal one team"
-  shows otherwise. Each card also has "Mark watched", and the shortlist's head the progress ("1 of 3 watched") and
-  "Hide watched" (see "Watched replays"). With an empty list the page says so and links three starter guides by path
+  shows otherwise. Each card also has "Mark watched" and a Save toggle (a bookmark), and the shortlist's head a
+  "Saved" link, the progress ("1 of 3 watched") and "Hide watched" (see "Watched replays" and "Saved replays"). With an empty list the page says so and links three starter guides by path
   (the `guides` domain sits above this one). Below "How it works", it links to the guides (`/guides`).
+- `views/SavedPage.vue` (`app/pages/watch/saved.vue`): the Saved view at `/watch/saved` (see "Saved replays").
 - `data/watch.json`: the last `LIST_DAYS`' entries only, so a match ageing out is a change the job publishes and the
   site is rebuilt without it. Not in the code branches. The data job publishes it on the `data` branch, and
   `tools/data-job/pull.mjs` puts it here for a build (git ignores the folder). Shape:
@@ -73,6 +76,33 @@ A visitor marks a replay watched on its card. The page keeps the marks in the br
 - **"Hide watched"** (a toggle, for this visit only, shown once a listed match is marked) hides the watched cards, a
   label with none left and, in an event with none left, says so. When the visitor marks a card while it is on, the
   focus moves to the next card still shown, or the one before, or else to the toggle.
+
+## Saved replays
+
+A visitor saves a replay with the bookmark on its card, and finds it at `/watch/saved`, linked from the shortlist's
+head (and from the page's empty state), after it has left the shortlist too. The page keeps the list in the browser's
+local storage (`ui/useSaved.ts`; the key, `SAVED_KEY`, in `saved.ts`): a JSON array of PandaScore match ids, each with
+what its card showed (event, stage, day, teams), the newest `SAVED_LIMIT` (100). Never a YouTube id, and nothing
+leaves the browser.
+
+- **Only with the script and storage**, as watched replays: the toggle renders after mount, and not at all where
+  storage can't be read and written; corrupt or foreign storage, or a record this page didn't write, reads as nothing
+  saved. The Saved view then says why it is empty. With JavaScript off it says it needs it.
+- **Saving is not watching.** It marks nothing watched and opens no team.
+- **What plays comes from the build only.** The Saved view's payload holds the current links of `vods.json` (full
+  matches and highlights, nothing else of a match) of the matches that began in the last `SAVED_DAYS` (the matches
+  data's `KEEP_DAYS`, 30) before the build (`replayLinks`); the browser picks the saved ones. So a saved match plays
+  for as long as the `vods` domain keeps its link (refreshed every 7 days, dropped when deleted, private, moved, its
+  channel no longer verified, or 30 days unread), and every link it ships was read from YouTube after its match began,
+  inside YouTube's 30 days even when the build's data is old. A card with both cuts gets the "Watch VOD" menu, with the
+  full match only the direct link, with highlights only "Highlights", and with neither "Replay unavailable": the card
+  stays, with its teams on tap and "Mark watched", until the visitor removes it.
+- **The same rules as the shortlist.** Each card is `ui/MatchCard.vue` with its event named above its stage: the
+  teams one tap at a time, "Mark watched" opening both (the marks are the same storage), "Hide teams" or the hint.
+  The order is the visitor's: newest saved first, which says nothing of a result. Removing a card moves the focus to
+  the next card's toggle, or the one before, or the page's title.
+- **Not for search engines:** the page is noindex, has no canonical URL and is not in the sitemap; `check:build` checks
+  that, the reveal rules on its HTML, and no result of any match whose links it carries.
 
 ## The rating
 

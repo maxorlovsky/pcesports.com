@@ -12,7 +12,7 @@ enforces the rules below on every `npm test`, so in CI too.
 | `site` | the site's address, name, contact and sitemap, the footer's data credits, the layout, `usePageSeo`, the analytics consent and Google Analytics, the privacy and error pages | - | exists |
 | `matches` | CS2 fixtures and results from PandaScore (free plan): fetching, normalising, which matches the site lists | `site` | exists |
 | `vods` | the organisers' official YouTube VOD and highlights channels: the whitelist, reading their uploads, matching a VOD or highlights to its match, the 30-day refresh | `site`, `matches` | exists |
-| `watch` | the "What should I watch?" after-match rating, the list the data job writes, and the Watch page that shows it (`/watch` and `/`), each VOD as the site's own card | `site`, `matches`, `vods` | exists |
+| `watch` | the "What should I watch?" after-match rating, the list the data job writes, the Watch page that shows it (`/watch` and `/`), each VOD as the site's own card, and the visitor's saved replays (`/watch/saved`) | `site`, `matches`, `vods` | exists |
 | `guides` | the guides (one Markdown file each), the list at `/guides` and each guide's page, and the facts a guide takes from the code | `site`, `vods`, `watch` | exists |
 
 So the order is `site` <- `matches` <- `vods` <- `watch` <- `guides`: the rating guide reads the rating's numbers and
@@ -35,7 +35,8 @@ is why a plain part imports by relative path with the `.ts` or `.json` extension
 `./data/matches.json` with `with { type: 'json' }`), never reaches Vue or Nuxt, and why `npm test` loads every domain's
 `index.ts` in Node. The data files it writes belong to the domain whose rules write them
 (`app/domains/matches/data/matches.json`, `app/domains/vods/data/vods.json`, `app/domains/watch/data/watch.json`), and
-the app reads them through that domain (the Watch page reads `watch.json` at build time only). They live on the
+the app reads them through that domain (at build time only: the Watch page `watch.json`, its Saved view the current
+links of `vods.json` by the start times of `matches.json`, through the paths those domains export). They live on the
 `data` branch, never in the code branches: the job publishes that branch, and a build gets the files from it
 (`tools/data-job/pull.mjs`), so in a checkout the `data/` folders are ignored by git and hold only what the last pull
 put there. Code that reads them handles a build with none (a pull request's, or before the job's first publish).

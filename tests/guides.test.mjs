@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { CATEGORIES, GUIDES_DIR, GUIDE_FACTS, RATING_FACTS, WORDS_PER_MINUTE, loadGuides, parseGuide, parseInline, parseMarkdown, textOf, vodChannelList, wordsOf } from '../app/domains/guides/index.ts';
+import { KEEP_DAYS } from '../app/domains/matches/index.ts';
 import { CHANNELS_LIST, VOD_CHANNELS } from '../app/domains/vods/index.ts';
 import { CLOSE_MINUTES, LABELS, LIST_DAYS, MUST_WATCH, OVERTIME_MINUTES, RESULTS_DAYS, UPSET_CHANCE, WORTH_A_WATCH, closeness, eventPoints, labelOf, stagePoints, strengthPoints } from '../app/domains/watch/index.ts';
 import { checkBuild } from '../tools/check-build.mjs';
@@ -173,6 +174,12 @@ test('the rating guide\'s facts are what the watch domain\'s code does, every on
   assert.equal(swiss([[1, [1, 2]]]), Number(RATING_FACTS.groupDecider));
   assert.equal(swiss([[1, [1, 1]], [2, [1, 0]]]), Number(RATING_FACTS.otherGroup));
   assert.equal(closeness({ bestOf: 1, maps: [{ seconds: CLOSE_MINUTES * 60 - 60 }], winnerChance: UPSET_CHANCE }), 0);
+});
+
+test('the spoilers guide\'s saved days are the days the matches data keeps a match, which the Saved view plays', () => {
+  assert.equal(GUIDE_FACTS.savedDays, String(KEEP_DAYS));
+  const spoilers = loadGuides(ROOT).find((guide) => guide.slug === 'watch-cs2-without-spoilers');
+  assert.ok(textOfGuide(spoilers).includes(`up to ${KEEP_DAYS} days after the match`));
 });
 
 test('the rating guide puts each fact where it belongs: a wrong placeholder on a line fails', () => {

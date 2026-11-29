@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { KEEP_DAYS } from '../../matches/index.ts';
 import { DATA_CREDITS } from '../../site/index.ts';
 import { usePageSeo } from '../../site/ui/index.ts';
 import type { CardEntry } from '../list.ts';
 import { LIST_DAYS } from '../page.ts';
-import { savedCards, savedOf } from '../saved.ts';
+import { SAVED_DAYS, savedCards, savedOf } from '../saved.ts';
 import type { ReplayLinks } from '../saved.ts';
 import MatchCard from '../ui/MatchCard.vue';
 import { useRevealed } from '../ui/useRevealed.ts';
@@ -60,7 +59,7 @@ const onSaved = async (entry: CardEntry, value: boolean, card: HTMLElement) => {
     <h1 ref="title" class="saved-title" tabindex="-1">Saved replays</h1>
     <p class="saved-intro">
       Replays you save on the shortlist stay here, in this browser, after they leave its {{ LIST_DAYS }} days. Each
-      plays the organiser's official video for as long as the site keeps its link: up to {{ KEEP_DAYS }} days after the
+      plays the organiser's official video for as long as the site keeps its link: up to {{ SAVED_DAYS }} days after the
       match, while the video is up and its channel verified. After that it shows as unavailable until you remove it.
     </p>
 
