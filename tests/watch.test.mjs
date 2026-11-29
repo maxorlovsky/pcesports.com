@@ -204,15 +204,21 @@ const ART_MAX_BYTES = 150_000;
  */
 const SVG_ELEMENTS = new Set(['svg', 'g', 'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'defs', 'lineargradient', 'radialgradient', 'stop', 'clippath', 'mask', 'switch', 'title', 'desc']);
 
-/** What an SVG holds beyond `SVG_ELEMENTS`: another element, a link, a handler, an escape, a doctype, an outside `url()`. */
+/**
+ * What an SVG holds beyond `SVG_ELEMENTS`: another element (any tag but a closing one, a comment, a doctype or the XML
+ * declaration, whatever its name starts with), a link, a handler, an escape, a doctype, an outside address.
+ */
 function svgProblem(svg) {
-  const element = [...svg.matchAll(/<([A-Za-z][\w.:-]*)/g)].map((match) => match[1].split(':').pop().toLowerCase()).find((name) => !SVG_ELEMENTS.has(name));
+  const element = [...svg.matchAll(/<(?![/!?])([^\s/>]*)/g)].map((match) => match[1].split(':').pop().toLowerCase()).find((name) => !SVG_ELEMENTS.has(name));
   if (element) return `a <${element}>`;
+  if (/<\?xml-stylesheet/i.test(svg)) return 'a stylesheet';
   if (/\shref\s*=|:href\s*=/i.test(svg)) return 'a link';
   if (/\son\w+\s*=/i.test(svg)) return 'a handler';
   if (/&#|\\|javascript:/i.test(svg)) return 'an escape or a script URL';
   if (/<!(?:DOCTYPE|ENTITY)|@import/i.test(svg)) return 'a doctype or an import';
   if (/url\(\s*["']?\s*(?!#)/i.test(svg)) return 'an outside url()';
+  // A namespace is named by an address it never fetches; any other address might be
+  if (/:\/\//.test(svg.replace(/\sxmlns(?::[^\s=]+)?\s*=\s*("[^"]*"|'[^']*')/g, ''))) return 'an outside address';
   return null;
 }
 
@@ -259,6 +265,10 @@ test('every artwork in art.json is a light, safe file of public/art with its sou
       'reference.svg': ['<svg><path fill="&#106;"/></svg>', /an escape/],
       'remote.svg': ['<svg><path style="fill:url(https://example.com/x)"/></svg>', /an outside url/],
       'doctype.svg': ['<!DOCTYPE svg [<!ENTITY x "y">]><svg/>', /a doctype/],
+      'underscored.svg': ['<svg><_:script xmlns:_="http://www.w3.org/2000/svg">alert(1)</_:script></svg>', /a <script>/],
+      'accented.svg': ['<svg><é:script xmlns:é="http://www.w3.org/2000/svg">alert(1)</é:script></svg>', /a <script>/],
+      'image-set.svg': ['<svg style="background-image:image-set(\'http://tracker.test/x.png\' 1x)"/>', /an outside address/],
+      'stylesheet.svg': ['<?xml-stylesheet href="s.css"?><svg/>', /a stylesheet/],
     };
     for (const [file, [svg]] of Object.entries(unsafe)) writeFileSync(join(dir, file), svg);
     // A gradient a shape fills itself with is fine

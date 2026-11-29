@@ -30,7 +30,7 @@ export interface ArtRegistry {
   banners: Artwork[];
 }
 
-/** The cleared artwork, `art.json`. */
+/** The artwork the page may show, `art.json`. */
 export const ART_REGISTRY: ArtRegistry = ART;
 
 /** The folder of `public/` the files sit in. */

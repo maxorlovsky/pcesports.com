@@ -87,8 +87,9 @@ order is label, then stakes, not the rating).
 (matched whatever their case), its file (under `public/art/`), its `source` (an https URL), its `permission` (who
 allowed this use, and when) and, for a crest drawn dark, `light` (a light tile). `tests/watch.test.mjs` fails on an
 entry without them, a name two entries share, a missing file, a file over 150 KB, or an SVG with anything but plain
-shapes, groups and gradients (no script, link, handler, escape, doctype or outside `url()`), so a listed crest never
-shows as a broken image. A crest is `loading="lazy"` in a closed side: Chromium fetches it only when the side opens.
+shapes, groups and gradients (no script, link, handler, escape, doctype, stylesheet or outside address), so a listed
+crest never shows as a broken image. A crest is `loading="lazy"` in a closed side: Chromium fetches it only when the
+side opens.
 
 - **Team crests:** the teams' public icons as Counter-Strike 2 ships them, from
   <https://github.com/Juknum/counter-strike-icons> (`cs2/panorama/images/tournaments/teams/`, Valve's short code as the
