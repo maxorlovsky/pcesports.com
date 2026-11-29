@@ -455,10 +455,13 @@ summary.vod::-webkit-details-marker {
   text-align: center;
 }
 
-/* Over the teams' middle strip, between the crests: no layout of its own */
+/*
+ * Over the teams' middle strip, between the crests: no layout of its own. Above an open side's toggle (z-index 1, earlier
+ * in the card), below an open Watch VOD menu (z-index 2), which drops over the next card's toggle.
+ */
 .save {
   position: absolute;
-  z-index: 2;
+  z-index: 1;
   top: 0;
   left: 50%;
   display: flex;
