@@ -13,7 +13,7 @@ import { tokenizer } from 'acorn';
 import { decodeHTML } from 'entities';
 import { loadGuides, textOf } from '../app/domains/guides/index.ts';
 import { crestOf } from '../app/domains/watch/index.ts';
-import { MATCHES_FILE, WATCH_FILE } from './data-job/job.mjs';
+import { MATCHES_FILE, VODS_FILE, WATCH_FILE } from './data-job/job.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..');
 
@@ -29,17 +29,22 @@ export function guidePages(root = ROOT) {
   ];
 }
 
-/** Each page the build must have: its file, its path, and the text (one or several) its HTML must hold without JavaScript. */
+/**
+ * Each page the build must have: its file, its path, and the text (one or several) its HTML must hold without
+ * JavaScript. A `noindex` page stays out of the sitemap and search results, with no canonical URL.
+ */
 export const PAGES = [
   // `/` shows the Watch page, whose one address is `/watch`
   { file: 'index.html', path: '/watch', text: 'What should I watch?' },
   { file: 'watch.html', path: '/watch', text: 'What should I watch?' },
+  // Each visitor's own saved list, from their browser: nothing in it for a search engine
+  { file: 'watch/saved.html', path: '/watch/saved', noindex: true, text: 'Saved replays' },
   { file: 'privacy.html', path: '/privacy', text: 'What we collect' },
   { file: '404.html', path: null, text: 'This page is not here' },
   ...guidePages(),
 ];
-/** The files of the Watch page (`/watch`, and `/` that shows it), whose teams wait for a tap. */
-const WATCH_PAGES = PAGES.filter((page) => page.path === '/watch').map((page) => page.file);
+/** The files of the Watch page (`/watch`, and `/` that shows it) and its Saved view, whose teams wait for a tap. */
+const WATCH_PAGES = PAGES.filter((page) => page.path === '/watch' || page.path?.startsWith('/watch/')).map((page) => page.file);
 
 const hasClass = (attributes, name) => new RegExp(`\\sclass="(?:[^"]*\\s)?${name}(?:\\s[^"]*)?"`).test(attributes);
 /** An `open` attribute, not the word in another attribute's value. */
@@ -246,13 +251,17 @@ function shownByStyles(css) {
     })).join(' ');
 }
 
-/** The data a build was made from: the data job's matches and the watch list (none: a build without data). */
+/**
+ * The data a build was made from: the data job's matches, the watch list, and the matches with a linked video, whose
+ * links the Saved view carries (none: a build without data).
+ */
 export function buildData(root = ROOT) {
   const read = (path, key) => {
     const file = join(root, path);
     return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8'))[key] ?? [] : [];
   };
-  return { matches: read(MATCHES_FILE, 'matches'), entries: read(WATCH_FILE, 'entries') };
+  const replays = [...new Set([...read(VODS_FILE, 'vods'), ...read(VODS_FILE, 'highlights')].map((link) => link.matchId))].map((matchId) => ({ matchId }));
+  return { matches: read(MATCHES_FILE, 'matches'), entries: read(WATCH_FILE, 'entries'), replays };
 }
 
 /**
@@ -266,11 +275,15 @@ export function buildData(root = ROOT) {
  * styles and its scripts' strings put on it, decoded as a browser shows it. It can't read a sentence ("the second team
  * went through", "three maps", "Maps in this series: 3"), an unquoted attribute, an `iframe`'s `srcdoc`, or invisible
  * characters between the digits. The page's own guarantee is what it is given: only the shown fields.
+ *
+ * The matches with a linked video (`replays`) are checked too: the Saved view carries their links, by match id. One
+ * the matches data lacks ships nothing (`replayLinks` leaves it out), so it is no problem.
  */
-function spoilers({ matches, entries }) {
+function spoilers({ matches, entries, replays = [] }) {
   const byId = new Map(matches.map((match) => [match.id, match]));
   const missing = entries.filter((entry) => !byId.has(entry.matchId)).map((entry) => entry.matchId);
-  const leaks = entries.map((entry) => byId.get(entry.matchId)).filter(Boolean).map((match) => {
+  const ids = new Set([...entries, ...replays].map((entry) => entry.matchId));
+  const leaks = [...ids].map((id) => byId.get(id)).filter(Boolean).map((match) => {
     const [a, b] = match.score ?? [];
     // From 1000: team ids start above it, a real map lasts longer, and a payload's own indexes stay below it.
     const numbers = [match.winnerId, ...(match.mapSeconds ?? [])].filter((value) => Number.isInteger(value) && value >= 1000);
@@ -307,7 +320,7 @@ export function checkBuild(dir, { data = buildData() } = {}) {
   const problem = (message) => problems.push(message);
   if (!existsSync(dir)) return [`${dir} does not exist: run npm run generate first`];
 
-  for (const { file, path, text } of PAGES) {
+  for (const { file, path, noindex, text } of PAGES) {
     const where = join(dir, file);
     if (!existsSync(where)) {
       problem(`${file} is missing`);
@@ -325,7 +338,7 @@ export function checkBuild(dir, { data = buildData() } = {}) {
       if (!attr(html, new RegExp(`<meta property="${property}" content="([^"]+)"`))) problem(`${file}: no ${property}`);
     }
     const canonical = attr(html, /<link rel="canonical" href="([^"]+)"/);
-    if (path) {
+    if (path && !noindex) {
       const expected = `${SITE_URL}${path}`;
       if (canonical !== expected) problem(`${file}: canonical is ${canonical ?? 'missing'}, expected ${expected}`);
       if (attr(html, /<meta property="og:url" content="([^"]+)"/) !== expected) problem(`${file}: og:url is not ${expected}`);
@@ -334,8 +347,12 @@ export function checkBuild(dir, { data = buildData() } = {}) {
         for (const message of revealProblems(html, data.entries)) problem(`${file}: ${message}`);
       }
     } else {
-      if (canonical) problem(`${file}: the 404 page has a canonical URL`);
-      if (!/<meta name="robots" content="noindex"/.test(html)) problem(`${file}: the 404 page is not noindex`);
+      const what = path ? 'the page' : 'the 404 page';
+      if (canonical) problem(`${file}: ${what} has a canonical URL`);
+      if (!/<meta name="robots" content="noindex"/.test(html)) problem(`${file}: ${what} is not noindex`);
+      if (path && WATCH_PAGES.includes(file)) {
+        for (const message of revealProblems(html, data.entries)) problem(`${file}: ${message}`);
+      }
     }
   }
 
@@ -343,7 +360,7 @@ export function checkBuild(dir, { data = buildData() } = {}) {
   if (!existsSync(sitemapFile)) problem('sitemap.xml is missing');
   else {
     const listed = [...readFileSync(sitemapFile, 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]).sort();
-    const expected = [...new Set(PAGES.filter((page) => page.path).map((page) => `${SITE_URL}${page.path}`))].sort();
+    const expected = [...new Set(PAGES.filter((page) => page.path && !page.noindex).map((page) => `${SITE_URL}${page.path}`))].sort();
     if (JSON.stringify(listed) !== JSON.stringify(expected)) problem(`sitemap.xml lists ${listed.join(', ') || 'nothing'}, expected ${expected.join(', ')}`);
   }
   const robotsFile = join(dir, 'robots.txt');

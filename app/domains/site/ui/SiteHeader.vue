@@ -1,10 +1,10 @@
 <script setup lang="ts">
 const route = useRoute();
 
-// `/` is the Watch page too, and every guide sits under the Guides tab. Worked out in the build's HTML, so the tab
-// shows without JavaScript. On a guide, the Guides tab is the current section, not the current page.
+// `/` is the Watch page too, its Saved view sits under the Watch tab, and every guide under the Guides tab. Worked out in the build's HTML, so the tab
+// shows without JavaScript. On a guide (or Saved), its tab is the current section, not the current page.
 const tabs = computed((): { to: string; label: string; current?: 'page' | 'true' }[] => [
-  { to: '/watch', label: 'Watch', current: route.path === '/' || route.path === '/watch' ? 'page' : undefined },
+  { to: '/watch', label: 'Watch', current: route.path === '/' || route.path === '/watch' ? 'page' : route.path.startsWith('/watch/') ? 'true' : undefined },
   { to: '/guides', label: 'Guides', current: route.path === '/guides' ? 'page' : route.path.startsWith('/guides/') ? 'true' : undefined },
 ]);
 </script>

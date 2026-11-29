@@ -4,9 +4,13 @@ import { usePageSeo } from '../../site/ui/index.ts';
 import { bannerOf } from '../art.ts';
 import type { ShownEntry } from '../list.ts';
 import { LIST_DAYS } from '../page.ts';
+import { savedOf } from '../saved.ts';
 import { dayRange, eventSections } from '../sections.ts';
 import EventBanner from '../ui/EventBanner.vue';
 import MatchCard from '../ui/MatchCard.vue';
+import SavedLink from '../ui/SavedLink.vue';
+import { useRevealed } from '../ui/useRevealed.ts';
+import { useSaved } from '../ui/useSaved.ts';
 import { useWatched } from '../ui/useWatched.ts';
 import { PROGRESS_STEPS, watchedCount } from '../watched.ts';
 
@@ -43,6 +47,10 @@ const isShown = (entry: ShownEntry) => !(hideWatched.value && watched.value.has(
 const anyShown = computed(() => (entries.value ?? []).some(isShown));
 const hideWatchedButton = ref<HTMLButtonElement[]>([]);
 
+// Saved for later: kept in the browser too, and found again in the Saved view (/watch/saved) once the match has left
+// the shortlist. Saving marks nothing watched and opens no team.
+const { available: canSave, saved, list: savedList, setSaved } = useSaved();
+
 // A card that "Hide watched" takes away takes the focus with it: it goes to the next card still shown, or the one
 // before, or else the button that shows the watched ones again.
 const onWatched = async (entry: ShownEntry, value: boolean, card: HTMLElement) => {
@@ -61,22 +69,12 @@ const onWatched = async (entry: ShownEntry, value: boolean, card: HTMLElement) =
 // Pressing it removes it, so focus moves to the shortlist's title rather than falling back to the page.
 const page = ref<HTMLElement | null>(null);
 const shortlistTitle = ref<HTMLElement[]>([]);
-const revealed = ref(0);
-// Only the sides of the cards shown: a card "Hide watched" hides keeps its teams open for when it shows again.
-const shownOpenSides = () => [...(page.value?.querySelectorAll<HTMLDetailsElement>('details.side[open]') ?? [])]
-  .filter((side) => side.getClientRects().length > 0);
-const countRevealed = () => {
-  revealed.value = shownOpenSides().length;
-};
+const { revealed, countRevealed, hideTeams: closeSides } = useRevealed(page);
 const hideTeams = () => {
-  shownOpenSides().forEach((side) => {
-    side.open = false;
-  });
-  countRevealed();
+  closeSides();
   shortlistTitle.value[0]?.focus();
 };
-// A side opened before the script ran counts too; showing or hiding cards opens or closes none, so it fires no toggle
-onMounted(countRevealed);
+// Showing or hiding cards opens or closes no side, so it fires no toggle
 watch([hideWatched, watched], () => nextTick(countRevealed));
 
 // Somewhere to go when no match is listed: the guides a returning viewer starts with.
@@ -113,6 +111,7 @@ const promises = [
         <div v-if="index === 0" class="shortlist-head">
           <p ref="shortlistTitle" class="shortlist-title" tabindex="-1">Replay shortlist</p>
           <div class="shortlist-tools">
+            <SavedLink :count="canSave ? savedList.length : null" />
             <!-- Its line is held, invisible, until the controls show: on a narrow screen the cards would jump -->
             <p class="progress" :class="{ pending: !canMark }" aria-live="polite">
               <span v-if="listed.length <= PROGRESS_STEPS" class="progress-bar" aria-hidden="true">
@@ -164,7 +163,10 @@ const promises = [
               :top="entry.videoId === topVideo"
               :controls="canMark"
               :watched="canMark && watched.has(entry.matchId)"
+              :saveable="canSave"
+              :saved="canSave && saved.has(entry.matchId)"
               @watched="(value, card) => onWatched(entry, value, card)"
+              @saved="(value) => setSaved(savedOf(entry), value)"
             />
           </ol>
         </section>
@@ -191,6 +193,9 @@ const promises = [
           <NuxtLink :to="guide.to" class="starter-guide">{{ guide.title }}</NuxtLink>
         </li>
       </ul>
+      <p class="empty-saved">
+        Replays you saved for later stay in <SavedLink :count="canSave ? savedList.length : null" />
+      </p>
     </section>
 
     <section class="how" aria-labelledby="how-title">
@@ -396,6 +401,15 @@ const promises = [
   color: var(--color-text);
   font-weight: var(--font-weight-bold);
   text-decoration: none;
+}
+
+.empty-saved {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin: var(--space-4) 0 0;
+  color: var(--color-text-muted);
 }
 
 .starter-guide:hover {

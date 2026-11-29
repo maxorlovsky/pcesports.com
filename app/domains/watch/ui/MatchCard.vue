@@ -1,25 +1,33 @@
 <script setup lang="ts">
-import type { ShownEntry } from '../list.ts';
+import type { CardEntry } from '../list.ts';
 import TeamSide from './TeamSide.vue';
 
 const props = defineProps<{
-  entry: ShownEntry;
+  entry: CardEntry;
   /** The list's first match: the page's first action. */
   top?: boolean;
   /** Show "Mark watched": the page's script runs and the browser can keep the mark. */
   controls?: boolean;
   watched?: boolean;
+  /** Show the Save toggle: the page's script runs and the browser can keep the saved list. */
+  saveable?: boolean;
+  saved?: boolean;
+  /** Name the event above the stage: a card outside its event's section (the Saved view). */
+  showEvent?: boolean;
 }>();
 
 const emit = defineEmits<{
   /** The visitor marked the match watched, or undid it. */
   watched: [watched: boolean, card: HTMLElement];
+  /** The visitor saved the match for later, or removed it. Saving marks nothing watched and opens no team. */
+  saved: [saved: boolean, card: HTMLElement];
 }>();
 
 const dateFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
 const day = computed(() => dateFormat.format(new Date(`${props.entry.date}T00:00:00Z`)));
 const youtube = (id: string) => `https://www.youtube.com/watch?v=${encodeURIComponent(id)}`;
-const vodUrl = computed(() => youtube(props.entry.videoId));
+// Only the videos the build has now: a card with neither says its replay is unavailable
+const vodUrl = computed(() => (props.entry.videoId ? youtube(props.entry.videoId) : null));
 const highlightsUrl = computed(() => (props.entry.highlightId ? youtube(props.entry.highlightId) : null));
 const match = computed(() => `${props.entry.event}, ${props.entry.stage}, ${day.value}`);
 
@@ -99,10 +107,15 @@ watch(() => props.watched, (watched) => {
     });
   }
 }, { flush: 'post' });
+
+const toggleSaved = () => {
+  if (card.value) emit('saved', !props.saved, card.value);
+};
 </script>
 
 <template>
   <li ref="card" class="card" :class="{ top, watched }">
+    <p v-if="showEvent" class="card-event">{{ entry.event }}</p>
     <p class="card-head">
       <span class="card-stage">{{ entry.stage }}</span>
       <time :datetime="entry.date">{{ day }}</time>
@@ -114,7 +127,7 @@ watch(() => props.watched, (watched) => {
     </div>
     <div class="card-actions">
       <details
-        v-if="highlightsUrl"
+        v-if="vodUrl && highlightsUrl"
         ref="menu"
         class="vod-menu"
         @toggle="onMenuToggle"
@@ -144,13 +157,24 @@ watch(() => props.watched, (watched) => {
         </div>
       </details>
       <a
-        v-else
+        v-else-if="vodUrl"
         class="vod"
         :href="vodUrl"
         target="_blank"
         rel="noopener"
         :aria-label="`Watch VOD: ${match}, on YouTube`"
       >Watch VOD <span class="vod-out" aria-hidden="true">↗</span></a>
+      <a
+        v-else-if="highlightsUrl"
+        class="vod"
+        :href="highlightsUrl"
+        target="_blank"
+        rel="noopener"
+        :aria-label="`Official highlights: ${match}, on YouTube`"
+      >Highlights <span class="vod-out" aria-hidden="true">↗</span></a>
+      <p v-else class="unavailable">
+        Replay unavailable<span class="visually-hidden">: {{ match }}</span>
+      </p>
       <!-- Its name says what a press does and which match it is for; the visible words start it -->
       <button v-if="controls" type="button" class="mark" @click="toggleWatched">
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
@@ -163,6 +187,20 @@ watch(() => props.watched, (watched) => {
         <template v-else>
           Mark watched<span class="visually-hidden">: {{ match }}</span>
         </template>
+      </button>
+      <!-- A toggle: its name stays "Save for later", and its pressed state says whether the match is saved -->
+      <button
+        v-if="saveable"
+        type="button"
+        class="save"
+        :aria-pressed="saved"
+        :title="saved ? 'Saved: press to remove' : 'Save for later'"
+        @click="toggleSaved"
+      >
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+          <path d="M6 3.5h12v17l-6-4.5-6 4.5Z" />
+        </svg>
+        <span class="visually-hidden">Save for later: {{ match }}</span>
       </button>
     </div>
   </li>
@@ -223,11 +261,29 @@ watch(() => props.watched, (watched) => {
   text-transform: uppercase;
 }
 
+.card-event {
+  margin: 0;
+  padding: var(--space-2) var(--space-3) 0;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-event + .card-head {
+  padding-top: var(--space-1);
+}
+
+/* Watch VOD and Mark watched share the row; Save keeps a square of its own */
 .card-actions {
-  display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
+  display: flex;
   border-top: 1px solid var(--color-border-strong);
+}
+
+.card-actions > * {
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 .vod,
@@ -385,6 +441,57 @@ summary.vod::-webkit-details-marker {
 
 .watched .mark {
   color: var(--color-main);
+}
+
+.unavailable {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+.save {
+  display: flex;
+  flex: 0 0 3rem;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.save svg {
+  fill: none;
+  stroke: currentcolor;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.save:hover {
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+}
+
+.save:focus-visible {
+  outline-offset: -3px;
+}
+
+.save[aria-pressed='true'] {
+  color: var(--color-main);
+}
+
+.save[aria-pressed='true'] svg {
+  fill: currentcolor;
 }
 
 .mark-undo {
