@@ -39,8 +39,8 @@ export function bannerOf(event: string, registry: ArtRegistry = ART_REGISTRY): s
   return art ? `/art/${art.file}` : null;
 }
 
-/** Words a crest's initials skip, unless the name has no other: "Team Liquid" is "L", "The MongolZ" "M". */
-const FILLER = new Set(['team', 'the', 'esports', 'esport', 'gaming', 'club']);
+/** Words a crest's initials skip, unless the name has no other: "Team Liquid" is "L", "Ninjas in Pyjamas" "NP". */
+const FILLER = new Set(['team', 'the', 'esports', 'esport', 'gaming', 'club', 'in', 'of', 'and']);
 
 /** A crest's initials, at most two: "Natus Vincere" is "NV", "Team Liquid" "L", "MOUZ" "M", "100 Thieves" "1T". */
 export function initialsOf(team: string): string {

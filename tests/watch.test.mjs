@@ -187,7 +187,7 @@ test('a crest or banner shows only from the cleared art; anything else falls bac
   assert.equal(crestOf('MOUZ', registry), null);
   assert.equal(bannerOf('IEM Beijing 2026', registry), '/art/banners/iem.svg');
   assert.equal(bannerOf('BLAST Open 2026', registry), null);
-  assert.deepEqual(['Natus Vincere', 'Team Liquid', 'MOUZ', '100 Thieves', 'The MongolZ', 'Team', 'G2 Esports', '', '!!'].map(initialsOf), ['NV', 'L', 'M', '1T', 'M', 'T', 'G', '?', '?']);
+  assert.deepEqual(['Natus Vincere', 'Team Liquid', 'MOUZ', '100 Thieves', 'The MongolZ', 'Team', 'G2 Esports', 'Ninjas in Pyjamas', '', '!!'].map(initialsOf), ['NV', 'L', 'M', '1T', 'M', 'T', 'G', 'NP', '?', '?']);
 });
 
 /** What is wrong with a registry of artwork: an entry without its permission, an https source or its file. */

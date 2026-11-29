@@ -49,7 +49,7 @@ Adding stakes and closeness gives the final rating:
 - **{{labelWorthAWatch}}:** a rating of {{worthAWatch}} or more. A good match to choose when you have an evening free.
 - **{{labelForFans}}:** a rating below {{worthAWatch}}. Mainly for viewers who closely follow the teams or the event.
 
-On the Watch page, matches appear under their event, starting with the event of the highest-rated match. Within each event, matches appear in groups by label, with the highest label first. Within each group, stakes determine the order, followed by date, newest first.
+The list puts matches in order by label, highest first. Within each label, stakes determine the order, followed by date, newest first. On the Watch page, matches appear under their event, starting with the event of the first match in that list. Within each event, they keep the list's order, in groups by label.
 
 ## Why it only rates after the match
 

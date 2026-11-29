@@ -60,6 +60,7 @@ const vodUrl = computed(() => `https://www.youtube.com/watch?v=${encodeURICompon
 
 .card-stage {
   min-width: 0;
+  text-wrap: balance;
   color: var(--color-text);
   font-weight: var(--font-weight-bold);
 }

@@ -101,7 +101,7 @@ const promises = [
         </section>
       </section>
 
-      <ul class="credits" aria-label="Data credits">
+      <ul class="credits">
         <li v-for="credit in DATA_CREDITS" :key="credit.url">
           <a :href="credit.url" rel="noopener" class="credit">{{ credit.label }}</a>
         </li>

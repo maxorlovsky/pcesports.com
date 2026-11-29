@@ -1,8 +1,8 @@
 # watch
 
 "What should I watch?": the after-match rating of each finished tier-1 CS2 match, the list the data job writes, and the
-Watch page that shows it (at `/watch`, and at `/` under the same canonical address). Depends on `site` (the page's SEO), `matches` (the matches and their results) and `vods`
-(each match's official VOD).
+Watch page that shows it (at `/watch`, and at `/` under the same canonical address). Depends on `site` (the page's SEO),
+`matches` (the matches and their results) and `vods` (each match's official VOD).
 
 - `index.ts` (plain TypeScript, for the data job and the tests):
   - `toResult`, `mergeResults`, `replay`, `winChance`, `RESULTS_DAYS`: team strength, an Elo rating replayed over the
