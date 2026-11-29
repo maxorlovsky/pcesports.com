@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { usePageSeo } from '../../site/ui/index.ts';
+import { CATEGORIES } from '../guides.ts';
 import type { GuideSummary } from '../guides.ts';
 
 usePageSeo({
-  title: 'Guides',
+  title: 'CS2 guides',
   description: 'Short CS2 guides for viewers who don\'t follow every match, each one read in a few minutes.',
   path: '/guides',
 });
@@ -14,75 +15,109 @@ const { data: guides } = await useAsyncData('guides', async (): Promise<GuideSum
   const { guideSummaries } = await import('../load.ts');
   return guideSummaries();
 }, { default: () => [] });
+
+// One column per category, each in the guides' own order
+const columns = computed(() => CATEGORIES
+  .map((category, index) => ({ category, id: `category-${index}`, guides: (guides.value ?? []).filter((guide) => guide.category === category) }))
+  .filter((column) => column.guides.length));
 </script>
 
 <template>
   <div class="container page">
-    <h1>Guides</h1>
-    <p class="lead">Short answers for people who don't follow every match. Each one reads in a few minutes.</p>
-    <ul class="guides">
-      <li v-for="guide in guides" :key="guide.slug" class="guide">
-        <h2><NuxtLink :to="`/guides/${guide.slug}`">{{ guide.title }}</NuxtLink></h2>
-        <p class="guide-description">{{ guide.description }}</p>
-        <p class="guide-meta">{{ guide.minutes }} min read</p>
-      </li>
-    </ul>
+    <header class="title">
+      <svg class="title-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+        <path d="M12 6.5C10 5 7 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5Zm0 0v13" />
+      </svg>
+      <h1>CS2 guides</h1>
+    </header>
+
+    <div class="columns">
+      <section v-for="column in columns" :key="column.category" class="column" :aria-labelledby="column.id">
+        <h2 :id="column.id">{{ column.category }}</h2>
+        <ul class="guides">
+          <li v-for="guide in column.guides" :key="guide.slug">
+            <NuxtLink :to="`/guides/${guide.slug}`" class="guide">
+              <span>{{ guide.title }}</span>
+              <span class="guide-arrow" aria-hidden="true">↗</span>
+            </NuxtLink>
+          </li>
+        </ul>
+      </section>
+    </div>
   </div>
 </template>
 
 <style scoped>
 .page {
-  padding-top: var(--space-7);
+  padding-top: var(--space-4);
 }
 
-.lead {
-  max-width: var(--width-text);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-lg);
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-5) clamp(var(--space-4), 4vw, var(--space-6));
+  border-left: 4px solid var(--color-main);
+  background: var(--color-surface-raised);
+}
+
+.title h1 {
+  margin: 0;
+  font-size: clamp(2.25rem, 1.6rem + 2.4vw, 3rem);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.title-icon {
+  flex: none;
+  fill: none;
+  stroke: var(--color-main);
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--space-5) var(--space-4);
+  margin-top: var(--space-5);
+}
+
+.column h2 {
+  margin: 0;
+  padding-bottom: var(--space-2);
+  border-bottom: 2px solid var(--color-main);
+  font-size: clamp(1.6rem, 1.3rem + 1vw, 1.9rem);
+  text-transform: uppercase;
 }
 
 .guides {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
-  gap: var(--space-4);
-  margin: var(--space-6) 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .guide {
   display: flex;
-  flex-direction: column;
-  padding: var(--space-5);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-}
-
-.guide h2 {
-  margin-bottom: var(--space-3);
-  font-size: var(--font-size-lg);
-}
-
-.guide h2 a {
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 3rem;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border-strong);
   color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.45;
   text-decoration: none;
 }
 
-.guide h2 a:hover {
-  color: var(--color-main-strong);
-  text-decoration: underline;
+.guide:hover {
+  color: var(--color-main);
 }
 
-.guide-description {
-  flex: 1;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-}
-
-.guide-meta {
-  margin: 0;
-  color: var(--color-text-faint);
-  font-size: var(--font-size-xs);
+.guide-arrow {
+  flex: none;
+  color: var(--color-main);
 }
 </style>

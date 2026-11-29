@@ -1,6 +1,7 @@
 ---
 title: Valve Regional Standings: how the CS2 ranking works
 description: How Valve ranks CS2 rosters, which results count, and how the Valve Regional Standings determine invitations to Majors and other tournaments.
+category: Rankings
 order: 6
 ---
 **The short answer:** the Valve Regional Standings (VRS) rank CS2 teams using their results from the past six months. Valve publishes a new version every month. A team's position reflects what it has won, which opponents it has beaten and where it played. Majors and ranked events invite teams in ranking order, so that position determines which events a team can enter.

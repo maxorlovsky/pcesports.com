@@ -25,7 +25,7 @@ usePageSeo({ title: guide.value.title, description: guide.value.description, pat
       <h1>{{ guide.title }}</h1>
       <p class="meta">{{ guide.minutes }} min read</p>
       <GuideBody :blocks="guide.blocks" />
-      <p class="more"><NuxtLink to="/guides">More guides</NuxtLink> or <NuxtLink to="/">what to watch this week</NuxtLink></p>
+      <p class="more"><NuxtLink to="/guides">More guides</NuxtLink> or <NuxtLink to="/watch">what to watch this week</NuxtLink></p>
     </article>
   </div>
 </template>

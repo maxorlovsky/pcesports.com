@@ -4,10 +4,10 @@ export const SITE_NAME = 'PCesports';
 export const CONTACT_EMAIL = 'pentaclickesports@gmail.com';
 
 /**
- * The pages the sitemap lists but the guides (the `guides` domain adds those in server/routes/sitemap.xml.ts): the home
- * page and this domain's. The 404 page stays out.
+ * The pages the sitemap lists but the guides (the `guides` domain adds those in server/routes/sitemap.xml.ts): the Watch
+ * page and this domain's. `/` shows the Watch page under its one address, `/watch`, so it stays out, as the 404 page does.
  */
-export const SITEMAP_PATHS = ['/', '/privacy'];
+export const SITEMAP_PATHS = ['/watch', '/privacy'];
 
 /** Credits the footer shows, on every page, for the data the pages use. PandaScore's terms ask for its credit. */
 export const DATA_CREDITS: { label: string; url: string }[] = [{ label: 'Source: PandaScore', url: 'https://pandascore.co' }];

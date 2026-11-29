@@ -1,5 +1,5 @@
-// The watch domain's public entry, plain TypeScript: the data job rates matches and writes the list with it. The home
-// page reads the list through ./data.ts at build time only (views/HomePage.vue).
+// The watch domain's public entry, plain TypeScript: the data job rates matches and writes the list with it. The Watch
+// page reads the list through ./data.ts at build time only (views/WatchPage.vue).
 export { RESULTS_DAYS, mergeResults, replay, toResult, winChance } from './elo.ts';
 export type { BeforeMatch, Result } from './elo.ts';
 export { LABELS, LIST_DAYS } from './page.ts';
@@ -9,3 +9,7 @@ export type { ClosenessInput, Rated, StrengthScale } from './rating.ts';
 export { SCALE_DAYS, inList, recentEntries, strengthScale, watchEntries } from './list.ts';
 export type { ShownEntry, WatchData, WatchEntry } from './list.ts';
 export { WATCH_DATA, shownEntries } from './data.ts';
+export { dayRange, eventSections } from './sections.ts';
+export type { EventSection, LabelGroup } from './sections.ts';
+export { ART_DIR, ART_REGISTRY, bannerOf, crestOf, initialsOf } from './art.ts';
+export type { ArtRegistry, Artwork } from './art.ts';

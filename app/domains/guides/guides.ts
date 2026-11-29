@@ -1,7 +1,11 @@
-// A guide is one Markdown file in ./content/: a header (title, description, order) and a body (markdown.ts). This file
+// A guide is one Markdown file in ./content/: a header (title, description, category, order) and a body (markdown.ts). This file
 // turns one into what the pages show; load.ts reads the folder.
 import { parseMarkdown, textOf } from './markdown.ts';
 import type { Block } from './markdown.ts';
+
+/** The columns of `/guides`, in their order: a guide's `category` is one of them. */
+export const CATEGORIES = ['Competition', 'Rankings', 'Watching CS2'] as const;
+export type Category = (typeof CATEGORIES)[number];
 
 export interface GuideSummary {
   /** The file's name without `.md`: the page is `/guides/<slug>`. */
@@ -10,7 +14,9 @@ export interface GuideSummary {
   title: string;
   /** The page's meta description, and the guide's line in the list. */
   description: string;
-  /** Where the list puts it, lowest first. */
+  /** The list's column it sits in. */
+  category: Category;
+  /** Where the list puts it in its column, lowest first. */
   order: number;
   /** How long it reads, at `WORDS_PER_MINUTE`. */
   minutes: number;
@@ -24,7 +30,7 @@ export interface Guide extends GuideSummary {
 export const WORDS_PER_MINUTE = 238;
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-const FIELDS = ['title', 'description', 'order'];
+const FIELDS = ['title', 'description', 'category', 'order'];
 
 /** Words a reader reads in a guide's body: its runs of letters or digits, placeholders filled. */
 export function wordsOf(blocks: Block[]): number {
@@ -59,11 +65,13 @@ export function parseGuide(slug: string, source: string, facts: Record<string, s
     for (const name of FIELDS) if (!header[name]) throw new Error(`the header has no ${name}`);
     const order = Number(header.order);
     if (!Number.isInteger(order)) throw new Error('order is a whole number');
+    const category = header.category as Category;
+    if (!CATEGORIES.includes(category)) throw new Error(`category is one of ${CATEGORIES.join(', ')}`);
     const blocks = parseMarkdown(fillFacts(lines.slice(end + 1).join('\n'), facts), end + 2);
     if (!blocks.length) throw new Error('the guide has no body');
     const title = fillFacts(header.title as string, facts);
     const description = fillFacts(header.description as string, facts);
-    return { slug, title, description, order, minutes: Math.max(1, Math.round(wordsOf(blocks) / WORDS_PER_MINUTE)), blocks };
+    return { slug, title, description, category, order, minutes: Math.max(1, Math.round(wordsOf(blocks) / WORDS_PER_MINUTE)), blocks };
   } catch (error) {
     throw new Error(`${where}: ${(error as Error).message}`, { cause: error });
   }
@@ -75,6 +83,6 @@ export function sortGuides<T extends GuideSummary>(guides: T[]): T[] {
 }
 
 /** What the list shows of a guide: no body, so the list's page carries none. */
-export function summaryOf({ slug, title, description, order, minutes }: GuideSummary): GuideSummary {
-  return { slug, title, description, order, minutes };
+export function summaryOf({ slug, title, description, category, order, minutes }: GuideSummary): GuideSummary {
+  return { slug, title, description, category, order, minutes };
 }

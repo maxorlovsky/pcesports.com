@@ -25,11 +25,12 @@ function page({ title = 'A page', path, body, noindex = false }) {
 function build(change = {}, data = { matches: [], entries: [] }) {
   dir = mkdtempSync(join(tmpdir(), 'pce-build-'));
   const files = {
-    'index.html': page({ path: '/', body: '<h2>What should I watch?</h2>' }),
+    'index.html': page({ path: '/watch', body: '<h2>What should I watch?</h2>' }),
+    'watch.html': page({ path: '/watch', body: '<h2>What should I watch?</h2>' }),
     'privacy.html': page({ path: '/privacy', body: '<h2>What we collect</h2>' }),
     '404.html': page({ body: '<h1>This page is not here</h1>', noindex: true }),
     ...Object.fromEntries(GUIDE_PAGES.map((guide) => [guide.file, page({ path: guide.path, body: [guide.text].flat().map((text) => `<h2>${text.replace(/"/g, '&quot;')}</h2>`).join('') })])),
-    'sitemap.xml': `<urlset>${['/', '/privacy', ...GUIDE_PAGES.map((guide) => guide.path)].map((path) => `<url><loc>${SITE}${path}</loc></url>`).join('')}</urlset>`,
+    'sitemap.xml': `<urlset>${['/watch', '/privacy', ...GUIDE_PAGES.map((guide) => guide.path)].map((path) => `<url><loc>${SITE}${path}</loc></url>`).join('')}</urlset>`,
     'robots.txt': `User-agent: *\nSitemap: ${SITE}/sitemap.xml\n`,
     'og.png': 'png',
     '_nuxt/app.js': 'console.log(1)',
@@ -51,12 +52,14 @@ test('a whole build passes', () => {
 
 const broken = [
   ['a missing page', { 'privacy.html': null }, /privacy\.html is missing/],
-  ['content built by a script only', { 'index.html': page({ path: '/', body: '<div id="app"></div>' }) }, /"What should I watch\?" is not in its HTML/],
-  ['content only in an inline script', { 'index.html': page({ path: '/', body: '<script>window.data = "What should I watch?"</script>' }) }, /"What should I watch\?" is not in its HTML/],
+  ['content built by a script only', { 'index.html': page({ path: '/watch', body: '<div id="app"></div>' }) }, /"What should I watch\?" is not in its HTML/],
+  ['content only in an inline script', { 'index.html': page({ path: '/watch', body: '<script>window.data = "What should I watch?"</script>' }) }, /"What should I watch\?" is not in its HTML/],
   ['a wrong canonical', { 'privacy.html': page({ path: '/privacy/', body: 'What we collect' }) }, /canonical is .*\/privacy\/, expected/],
-  ['a page without a title', { 'index.html': page({ path: '/', body: 'What should I watch?' }).replace(/<title>.*<\/title>/, '') }, /index\.html: no <title>/],
+  ['a page without a title', { 'index.html': page({ path: '/watch', body: 'What should I watch?' }).replace(/<title>.*<\/title>/, '') }, /index\.html: no <title>/],
   ['an indexable 404 page', { '404.html': page({ body: 'This page is not here' }) }, /the 404 page is not noindex/],
   ['a noindex page', { 'privacy.html': page({ path: '/privacy', body: 'What we collect', noindex: true }) }, /noindex on an indexable page/],
+  ['a home page with its own address', { 'index.html': page({ path: '/', body: 'What should I watch?' }) }, /index\.html: canonical is .*\.com\/, expected .*\/watch/],
+  ['a sitemap that lists the home page too', { 'sitemap.xml': `<urlset>${['/', '/watch', '/privacy', ...GUIDE_PAGES.map((guide) => guide.path)].map((path) => `<url><loc>${SITE}${path}</loc></url>`).join('')}</urlset>` }, /sitemap\.xml lists/],
   ['a sitemap missing a page', { 'sitemap.xml': `<urlset><url><loc>${SITE}/</loc></url></urlset>` }, /sitemap\.xml lists/],
   ['a missing guide', { [FIRST_GUIDE.file]: null }, new RegExp(`${FIRST_GUIDE.file} is missing`)],
   ['a guide without its body', { [FIRST_GUIDE.file]: page({ path: FIRST_GUIDE.path, body: '<div id="app"></div>' }) }, /is not in its HTML/],
@@ -66,7 +69,7 @@ const broken = [
   ['the Twitter link', { '_nuxt/app.js': 'href="https://twitter.com/pcesports"' }, /twitter/],
   ['the icon font', { '_nuxt/app.css': '@font-face{font-family:icomoon}' }, /icomoon/],
   ['a source map', { '_nuxt/app.js.map': '{}' }, /a source map/],
-  ['the analytics tag in a page', { 'index.html': page({ path: '/', body: '<h2>What should I watch?</h2><script async src="https://www.googletagmanager.com/gtag/js?id=G-1"></script>' }) }, /index\.html: names Google's analytics tag/],
+  ['the analytics tag in a page', { 'index.html': page({ path: '/watch', body: '<h2>What should I watch?</h2><script async src="https://www.googletagmanager.com/gtag/js?id=G-1"></script>' }) }, /index\.html: names Google's analytics tag/],
   ['a page view sent from a page', { 'privacy.html': page({ path: '/privacy', body: '<h2>What we collect</h2><script>gtag(\'config\', \'G-1\')</script>' }) }, /privacy\.html: names Google's analytics tag/],
 ];
 for (const [name, change, expected] of broken) {
@@ -82,7 +85,7 @@ const LISTED = {
   entries: [{ matchId: 7, start: '2026-11-02T02:00:00Z', event: 'IEM Beijing 2026', stage: 'Playoffs · Semifinal 1', teams: ['MOUZ', 'Natus Vincere'], label: 'Must watch', videoId: 'v7' }],
 };
 const listedPage = (body) => page({
-  path: '/',
+  path: '/watch',
   body: '<h2>What should I watch?</h2><p>IEM Beijing 2026</p><p>Playoffs · Semifinal 1</p><time datetime="2026-11-02">Mon 2 Nov</time>'
     + '<details><summary>Show teams</summary>MOUZ vs Natus Vincere</details>'
     + `<a aria-label="Watch the VOD: IEM Beijing 2026, Playoffs · Semifinal 1, on YouTube" href="https://www.youtube.com/watch?v=v7">Watch the VOD</a>${body}`,

@@ -17,19 +17,21 @@ const ROOT = resolve(import.meta.dirname, '..');
 
 const SITE_URL = 'https://www.pcesports.com';
 
-/** The guides' pages: the list, with every guide's title and description, and each guide, with every block of its body. */
+/** The guides' pages: the list, with every guide's title, and each guide, with every block of its body. */
 export function guidePages(root = ROOT) {
   const guides = loadGuides(root);
   const texts = (blocks) => blocks.flatMap((block) => ('items' in block ? block.items : [block.inlines]).map(textOf));
   return [
-    { file: 'guides.html', path: '/guides', text: guides.flatMap((guide) => [guide.title, guide.description]) },
+    { file: 'guides.html', path: '/guides', text: guides.map((guide) => guide.title) },
     ...guides.map((guide) => ({ file: `guides/${guide.slug}.html`, path: `/guides/${guide.slug}`, text: texts(guide.blocks) })),
   ];
 }
 
 /** Each page the build must have: its file, its path, and the text (one or several) its HTML must hold without JavaScript. */
 export const PAGES = [
-  { file: 'index.html', path: '/', text: 'What should I watch?' },
+  // `/` shows the Watch page, whose one address is `/watch`
+  { file: 'index.html', path: '/watch', text: 'What should I watch?' },
+  { file: 'watch.html', path: '/watch', text: 'What should I watch?' },
   { file: 'privacy.html', path: '/privacy', text: 'What we collect' },
   { file: '404.html', path: null, text: 'This page is not here' },
   ...guidePages(),
@@ -234,7 +236,7 @@ export function checkBuild(dir, { data = buildData() } = {}) {
   if (!existsSync(sitemapFile)) problem('sitemap.xml is missing');
   else {
     const listed = [...readFileSync(sitemapFile, 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]).sort();
-    const expected = PAGES.filter((page) => page.path).map((page) => `${SITE_URL}${page.path}`).sort();
+    const expected = [...new Set(PAGES.filter((page) => page.path).map((page) => `${SITE_URL}${page.path}`))].sort();
     if (JSON.stringify(listed) !== JSON.stringify(expected)) problem(`sitemap.xml lists ${listed.join(', ') || 'nothing'}, expected ${expected.join(', ')}`);
   }
   const robotsFile = join(dir, 'robots.txt');

@@ -1,6 +1,7 @@
 ---
 title: Official CS2 VODs: where to watch full matches
 description: Find official full-match CS2 VODs on YouTube, learn which channels to use, and see which organisers do not post full-match VODs there.
+category: Watching CS2
 order: 8
 ---
 **The short answer:** the organisers listed below upload full-match VODs to YouTube. Some other organisers do not post full matches there, so you cannot use YouTube to catch up on those events.
@@ -43,7 +44,7 @@ Only matches with a full-match VOD appear in the site's list. Matches from these
 ## How this site uses the VODs
 
 - **One link for each match.** The site finds each finished match's video on the organiser's channel by matching the teams and event in its title.
-- **A card without video details.** The list on the [home page](/) shows each match as the site's own card, with no thumbnail, no video length and no title from YouTube. "Watch the VOD" opens the organiser's video on YouTube.
+- **A card without video details.** The list on the [Watch page](/watch) shows each match as the site's own card, with no thumbnail, no video length and no title from YouTube. "Watch VOD" opens the organiser's video on YouTube.
 - **Only official videos.** Every linked VOD comes from the organiser. The site does not link copies uploaded by other people.
 - **Checked every day.** Every day, the site checks each channel's uploads playlist against its record. If the channel was found through the main channel, it also checks that the main channel still features it. A failed check stops the site from reading that channel.
 - **Deleted videos are removed.** The site rechecks each link at least once a week and removes videos that have been deleted.

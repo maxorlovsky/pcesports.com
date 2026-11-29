@@ -1,13 +1,13 @@
 // The watch domain's rules: the team ratings, the rating and its labels, the order, and that neither the list nor
 // what the page reads holds a result.
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { toMatch } from '../app/domains/matches/index.ts';
 import {
-  LIST_DAYS, RESULTS_DAYS, WATCH_DATA, closeness, eventPoints, labelOf, mergeResults, rate, recentEntries, replay, shownEntries, stagePoints,
+  ART_DIR, ART_REGISTRY, LABELS, LIST_DAYS, RESULTS_DAYS, WATCH_DATA, bannerOf, closeness, crestOf, dayRange, eventSections, initialsOf, eventPoints, labelOf, mergeResults, rate, recentEntries, replay, shownEntries, stagePoints,
   toResult, watchEntries,
 } from '../app/domains/watch/index.ts';
 import { rawMatch } from './fixtures/cs2.mjs';
@@ -147,5 +147,58 @@ test('the page reads the data file at build time, and lists nothing without one'
     assert.deepEqual(shownEntries(new Date(at(1)), root).map((shown) => shown.videoId), ['v']);
   } finally {
     rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('the page: one section per event, the event of the list\'s first match first; in each, its labels best first, in the list\'s order', () => {
+  const entry = (videoId, event, label, date = '2026-11-02') => ({ videoId, date, event, stage: 'Playoffs', teams: ['A', 'B'], label });
+  const list = [
+    entry('b1', 'BLAST', 'Must watch', '2026-11-04'),
+    entry('i1', 'IEM', 'Must watch', '2026-11-02'),
+    entry('b2', 'BLAST', 'Worth a watch', '2026-11-03'),
+    entry('i2', 'IEM', 'For fans', '2026-11-05'),
+    entry('b3', 'BLAST', 'Worth a watch', '2026-11-01'),
+  ];
+  const sections = eventSections(list);
+  assert.deepEqual(sections.map(({ event, from, to }) => [event, from, to]), [['BLAST', '2026-11-01', '2026-11-04'], ['IEM', '2026-11-02', '2026-11-05']]);
+  assert.deepEqual(sections.map((section) => section.groups.map((group) => [group.label, group.entries.map((shown) => shown.videoId)])), [
+    [['Must watch', ['b1']], ['Worth a watch', ['b2', 'b3']]],
+    [['Must watch', ['i1']], ['For fans', ['i2']]],
+  ]);
+  // The list's first match opens the page, and every match shows once
+  assert.equal(sections[0].groups[0].entries[0], list[0]);
+  assert.deepEqual(sections.flatMap((section) => section.groups.flatMap((group) => group.entries)).map((shown) => shown.videoId).sort(), list.map((shown) => shown.videoId).sort());
+  assert.ok(sections.every((section) => section.groups.every((group) => LABELS.includes(group.label))));
+  assert.deepEqual(eventSections([]), []);
+});
+
+test('an event\'s days name the month on both sides: "1-2 Nov" would read as a score', () => {
+  assert.equal(dayRange('2026-11-02', '2026-11-02'), '2 Nov 2026');
+  assert.equal(dayRange('2026-11-01', '2026-11-02'), '1 Nov–2 Nov 2026');
+  assert.equal(dayRange('2026-11-28', '2026-12-03'), '28 Nov–3 Dec 2026');
+  assert.equal(dayRange('2026-12-30', '2027-01-02'), '30 Dec 2026–2 Jan 2027');
+});
+
+test('a crest or banner shows only from the cleared art; anything else falls back to initials and the page\'s own art', () => {
+  const cleared = { name: 'Team Liquid', file: 'crests/liquid.svg', source: 'https://example.com/liquid', permission: 'Team Liquid, by email, 2026-11-29' };
+  const registry = { crests: [cleared], banners: [{ ...cleared, name: 'IEM Beijing 2026', file: 'banners/iem.svg' }] };
+  assert.equal(crestOf('Team Liquid', registry), '/art/crests/liquid.svg');
+  assert.equal(crestOf('team liquid', registry), null);
+  assert.equal(crestOf('MOUZ', registry), null);
+  assert.equal(bannerOf('IEM Beijing 2026', registry), '/art/banners/iem.svg');
+  assert.equal(bannerOf('BLAST Open 2026', registry), null);
+  assert.deepEqual(['Natus Vincere', 'Team Liquid', 'MOUZ', '100 Thieves', 'The MongolZ', 'Team', 'G2 Esports', '', '!!'].map(initialsOf), ['NV', 'L', 'M', '1T', 'M', 'T', 'G', '?', '?']);
+});
+
+test('every artwork in art.json is a file of public/art with its source and the permission to show it', () => {
+  for (const kind of ['crests', 'banners']) {
+    const names = ART_REGISTRY[kind].map((art) => art.name);
+    assert.equal(new Set(names).size, names.length, `${kind}: a name twice`);
+    for (const art of ART_REGISTRY[kind]) {
+      assert.ok(art.name && art.permission?.trim(), `${kind}: ${art.name} needs a name and the permission to show it`);
+      assert.match(art.source, /^https:\/\//, `${kind}: ${art.name}'s source`);
+      assert.match(art.file, /^[\w./-]+\.(svg|png|webp)$/, `${kind}: ${art.name}'s file`);
+      assert.ok(!art.file.includes('..') && existsSync(join(ART_DIR, art.file)), `${kind}: ${ART_DIR}/${art.file} is missing`);
+    }
   }
 });
