@@ -250,6 +250,7 @@ watch(() => props.watched, (watched) => {
 summary.vod {
   list-style: none;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 summary.vod::-webkit-details-marker {
