@@ -53,6 +53,8 @@ Invariants:
   links that directly again. A new link meets the same bar: an upload read `REFRESH_DAYS` ago is read
   again first, and one past `KEEP_UPLOADS_DAYS` is pruned before matching.
 - **Stale data is how this breaks:** a status that lags, one API down while the other answers, the job off for days,
-  a video deleted since its read. A change to the matcher or the job checks each and tests the ones it touches.
+  a video deleted since its read, a link stored before what now rules it out (a second candidate, a meeting reported
+  late). A change to the matcher or the job checks each and tests the ones it touches, over two runs where a stored
+  link is involved: a rule a cold run keeps can still let a stored link through.
 - **No spoilers before the click:** what shows a VOD shows the site's own card and a deep link, never YouTube's
   thumbnail, length or chapters (`AGENTS.md`).

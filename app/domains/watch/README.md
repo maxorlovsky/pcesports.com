@@ -43,9 +43,11 @@ highlights (`highlightId`); entries of older data have none.
 - **Full match only:** "Watch VOD ↗" opens it directly, as a plain link.
 - **Both:** "Watch VOD" with a downward chevron opens a menu of two links, "Official highlights ↗" then "Full match ↗",
   each opening that video directly. The menu is a `<details>` (a disclosure of links, not an ARIA menu), so it opens
-  with a click, a tap, Enter or Space, and without the page's script too. The script adds the rest: Escape closes it and
-  puts the focus back on "Watch VOD", the arrow keys move between its links, and a press or a focus outside it, or
-  picking a link, closes it. Each link's accessible name says which cut and which match, never a team.
+  with a click, a tap, Enter or Space, and without the page's script too. The script adds the rest: Escape (wherever
+  the focus is) closes it and puts the focus back on "Watch VOD", the arrow keys move between its links, a press or a
+  focus outside it closes it, and so does picking a link, which also puts the focus back on "Watch VOD": whatever hides
+  the focused element moves the focus to one still shown. Each link's accessible name says which cut and which match,
+  never a team.
 - Nothing about the cuts goes on the card: no title, length, thumbnail or claim about either video, and highlights
   change neither the list nor its order. A highlight the job drops (deleted, private, 30 days unread) leaves the
   direct link.
