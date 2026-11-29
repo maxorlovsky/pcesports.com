@@ -200,6 +200,7 @@ const spoiled = [
   ['a listed match the data lacks', { 'index.html': listedPage('') }, /the watch list holds match 8, which the matches data lacks/, { ...LISTED, entries: [...LISTED.entries, { ...LISTED.entries[0], matchId: 8 }] }],
   ['a team in its side\'s closed part', { 'index.html': listedPage('', card('M MOUZ', 'NV Natus Vincere').replace('? Team hidden (reveal the first team)', '? MOUZ')) }, /index\.html: names MOUZ before the click/],
   ['a side open before the click', { 'index.html': listedPage('', card('M MOUZ', 'NV Natus Vincere', ' open')) }, /index\.html: a team's side is open before the click/],
+  ['a side open before the click, its attribute in capitals', { 'index.html': listedPage('', card('M MOUZ', 'NV Natus Vincere', ' OPEN')) }, /index\.html: a team's side is open before the click/],
   ['a side open before the click, written as open=""', { 'index.html': listedPage('', card('M MOUZ', 'NV Natus Vincere', ' open=""')) }, /index\.html: a team's side is open before the click/],
   ['a side that reveals both teams, its card linking the video another way', { 'index.html': listedPage('', card('MOUZ vs Natus Vincere').replace('https://www.youtube.com/watch?v=v7', 'https://youtu.be/v7')) }, /index\.html: 2 of 2 team sides sit in no card/],
   ['a side outside any card', { 'index.html': listedPage('', card().replace('<li class="card top" data-v-1>', '<li class="match">')) }, /index\.html: 2 of 2 team sides sit in no card/],
@@ -237,6 +238,6 @@ test('the check reads the data the build was made from, and nothing without it',
 });
 
 test('the word "open" in a side\'s other attributes is no open side', () => {
-  const titled = card().replace('<details class="side side-0" data-v-2', '<details class="side side-0" data-v-2 title="tap to open"');
+  const titled = card().replace('<details class="side side-0" data-v-2', '<details class="side side-0" data-v-2 title="tap to open it"');
   assert.deepEqual(build({ 'index.html': listedPage('', titled) }, LISTED), []);
 });

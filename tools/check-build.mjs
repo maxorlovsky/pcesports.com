@@ -42,7 +42,7 @@ const WATCH_PAGES = PAGES.filter((page) => page.path === '/watch').map((page) =>
 
 const hasClass = (attributes, name) => new RegExp(`\\sclass="(?:[^"]*\\s)?${name}(?:\\s[^"]*)?"`).test(attributes);
 /** An `open` attribute, not the word in another attribute's value. */
-const isOpen = (attributes) => /\sopen(?:[\s=]|$)/.test(attributes.replace(/"[^"]*"|'[^']*'/g, '""'));
+const isOpen = (attributes) => /\sopen(?:[\s=]|$)/i.test(attributes.replace(/"[^"]*"|'[^']*'/g, '""'));
 const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** A `<details class="side">` and its parts: what its `<summary>` shows, and the hidden part after it. */
 const SIDE = /<details\b([^>]*)>((?:(?!<\/details>)[\s\S])*?<\/summary>)?([\s\S]*?)<\/details>/g;
