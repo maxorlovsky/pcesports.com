@@ -216,6 +216,12 @@ const spoiled = [
   ['a team\'s crest in its side\'s closed part', { 'index.html': listedPage('', card('<img src="/art/crests/mouz.svg" alt=""> MOUZ').replace('? Team hidden (reveal the first team)', '<img src="/art/crests/mouz.svg" alt=""> Team hidden (reveal the first team)')) }, /index\.html: shows MOUZ's crest before the click/],
   ['a crest preloaded outside its side', { 'watch.html': listedPage('<link rel="preload" as="image" href="https://www.pcesports.com/art/crests/navi.svg">') }, /watch\.html: shows Natus Vincere's crest before the click/],
   ['a crest as a style\'s image', { 'index.html': listedPage('<span style="background:url(&#x2F;art&#x2F;crests&#x2F;mouz.svg)"></span>') }, /index\.html: shows MOUZ's crest before the click/],
+  ['a crest by a relative address', { 'index.html': listedPage('', card().replace('? Team hidden (reveal the first team)', '<img src="art/crests/mouz.svg" alt=""> Team hidden (reveal the first team)')) }, /index\.html: shows MOUZ's crest before the click/],
+  ['a crest by a percent-encoded address', { 'index.html': listedPage('<img src="/art/crests/%6douz.svg" alt="">') }, /index\.html: shows MOUZ's crest before the click/],
+  ['a crest by a backslashed address', { 'index.html': listedPage('<img src="\\art\\crests\\navi.svg" alt="">') }, /index\.html: shows Natus Vincere's crest before the click/],
+  ['a crest in the page\'s style block', { 'index.html': listedPage('<style>.side-closed{background:url(/art/crests/mouz.svg)}</style>') }, /index\.html: shows MOUZ's crest before the click/],
+  ['a crest by a CSS escape', { 'index.html': listedPage('<style>.side-closed{background:url(/art\\2f crests\\2f mouz.svg)}</style>') }, /index\.html: shows MOUZ's crest before the click/],
+  ['a crest in a stylesheet', { '_nuxt/entry.css': '.side-closed .crest{background:url(../art/crests/navi.svg)}' }, /_nuxt\/entry\.css: shows Natus Vincere's crest/],
   ['the crests swapped', { 'index.html': listedPage('', card('<img src="/art/crests/navi.svg" alt=""> MOUZ', '<img src="/art/crests/mouz.svg" alt=""> Natus Vincere')) }, /index\.html: a side of .* shows Natus Vincere's crest, not MOUZ's/],
   ['the map lengths field in the HTML', { 'index.html': listedPage('<script>window.x={"mapSeconds":[]}</script>') }, /holds a match result field \("mapSeconds":\)/],
 ];

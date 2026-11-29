@@ -66,11 +66,36 @@ function teamsIn(html, names) {
 }
 
 /**
- * The listed teams' crests `html` refers to, in any attribute or text (an image, a preload, a style's url()), each as
- * the listed names that crest shows: a crest tells the team as its name does.
+ * Text as an address in it reaches the server, reduced to letters, digits and dots: HTML entities and percent-encoding
+ * written out, and CSS escapes too when `css` (a URL reads a backslash as a slash, CSS as an escape), any separator
+ * dropped, so `/art/crests/mouz.svg`, `art/crests/%6douz.svg` and `art\\2f crests\\2f mouz.svg` all read
+ * `artcrestsmouz.svg`.
  */
-function crestsIn(html, crests) {
-  return [...new Set(decode(html).match(/\/art\/crests\/[\w.-]+/g) ?? [])].filter((src) => crests.has(src)).map((src) => crests.get(src));
+const addressKey = (text, css) => {
+  const plain = decodeHTML(text).replace(/%([0-9a-f]{2})/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+  const unescaped = css ? plain.replace(/\\([0-9a-f]{1,6})\s?/gi, (_, hex) => String.fromCodePoint(Math.min(parseInt(hex, 16), 0x10ffff))) : plain;
+  return unescaped.toLowerCase().replace(/[^a-z0-9.]/g, '');
+};
+
+/**
+ * The listed teams' crests, each by its file's key (`crestsmouz.svg`, whatever the address around it) with the listed
+ * names it shows: a crest tells the team as its name does. `crestSrc` gives a team's crest as the page finds it.
+ */
+export function listedCrests(entries, crestSrc = (team) => crestOf(team)?.src) {
+  const crests = new Map();
+  for (const name of new Set(entries.flatMap((entry) => entry.teams ?? []))) {
+    const src = crestSrc(name);
+    if (!src) continue;
+    const key = addressKey(src.replace(/^.*?(?=crests\/)/, ''), false);
+    crests.set(key, [...(crests.get(key) ?? []), name]);
+  }
+  return crests;
+}
+
+/** The listed crests `text` refers to, anywhere and however written (an image, a preload, a style's url()). */
+function crestsIn(text, crests) {
+  const keys = [addressKey(text, false), addressKey(text, true)];
+  return [...crests].filter(([file]) => keys.some((key) => key.includes(file))).map(([, teams]) => teams);
 }
 
 /**
@@ -79,22 +104,19 @@ function crestsIn(html, crests) {
  * hidden part shows anything but its own team, by name or crest (its card's match, read from the card's VOD link, first
  * team on the first side). A side the check can't tie to a listed match's card is a problem too, so a change to the
  * card's markup can't turn the check off. Scripts and styles are left out: the payload carries the names for the tap,
- * as the page's HTML does. `crestSrc` gives a team's crest, as the page finds it (`crestOf`).
+ * as the page's HTML does; a style block counts for crests, which a stylesheet can show. The build's CSS files are
+ * read for crests too (`checkBuild`).
  */
-export function revealProblems(html, entries, crestSrc = (team) => crestOf(team)?.src) {
+export function revealProblems(html, entries, crests = listedCrests(entries)) {
   const names = [...new Set(entries.flatMap((entry) => entry.teams ?? []))];
-  const crests = new Map();
-  for (const name of names) {
-    const src = crestSrc(name);
-    if (src) crests.set(src, [...(crests.get(src) ?? []), name]);
-  }
   const byVideo = new Map(entries.map((entry) => [entry.videoId, entry]));
   const page = html.replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ');
   const problems = [];
   if ([...page.matchAll(SIDE)].some((side) => hasClass(side[1], 'side') && isOpen(side[1]))) problems.push('a team\'s side is open before the click');
   const shown = page.replace(SIDE, (side, attributes, summary = '') => (hasClass(attributes, 'side') && !isOpen(attributes) ? `<details${attributes}>${summary}</details>` : side));
   for (const team of teamsIn(shown, names)) problems.push(`names ${team} before the click, outside its own closed side`);
-  for (const teams of crestsIn(shown, crests)) problems.push(`shows ${teams.join(' / ')}'s crest before the click, outside its own closed side`);
+  const styles = [...html.matchAll(/<style[\s\S]*?<\/style>/g)].map((match) => match[0]).join(' ');
+  for (const teams of crestsIn(`${shown} ${styles}`, crests)) problems.push(`shows ${teams.join(' / ')}'s crest before the click, outside its own closed side`);
   const allSides = [...page.matchAll(SIDE)].filter((side) => hasClass(side[1], 'side')).length;
   let checked = 0;
   for (const card of page.matchAll(/<li\b([^>]*)>([\s\S]*?)<\/li>/g)) {
@@ -328,6 +350,7 @@ export function checkBuild(dir, { data = buildData() } = {}) {
   else if (!readFileSync(robotsFile, 'utf8').includes(`Sitemap: ${SITE_URL}/sitemap.xml`)) problem('robots.txt does not name the sitemap');
   if (!existsSync(join(dir, 'og.png'))) problem('og.png, the Open Graph image, is missing');
 
+  const crests = listedCrests(data.entries);
   const { leaks, missing } = spoilers(data);
   for (const id of missing) problem(`the watch list holds match ${id}, which the matches data lacks: its result can't be checked`);
   for (const path of files(dir)) {
@@ -338,6 +361,8 @@ export function checkBuild(dir, { data = buildData() } = {}) {
     for (const pattern of BANNED) if (pattern.test(content)) problem(`${name}: matches ${pattern}, which the new site dropped`);
     if (name.endsWith('.html') && GOOGLE_TAG.test(content)) problem(`${name}: names Google's analytics tag, which only loads after "Accept"`);
     if (!/\.(html|js|json|css)$/.test(name)) continue;
+    // A stylesheet the Watch page loads could show a crest before the click
+    if (name.endsWith('.css')) for (const teams of crestsIn(content, crests)) problem(`${name}: shows ${teams.join(' / ')}'s crest, which only a revealed side may show`);
     const { data, code, values, text } = parts(name, content);
     const key = data.match(RESULT_KEY) ?? code.match(RESULT_KEY_IN_CODE);
     if (key) problem(`${name}: holds a match result field (${key[0].trim()}), a spoiler`);

@@ -67,8 +67,8 @@ Invariants:
 - **Teams on tap, one at a time.** Later rounds name who won earlier ones, so every entry hides its teams until the
   visitor taps, and each tap reveals one team: its name and crest, nothing of the other side. Closed, a side shows "?"
   and "Team hidden" and its accessible name says which side it is, never which team. `npm run check:build` fails if the
-  Watch page names a listed team, or shows its crest (any reference to its file), anywhere but inside that team's own
-  closed side, or a side is open before the click (`revealProblems`).
+  Watch page names a listed team, or shows its crest (any reference to its file, however written, in the page or a
+  stylesheet), anywhere but inside that team's own closed side, or a side is open before the click (`revealProblems`).
 - **The page's order says no more than the list's.** Events come in the order of their best match in the list, and
   inside an event the list's own order holds (label, then stakes, then newest).
 - **Closeness has one entry point.** Everything it reads comes in through `ClosenessInput`: a paid source's per-map
@@ -89,7 +89,8 @@ allowed this use, and when) and, for a crest drawn dark, `light` (a light tile).
 entry without them, a name two entries share, a missing file, a file over 150 KB, or an SVG with anything but plain
 shapes, groups and gradients (no script, link, handler, escape, doctype or stylesheet, and no attribute value, a
 namespace aside, that could name an address), so a listed crest never shows as a broken image. A crest is
-`loading="lazy"` in a closed side: Chromium fetches it only when the side opens.
+`loading="lazy"` in a closed side: with JavaScript on, Chromium fetches it only when the side opens; with JavaScript
+off, browsers fetch every image at once (lazy loading needs scripting), and it still shows only on the tap.
 
 - **Team crests:** the teams' public icons as Counter-Strike 2 ships them, from
   <https://github.com/Juknum/counter-strike-icons> (`cs2/panorama/images/tournaments/teams/`, Valve's short code as the
