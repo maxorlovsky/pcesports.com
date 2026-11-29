@@ -1,7 +1,7 @@
 # watch
 
 "What should I watch?": the after-match rating of each finished tier-1 CS2 match, the list the data job writes, and the
-home page that shows it. Depends on `site` (the page's SEO), `matches` (the matches and their results) and `vods`
+Watch page that shows it (at `/watch`, and at `/` under the same canonical address). Depends on `site` (the page's SEO), `matches` (the matches and their results) and `vods`
 (each match's official VOD).
 
 - `index.ts` (plain TypeScript, for the data job and the tests):
@@ -12,13 +12,19 @@ home page that shows it. Depends on `site` (the page's SEO), `matches` (the matc
     rating.
   - `watchEntries`, `strengthScale`, `recentEntries`, `inList`, `SCALE_DAYS`: the list, in order; `LIST_DAYS` and
     `LABELS` (`page.ts`, which the page imports too).
-  - `shownEntries`, `WATCH_DATA`: what the home page reads at build time (`data.ts`).
+  - `shownEntries`, `WATCH_DATA`: what the Watch page reads at build time (`data.ts`).
+  - `eventSections`, `dayRange` (`sections.ts`): the page's layout, one section per event; `crestOf`, `bannerOf`,
+    `initialsOf`, `ART_REGISTRY`, `ART_DIR` (`art.ts`): the artwork it may show (see "Artwork").
   - the types `Result`, `BeforeMatch`, `ClosenessInput`, `Rated`, `StrengthScale`, `WatchEntry`,
     `WatchData`, `ShownEntry`, `Label`.
-- `views/HomePage.vue` (`app/pages/index.vue`): the hero and the list of the last `LIST_DAYS` (7) days, grouped by
-  label, each match as the site's own card: event, stage, date and label, its teams behind a "Show teams" tap
-  (`<details>`, no script), and a "Watch the VOD" link to the official video. It says so plainly when the list is
-  empty. Below "How it works", it links to the guides (`/guides`).
+- `views/WatchPage.vue` (`app/pages/watch.vue` and `app/pages/index.vue`): the list of the last `LIST_DAYS` (7) days,
+  one section per event under its banner (`ui/EventBanner.vue`), the event of the list's first match first, and in
+  each event its labels best first, each match in the list's order. A match is a head-to-head card
+  (`ui/MatchCard.vue`): stage and date, its two teams, each behind its own tap (`ui/TeamSide.vue`, a `<details>`, no
+  script), and a "Watch VOD" link to the official video, filled on the list's first match. "Hide teams" closes every
+  revealed team at once; it needs the page's script, so it shows only once that runs. With an empty list the page
+  says so and links three starter guides by path (the `guides` domain sits above this one). Below "How it works", it
+  links to the guides (`/guides`).
 - `data/watch.json`: the last `LIST_DAYS`' entries only, so a match ageing out is a change the job publishes and the
   site is rebuilt without it. Not in the code branches. The data job publishes it on the `data` branch, and
   `tools/data-job/pull.mjs` puts it here for a build (git ignores the folder). Shape:
@@ -58,8 +64,27 @@ Invariants:
   match's result fields or its winner's id or map lengths are in the build's data (JSON, inline scripts, value
   attributes), or its score, map count or winner is written out in the usual ways in a page, its data, its styles or
   a script's strings (`tools/check-build.mjs` names what it can't read).
-- **Teams on tap.** Later rounds name who won earlier ones, so every entry hides its teams until the visitor taps.
+- **Teams on tap, one at a time.** Later rounds name who won earlier ones, so every entry hides its teams until the
+  visitor taps, and each tap reveals one team: its name and crest, nothing of the other side. Closed, a side shows "?"
+  and "Team hidden" and its accessible name says which side it is, never which team.
+- **The page's order says no more than the list's.** Events come in the order of their best match in the list, and
+  inside an event the list's own order holds (label, then stakes, then newest).
 - **Closeness has one entry point.** Everything it reads comes in through `ClosenessInput`: a paid source's per-map
   round scores would be one more field of its `maps`, and no other code changes.
 - The results come from PandaScore only, and no YouTube data goes into the rating ("Source: PandaScore", the footer's
   `DATA_CREDITS`).
+
+## Artwork
+
+The page shows only artwork that is cleared for it: `art.json` lists each team crest and event banner by the name the
+list writes, with its file (under `public/art/`), its `source` (an https URL) and its `permission` (who allowed this
+use, how and when). `tests/watch.test.mjs` fails on an entry without them or whose file is missing, so a listed crest
+never shows as a broken image. Everything else falls back:
+
+- a team: a plain crest with its initials (`initialsOf`), and its name;
+- an event: the page's own banner art (an original shield and crosshair, `ui/EventBanner.vue`);
+- the game: "CS2" as text in the header, not Valve's Counter-Strike 2 logo.
+
+None is listed yet. Logo mirrors such as <https://github.com/Juknum/counter-strike-icons> are not a clearance: a
+team's crest and an organiser's event art belong to them, and only they (or their published brand terms) can allow
+the site to show them. The site shows no player photos.

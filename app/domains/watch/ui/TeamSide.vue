@@ -21,7 +21,7 @@ const initials = computed(() => initialsOf(props.team));
     <summary class="side-toggle">
       <span class="side-face side-closed">
         <span class="crest crest-hidden" aria-hidden="true">?</span>
-        <span class="side-name">Team hidden<span class="visually-hidden">: reveal the {{ which }} team</span></span>
+        <span class="side-name">Team hidden<span class="visually-hidden"> (reveal the {{ which }} team)</span></span>
       </span>
       <span class="side-hide visually-hidden">Hide the {{ which }} team</span>
     </summary>

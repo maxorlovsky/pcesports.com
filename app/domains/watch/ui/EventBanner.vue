@@ -16,7 +16,7 @@ defineProps<{
 <template>
   <header class="banner" :class="{ compact }">
     <div class="banner-text">
-      <p class="banner-eyebrow">Counter-Strike 2 · official replays</p>
+      <p class="banner-eyebrow">Counter-Strike 2</p>
       <h2 :id="titleId" class="banner-title">{{ title }}</h2>
       <p v-if="dates" class="banner-dates">{{ dates }}</p>
     </div>

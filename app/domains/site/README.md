@@ -4,8 +4,8 @@ What every page shares, and the pages that belong to no other domain. It is the 
 depend on it, and it depends on none.
 
 - `index.ts` (plain TypeScript, for the app, the server and Node scripts): `SITE_URL` (the canonical
-  `https://www.pcesports.com`), `SITE_NAME`, `CONTACT_EMAIL`, `absoluteUrl`, `SITEMAP_PATHS` (the home page and this
-  domain's pages; a new page here adds its path) and `sitemapXml(paths)`, which `server/routes/sitemap.xml.ts` gives
+  `https://www.pcesports.com`), `SITE_NAME`, `CONTACT_EMAIL`, `absoluteUrl`, `SITEMAP_PATHS` (the Watch page's `/watch`
+  and this domain's pages; a new page here adds its path; `/` shows the Watch page under that address, so it stays out) and `sitemapXml(paths)`, which `server/routes/sitemap.xml.ts` gives
   these and the guides' (`guides` domain, `guidePaths`), and `DATA_CREDITS`, the credits the footer shows (a domain
   whose pages show third-party data adds its credit here: `Source: PandaScore` today).
   It also exports the consent rules (`analytics.ts`): `analyticsController`, which decides when the tag loads, stops
@@ -13,8 +13,9 @@ depend on it, and it depends on none.
 - `ui/index.ts` (the app only): `usePageSeo`, which every page's content calls once for its title, description,
   canonical URL and Open Graph tags (`noindex` for the error page).
 - `views/`: what the shell renders, one file each: `SiteLayout` (`app/layouts/default.vue`), `PrivacyPage`
-  (`app/pages/privacy.vue`) and `ErrorPage` (`app/error.vue`). The home page is the `watch` domain's.
-- Internal: `site.ts`, `analytics.ts`, `ui/SiteHeader.vue`, `ui/SiteFooter.vue`, `ui/usePageSeo.ts`, and the
+  (`app/pages/privacy.vue`) and `ErrorPage` (`app/error.vue`). The Watch page (`/watch` and `/`) is the `watch` domain's.
+- Internal: `site.ts`, `analytics.ts`, `ui/SiteHeader.vue` (the wordmark, "CS2" as text, and the Watch and Guides
+  tabs, each current on its own pages: Watch on `/` and `/watch`, Guides on `/guides` and every guide), `ui/SiteFooter.vue`, `ui/usePageSeo.ts`, and the
   analytics consent: `ui/ConsentBanner.vue` (in the layout, after the footer) and `ui/useAnalyticsConsent.ts`.
 
 Analytics: Google Analytics (GA4) counts page views, and only after the visitor's "Accept" in the banner. The choice is

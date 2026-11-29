@@ -38,7 +38,7 @@ request into dev or master (`.github/workflows/ci.yml`), except the nginx one.
     privacy and 404 pages' content.
   - `matches` and `vods`: the CS2 matches from PandaScore and their official VODs, which the data job keeps current
     (see "Data job").
-  - `watch`: the after-match rating and the "What should I watch?" list the data job writes, and the home page that
+  - `watch`: the after-match rating and the "What should I watch?" list the data job writes, and the Watch page that
     shows it (its `README.md` has the formula and the no-spoiler rules).
   - `guides`: the guides, one Markdown file each in `app/domains/guides/content/`, at `/guides` and `/guides/<slug>`
     (its `README.md`: adding a guide, the format, the rules every guide keeps). `docs/guides-sources.md` lists the
@@ -46,7 +46,8 @@ request into dev or master (`.github/workflows/ci.yml`), except the nginx one.
 - `app/app.vue`, `app/pages/`, `app/layouts/`, `app/error.vue`, `server/routes/`: the thin shell Nuxt needs in fixed
   places; each file renders or serves one domain's view or function.
 - `app/assets/css/tokens.css`: the design tokens (colours, type, spacing, radii) as CSS variables, which components
-  take their colours, fonts and spacing from. The brand colours are `--color-main` `#5587e4` and `--color-secondary` `#e5dc2d`, on black.
+  take their colours, fonts and spacing from: the approved Watch design's orange, `--color-main` `#ffad57`, on navy
+  `#0b101a`, Inter for text and Barlow Condensed (SIL Open Font License, self-hosted) for headings.
 - `server/routes/sitemap.xml.ts`: prerendered into `sitemap.xml` at build time.
 - `public/`: copied as is: the logo, the favicon, `robots.txt` and `og.png`, the Open Graph image
   (`tools/og-image.mjs` renders it).
