@@ -122,9 +122,14 @@ const toggleSaved = () => {
     <p class="card-head">
       <span class="card-stage">{{ entry.stage }}</span>
       <time :datetime="entry.date">{{ day }}</time>
+    </p>
+    <div class="card-teams">
+      <TeamSide :team="entry.teams[0]" :side="0" />
+      <span class="versus" aria-hidden="true">vs</span>
+      <TeamSide :team="entry.teams[1]" :side="1" />
       <!--
-        A toggle: its name stays "Save for later", and its pressed state says whether the match is saved. Its place is
-        held until the script has read the storage, so the head doesn't change when it shows.
+        A toggle: its name stays "Save for later", and its pressed state says whether the match is saved. It lies over
+        the gap between the two crests, above "vs", so showing it after mount moves nothing and takes no width.
       -->
       <button
         v-if="saveable"
@@ -139,12 +144,6 @@ const toggleSaved = () => {
         </svg>
         <span class="visually-hidden">Save for later: {{ match }}</span>
       </button>
-      <span v-else class="save save-pending" aria-hidden="true" />
-    </p>
-    <div class="card-teams">
-      <TeamSide :team="entry.teams[0]" :side="0" />
-      <span class="versus" aria-hidden="true">vs</span>
-      <TeamSide :team="entry.teams[1]" :side="1" />
     </div>
     <div class="card-actions">
       <details
@@ -246,11 +245,11 @@ const toggleSaved = () => {
 
 .card-head time {
   flex: none;
-  margin-left: auto;
   color: var(--color-text-muted);
 }
 
 .card-teams {
+  position: relative;
   display: grid;
   flex: 1;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -280,7 +279,6 @@ const toggleSaved = () => {
   white-space: nowrap;
 }
 
-/* Watch VOD and Mark watched share the row; Save keeps a square of its own */
 .card-actions {
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
@@ -457,22 +455,24 @@ summary.vod::-webkit-details-marker {
   text-align: center;
 }
 
-/* The head's last cell, edge to edge: its height is the head's, so showing it moves nothing */
+/* Over the teams' middle strip, between the crests: no layout of its own */
 .save {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 50%;
   display: flex;
-  flex: none;
-  align-self: stretch;
   align-items: center;
   justify-content: center;
   width: 2.75rem;
-  margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-3)) calc(-1 * var(--space-2)) 0;
+  height: 2.75rem;
   padding: 0;
   border: 0;
-  border-left: 1px solid var(--color-border-strong);
   background: transparent;
   color: var(--color-text-muted);
   cursor: pointer;
   touch-action: manipulation;
+  transform: translateX(-50%);
 }
 
 .save svg {
@@ -483,12 +483,7 @@ summary.vod::-webkit-details-marker {
 }
 
 .save:hover {
-  background: var(--color-surface-raised);
   color: var(--color-text);
-}
-
-.save-pending {
-  visibility: hidden;
 }
 
 .save:focus-visible {

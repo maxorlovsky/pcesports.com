@@ -27,10 +27,10 @@ Watch page that shows it (at `/watch`, and at `/` under the same canonical addre
   stage and date, its two teams, each behind its own tap (`ui/TeamSide.vue`, a `<details>`, no script), and "Watch VOD",
   filled on the list's first match (see "Two cuts"). "Hide teams" closes every revealed team at once; it needs the
   page's script, so it shows once that runs and a team is open, and the hint "Tap a crest to reveal one team" shows
-  otherwise. Each card also has "Mark watched" and a Save toggle (a bookmark at the end of its head), and the
-  shortlist's head a "Saved" link, the progress ("1 of 3 watched") and "Hide watched" (see "Watched replays" and "Saved
-  replays"). With an empty list the page says so, links three starter guides by path (the `guides` domain sits above
-  this one) and the Saved view. Below "How it works", it links to the guides (`/guides`).
+  otherwise. Each card also has "Mark watched" and a Save toggle (a bookmark over the gap between its crests, above
+  "vs"), and the shortlist's head a "Saved" link, the progress ("1 of 3 watched") and "Hide watched" (see "Watched
+  replays" and "Saved replays"). With an empty list the page says so, links three starter guides by path (the `guides`
+  domain sits above this one) and the Saved view. Below "How it works", it links to the guides (`/guides`).
 - `views/SavedPage.vue` (`app/pages/watch/saved.vue`): the Saved view at `/watch/saved` (see "Saved replays").
 - `data/watch.json`: the last `LIST_DAYS`' entries only, so a match ageing out is a change the job publishes and the
   site is rebuilt without it. Not in the code branches. The data job publishes it on the `data` branch, and
@@ -66,10 +66,10 @@ A visitor marks a replay watched on its card. The page keeps the marks in the br
 
 - **Only with the script and storage.** The controls render after mount, and not at all where storage can't be read and
   written (blocked, no room): then there are no watched controls, and the rest of the page works as before. Corrupt or
-  foreign storage reads as no marks, and the next mark writes a clean list. The progress line, the hint's row, the
-  "Saved" link and each card's Save toggle hold their place, so a first visit doesn't move the cards; a returning
-  visitor's marks add "Hide watched" and "Hide teams" after mount, a row more at some widths (30 to 52 px; with a
-  Major week's list, at 320 to 350, 570 to 680 and 810 to 910 px wide).
+  foreign storage reads as no marks, and the next mark writes a clean list. The progress line, the hint's row and the
+  "Saved" link hold their place, and the Save toggle lies over the card's teams, so a first visit doesn't move the
+  cards; a returning visitor's marks add "Hide watched" and "Hide teams" after mount, a row more at some widths (30 to
+  52 px; with a Major week's list, at 320 to 350, 570 to 680 and 810 to 910 px wide).
 - **Watched shows both teams.** "Mark watched" opens both sides of that card, and a card marked on an earlier visit
   opens both once the page has read the storage. Other cards keep their sides. "Undo" (the same button) removes the
   mark and puts the card's sides back as they were when this visit marked it; for a mark from an earlier visit, both

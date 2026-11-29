@@ -8,7 +8,7 @@ const DAY = 24 * HOUR;
 /** PandaScore's own tiers kept: its "s" and "a" held exactly Liquipedia's S-Tier in the report's window. */
 export const TIER_ONE = ['s', 'a'];
 
-/** Where the data job's matches file sits, from the repository root (the `data` branch; git ignores the folder here). */
+/** Where the data job's matches file sits, from the repository root (the `data` branch; git ignores the folder). */
 export const MATCHES_DATA = 'app/domains/matches/data/matches.json';
 
 /** Matches stay in the data this long after they start. */
