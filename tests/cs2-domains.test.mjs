@@ -215,6 +215,27 @@ test('highlights and an ambiguous rematch: each meeting takes only the highlight
   assert.deepEqual(pairs(linkVods([first, second], [secondVod], [], EVERY_CHANNEL)), [[2, 'second-vod']]);
 });
 
+test('a stored highlight is held to the same rules on every run: a second candidate or a late-reported meeting takes it away', () => {
+  const first = match(1);
+  const second = match(2, { start: at(START, 30) });
+  const hl = (id, hours) => upload({ id, channelId: ESL_HIGHLIGHTS, title: 'NAVI vs Falcons - HIGHLIGHTS - IEM Beijing 2026 | CS2', publishedAt: at(START, hours), duration: 'PT25M' });
+  const storedFirst = [{ matchId: 1, videoId: 'a', channelId: ESL_HIGHLIGHTS }];
+  assert.deepEqual(pairs(linkHighlights([first], [hl('a', 5)], storedFirst, EVERY_CHANNEL)), [[1, 'a']]);
+  // A second candidate since: neither, as on a cold run, and the report lists both
+  const doubled = linkHighlights([first], [hl('a', 5), hl('b', 6)], storedFirst, EVERY_CHANNEL);
+  assert.deepEqual([doubled.links, doubled.ambiguous], [[], [{ matchId: 1, videoIds: ['a', 'b'] }]]);
+  // Linked to a match whose earlier meeting PandaScore reported later: that meeting has none, so neither has any
+  const storedSecond = [{ matchId: 2, videoId: 'c', channelId: ESL_HIGHLIGHTS }];
+  assert.deepEqual(pairs(linkHighlights([second], [hl('c', 34)], storedSecond, EVERY_CHANNEL)), [[2, 'c']]);
+  assert.deepEqual(linkHighlights([first, second], [hl('c', 34)], storedSecond, EVERY_CHANNEL).links, []);
+  // Once its upload is no longer kept, a stored link stays as it is; a stopped channel doesn't make it doubtful
+  assert.deepEqual(pairs(linkHighlights([first, second], [], storedSecond, EVERY_CHANNEL)), [[2, 'c']]);
+  assert.deepEqual(pairs(linkHighlights([first], [hl('a', 5)], storedFirst, new Set())), [[1, 'a']]);
+  // A full match keeps its stored link, as before
+  const vods = [upload({ id: 'v1', title: 'NAVI vs. Falcons - IEM Beijing 2026 - Group A', publishedAt: at(START, 3) }), upload({ id: 'v2', title: 'NAVI vs. Falcons - IEM Beijing 2026 - Group A', publishedAt: at(START, 4) })];
+  assert.deepEqual(pairs(linkVods([first], vods, [{ matchId: 1, videoId: 'v2', channelId: ESL_ARCHIVES }], EVERY_CHANNEL)), [[1, 'v2']]);
+});
+
 test('unofficial or mislabeled clips are never a match\'s highlights, nor its full match', () => {
   const navi = match(1);
   const clip = (id, channelId, title, duration = 'PT25M', hours = 4) => upload({ id, channelId, title, publishedAt: at(START, hours), duration });

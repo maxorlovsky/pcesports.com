@@ -258,8 +258,10 @@ export function linkVods(matches: Match[], uploads: Upload[], stored: VodLink[],
 }
 
 /**
- * Every match's official highlights, by the same rules as `linkVods` with the highlights channels and title, except
- * that a match with more than one candidate gets none. `stored` is the data's `highlights`, empty in older data.
+ * Every match's official highlights, by the same rules as `linkVods` with the highlights channels and title, but
+ * stricter (`Kind`): a match with more than one candidate gets none, and so does a doubtful rematch. A stored link is
+ * held to that on every run while its upload is kept, so a second candidate or a meeting PandaScore reported late
+ * takes it away. `stored` is the data's `highlights`, empty in older data.
  */
 export function linkHighlights(matches: Match[], uploads: Upload[], stored: HighlightLink[], channelIds: Set<string>, { assign = true } = {}): LinkResult<HighlightLink> {
   return linkKind(HIGHLIGHTS, matches, uploads, stored, channelIds, assign);
@@ -279,13 +281,29 @@ function linkKind(kind: Kind, matches: Match[], uploads: Upload[], stored: VodLi
     return window !== null && at >= window.from && at < window.to;
   };
   // Only a stored link's ids are carried over.
-  const links = stored.filter(fits).map(({ matchId, videoId, channelId }) => ({ matchId, videoId, channelId }));
-  const linkedMatches = new Set(links.map((link) => link.matchId));
-  const used = new Set(links.map((link) => link.videoId));
+  const storedLinks = new Map(stored.filter(fits).map(({ matchId, videoId, channelId }) => [matchId, { matchId, videoId, channelId }]));
+  const links: VodLink[] = [];
+  const linkedMatches = new Set<number>();
+  const used = new Set([...storedLinks.values()].map((link) => link.videoId));
   const ambiguous: LinkResult['ambiguous'] = [];
+  // A strict kind holds a stored link to its rules while its upload is kept, as a first link: the only candidate,
+  // whatever the whitelist check stopped, and every meeting before it linked. One that fails them is matched afresh.
+  const sure = (match: Match, link: VodLink) => {
+    const found = candidatesOf(kind, match, matches, uploads, whitelisted);
+    return found.length === 1 && found[0]?.id === link.videoId && meetingsBefore(match, matches).every((before) => linkedMatches.has(before.id));
+  };
   const byStart = [...matches].sort((a, b) => (startOf(a) ?? '').localeCompare(startOf(b) ?? '') || a.id - b.id);
   for (const match of byStart) {
-    if (!assign || linkedMatches.has(match.id)) continue;
+    const kept = storedLinks.get(match.id);
+    if (kept) {
+      if (!kind.strict || !uploadsById.has(kept.videoId) || sure(match, kept)) {
+        links.push(kept);
+        linkedMatches.add(match.id);
+        continue;
+      }
+      used.delete(kept.videoId);
+    }
+    if (!assign) continue;
     const found = candidatesOf(kind, match, matches, uploads, channelIds).filter((upload) => !used.has(upload.id));
     const pick = found[0];
     if (!pick) continue;

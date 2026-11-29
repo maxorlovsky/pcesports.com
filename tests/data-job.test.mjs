@@ -317,6 +317,21 @@ test('highlights YouTube no longer returns (deleted, private) leave the full mat
   assert.deepEqual(dataFile(origin, WATCH_FILE).entries.map((entry) => [entry.videoId, 'highlightId' in entry]), [['vod1', false]]);
 });
 
+test('linked highlights that a second candidate makes doubtful leave the next run\'s data, and its report says so', async () => {
+  const { clone, origin, state } = scratch('highlight-doubtful');
+  const data = world();
+  const apis = fakeApis(data);
+  const options = { cwd: clone, stateDir: state, secrets: SECRETS, fetch: apis.fetch, push: true, deploy: async () => {} };
+  await runJob({ ...options, now: later(6) });
+  assert.equal(dataFile(origin, WATCH_FILE).entries[0].highlightId, 'hl1');
+  data.uploads[ESL_HIGHLIGHTS].unshift(upload({ id: 'hl1b', channelId: ESL_HIGHLIGHTS, title: 'NAVI vs Falcons - HIGHLIGHTS - IEM Beijing 2026 | CS2', publishedAt: later(6.2).toISOString(), duration: 'PT20M' }));
+  const run = await runJob({ ...options, now: later(7) });
+  assert.deepEqual(run.errors, []);
+  assert.deepEqual(dataFile(origin, VODS_FILE).highlights, []);
+  assert.deepEqual(dataFile(origin, WATCH_FILE).entries.map((entry) => [entry.videoId, 'highlightId' in entry]), [['vod1', false]]);
+  assert.match(readFileSync(join(state, 'report.md'), 'utf8'), /none was linked \(1\)\n\n- Natus Vincere vs Team Falcons \(1\): hl1, hl1b/);
+});
+
 test('data from before highlights reads as none: its full matches stay, listed and playable', async () => {
   const { clone, origin, state } = scratch('old-data');
   const data = world();
