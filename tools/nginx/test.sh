@@ -231,6 +231,7 @@ check https $www /sitemap.xml 200 "<loc>$canon/privacy</loc>"
 check https $www /sitemap.xml 200 "<loc>$canon/guides/watch-cs2-without-spoilers</loc>"
 check https $www /robots.txt 200 "Sitemap: $canon/sitemap.xml"
 check https $www /og.png 200
+check https $www /art/crests/navi.svg 200 '<svg'
 # One address per page
 check https $www /privacy/ 301 "$canon/privacy"
 check https $www /privacy.html 301 "$canon/privacy"
