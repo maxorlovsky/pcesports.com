@@ -33,8 +33,8 @@ streams, the web stream shows "Enhanced measurement" off with "Measuring: Page v
 on" for user-provided data collection. Don't go by the `gtag.js` Google serves for the ID: 40 minutes after both were
 switched off it still listed every enhanced-measurement flag as `true` (`"vtp_enableScroll":true` and the rest); whether
 it catches up later is unknown. After a deploy, GA's Realtime report shows what arrives. Accept on the home page, follow
-the footer's "Privacy" link, scroll that page to the bottom, go back to the home page (the header's link or the
-browser's back button), and last click the footer's outbound "Source: PandaScore" link. Read Realtime while it shows one
+the footer's "Privacy" link, scroll that page to the bottom, go back to the Watch page (the header's Watch tab or
+the browser's back button), and last click the footer's outbound "Source: PandaScore" link. Read Realtime while it shows one
 user in the last 30 minutes (yours, with no earlier run of this check in that time: it counts every visitor): it should
 show 3 `page_view` events (besides GA's own `first_visit`, `session_start` and `user_engagement`), and no `scroll` or
 `click`. More page views, or either of those events, means enhanced measurement still runs.

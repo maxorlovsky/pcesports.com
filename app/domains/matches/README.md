@@ -1,7 +1,7 @@
 # matches
 
 Tier-1 CS2 matches from PandaScore's free plan: schedule and results. The data job (`tools/data-job/`) fetches and
-stores them; the `watch` domain rates them and lists them on the home page. Depends on nothing yet (`site` is allowed,
+stores them; the `watch` domain rates them and lists them on the Watch page. Depends on nothing yet (`site` is allowed,
 for the credit).
 
 - `index.ts` (plain TypeScript, for the data job and the `watch` domain):
@@ -26,5 +26,5 @@ Invariants:
 - Every page that shows this data shows "Source: PandaScore": the `site` domain's `DATA_CREDITS`, in every page's
   footer.
 - The record holds the result (`winnerId`, `score`, `mapSeconds`, each played map's length), which no page may ship:
-  the `watch` domain writes what the home page shows into a list of its own.
+  the `watch` domain writes what the Watch page shows into a list of its own.
 - The token is sent in a header, server side only, and never appears in an error.

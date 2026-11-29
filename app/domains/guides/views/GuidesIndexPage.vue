@@ -38,7 +38,7 @@ const columns = computed(() => CATEGORIES
           <li v-for="guide in column.guides" :key="guide.slug">
             <NuxtLink :to="`/guides/${guide.slug}`" class="guide">
               <span>{{ guide.title }}</span>
-              <span class="guide-arrow" aria-hidden="true">↗</span>
+              <span class="guide-meta">{{ guide.minutes }} min<span class="guide-arrow" aria-hidden="true">↗</span></span>
             </NuxtLink>
           </li>
         </ul>
@@ -116,8 +116,16 @@ const columns = computed(() => CATEGORIES
   color: var(--color-main);
 }
 
-.guide-arrow {
+.guide-meta {
+  display: flex;
   flex: none;
+  gap: var(--space-3);
+  color: var(--color-text-faint);
+  font-weight: var(--font-weight-regular);
+  white-space: nowrap;
+}
+
+.guide-arrow {
   color: var(--color-main);
 }
 </style>

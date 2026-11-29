@@ -2,10 +2,10 @@
 const route = useRoute();
 
 // `/` is the Watch page too, and every guide sits under the Guides tab. Worked out in the build's HTML, so the tab
-// shows without JavaScript.
-const tabs = computed(() => [
-  { to: '/watch', label: 'Watch', current: route.path === '/' || route.path === '/watch' },
-  { to: '/guides', label: 'Guides', current: route.path === '/guides' || route.path.startsWith('/guides/') },
+// shows without JavaScript. On a guide, the Guides tab is the current section, not the current page.
+const tabs = computed((): { to: string; label: string; current?: 'page' | 'true' }[] => [
+  { to: '/watch', label: 'Watch', current: route.path === '/' || route.path === '/watch' ? 'page' : undefined },
+  { to: '/guides', label: 'Guides', current: route.path === '/guides' ? 'page' : route.path.startsWith('/guides/') ? 'true' : undefined },
 ]);
 </script>
 
@@ -22,7 +22,7 @@ const tabs = computed(() => [
       <nav aria-label="Main">
         <ul class="tabs">
           <li v-for="tab in tabs" :key="tab.to">
-            <NuxtLink :to="tab.to" class="tab" :class="{ current: tab.current }" :aria-current="tab.current ? 'page' : undefined">
+            <NuxtLink :to="tab.to" class="tab" :class="{ current: tab.current }" :aria-current="tab.current">
               {{ tab.label }}
             </NuxtLink>
           </li>

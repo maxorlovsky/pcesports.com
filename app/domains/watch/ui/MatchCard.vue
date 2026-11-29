@@ -29,7 +29,7 @@ const vodUrl = computed(() => `https://www.youtube.com/watch?v=${encodeURICompon
       :href="vodUrl"
       target="_blank"
       rel="noopener"
-      :aria-label="`Watch the VOD: ${entry.event}, ${entry.stage}, on YouTube`"
+      :aria-label="`Watch VOD: ${entry.event}, ${entry.stage}, on YouTube`"
     >Watch VOD <span class="vod-out" aria-hidden="true">↗</span></a>
   </li>
 </template>
@@ -129,5 +129,10 @@ const vodUrl = computed(() => `https://www.youtube.com/watch?v=${encodeURICompon
 .top .vod:hover {
   background: var(--color-main-strong);
   color: var(--color-on-main);
+}
+
+/* The site's orange focus ring would vanish on the orange button */
+.top .vod:focus-visible {
+  outline-color: var(--color-text);
 }
 </style>

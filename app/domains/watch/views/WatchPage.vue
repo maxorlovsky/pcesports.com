@@ -33,7 +33,9 @@ const topVideo = computed(() => entries.value?.[0]?.videoId);
 
 // "Hide teams" closes every revealed side at once. It needs the page's script, so it shows only once that runs; the
 // toggle event doesn't bubble, so the page listens in the capture phase.
+// Pressing it removes it, so focus moves to the shortlist's title rather than falling back to the page.
 const page = ref<HTMLElement | null>(null);
+const shortlistTitle = ref<HTMLElement[]>([]);
 const revealed = ref(0);
 const countRevealed = () => {
   revealed.value = page.value?.querySelectorAll('details.side[open]').length ?? 0;
@@ -43,7 +45,10 @@ const hideTeams = () => {
     side.open = false;
   });
   countRevealed();
+  shortlistTitle.value[0]?.focus();
 };
+// A side opened before the script ran counts too
+onMounted(countRevealed);
 
 // Somewhere to go when no match is listed: the guides a returning viewer starts with.
 const starterGuides = [
@@ -77,7 +82,7 @@ const promises = [
         <EventBanner :title="section.event" :title-id="section.id" :dates="section.dates" :art="section.art" :compact="index > 0" />
 
         <div v-if="index === 0" class="shortlist-head">
-          <p class="shortlist-title">Replay shortlist</p>
+          <p ref="shortlistTitle" class="shortlist-title" tabindex="-1">Replay shortlist</p>
           <button v-if="revealed" type="button" class="hide-teams" @click="hideTeams">
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
               <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />

@@ -190,15 +190,40 @@ test('a crest or banner shows only from the cleared art; anything else falls bac
   assert.deepEqual(['Natus Vincere', 'Team Liquid', 'MOUZ', '100 Thieves', 'The MongolZ', 'Team', 'G2 Esports', '', '!!'].map(initialsOf), ['NV', 'L', 'M', '1T', 'M', 'T', 'G', '?', '?']);
 });
 
-test('every artwork in art.json is a file of public/art with its source and the permission to show it', () => {
+/** What is wrong with a registry of artwork: an entry without its permission, an https source or its file. */
+function artProblems(registry, dir = ART_DIR) {
+  const problems = [];
   for (const kind of ['crests', 'banners']) {
-    const names = ART_REGISTRY[kind].map((art) => art.name);
-    assert.equal(new Set(names).size, names.length, `${kind}: a name twice`);
-    for (const art of ART_REGISTRY[kind]) {
-      assert.ok(art.name && art.permission?.trim(), `${kind}: ${art.name} needs a name and the permission to show it`);
-      assert.match(art.source, /^https:\/\//, `${kind}: ${art.name}'s source`);
-      assert.match(art.file, /^[\w./-]+\.(svg|png|webp)$/, `${kind}: ${art.name}'s file`);
-      assert.ok(!art.file.includes('..') && existsSync(join(ART_DIR, art.file)), `${kind}: ${ART_DIR}/${art.file} is missing`);
+    const names = registry[kind].map((art) => art.name);
+    if (new Set(names).size !== names.length) problems.push(`${kind}: a name twice`);
+    for (const art of registry[kind]) {
+      if (!art.name || !art.permission?.trim()) problems.push(`${kind}: ${art.name} needs a name and the permission to show it`);
+      if (!/^https:\/\//.test(art.source ?? '')) problems.push(`${kind}: ${art.name}'s source is no https URL`);
+      if (!/^[\w./-]+\.(svg|png|webp)$/.test(art.file ?? '') || art.file.includes('..') || !existsSync(join(dir, art.file))) {
+        problems.push(`${kind}: ${art.name}'s file ${dir}/${art.file} is missing`);
+      }
     }
+  }
+  return problems;
+}
+
+test('every artwork in art.json is a file of public/art with its source and the permission to show it', () => {
+  assert.deepEqual(artProblems(ART_REGISTRY), []);
+  // The check bites: each entry here lacks one thing
+  const dir = mkdtempSync(join(tmpdir(), 'pce-art-'));
+  try {
+    writeFileSync(join(dir, 'liquid.svg'), '<svg/>');
+    const good = { name: 'Team Liquid', file: 'liquid.svg', source: 'https://example.com/liquid', permission: 'Team Liquid, by email, 2026-11-29' };
+    assert.deepEqual(artProblems({ crests: [good], banners: [] }, dir), []);
+    const bad = [
+      [{ ...good, permission: ' ' }, /permission/],
+      [{ ...good, source: 'http://example.com/liquid' }, /no https URL/],
+      [{ ...good, file: 'mouz.svg' }, /mouz\.svg is missing/],
+      [{ ...good, file: '../liquid.svg' }, /is missing/],
+    ];
+    for (const [art, problem] of bad) assert.match(artProblems({ crests: [], banners: [art] }, dir).join('\n'), problem);
+    assert.match(artProblems({ crests: [good, good], banners: [] }, dir).join('\n'), /a name twice/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
   }
 });

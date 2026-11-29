@@ -100,7 +100,7 @@ Each run:
 4. reads the new uploads of each whitelisted VOD channel through its uploads playlist, re-reads the uploads it first saw
    live, re-checks the whitelist once a day, refreshes every linked video weekly, and links each match to its VOD
    (`app/domains/vods/README.md`, "The matcher"; a run whose PandaScore read failed links nothing new);
-5. rates the finished matches of the last 7 days that have a VOD, for the home page's list
+5. rates the finished matches of the last 7 days that have a VOD, for the Watch page's list
    (`app/domains/watch/README.md`): the team ratings are replayed from a year of PandaScore's tier s and a results,
    which the state folder keeps. The first run reads that year (about a dozen requests), and a run after the job was
    off longer than the 3 days each run reads catches up on the stretch it missed; until such a read succeeds the list
@@ -126,7 +126,7 @@ them (no reflog holds them), so old YouTube ids don't linger in `.git`. Both dep
 build without it.
 
 **What it stores.** Committed: the matches (PandaScore's data, credited "Source: PandaScore" wherever shown), per
-match, YouTube's video and channel ids, and the home page's list (`watch.json`: what the page shows, with the video id
+match, YouTube's video and channel ids, and the Watch page's list (`watch.json`: what the page shows, with the video id
 and no result). On the machine only, in `state.json`: each upload's title, publish time and length, kept 14 days after
 they were last read, when each linked video was last refreshed, and a year of tier s and a results for the team
 ratings. `report.md` gives the list's count per label, and lists the finished matches with no VOD 12 hours after their

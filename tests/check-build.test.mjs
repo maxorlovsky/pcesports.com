@@ -86,9 +86,11 @@ const LISTED = {
 };
 const listedPage = (body) => page({
   path: '/watch',
-  body: '<h2>What should I watch?</h2><p>IEM Beijing 2026</p><p>Playoffs · Semifinal 1</p><time datetime="2026-11-02">Mon 2 Nov</time>'
-    + '<details><summary>Show teams</summary>MOUZ vs Natus Vincere</details>'
-    + `<a aria-label="Watch the VOD: IEM Beijing 2026, Playoffs · Semifinal 1, on YouTube" href="https://www.youtube.com/watch?v=v7">Watch the VOD</a>${body}`,
+  body: '<h1>What should I watch?</h1><h2>IEM Beijing 2026</h2><p>1 Nov–2 Nov 2026</p><h3>Must watch · official full-match replays</h3>'
+    + '<p>Playoffs · Semifinal 1</p><time datetime="2026-11-02">Mon 2 Nov</time>'
+    + '<details><summary>? Team hidden (reveal the first team) Hide the first team</summary>M MOUZ</details> vs '
+    + '<details><summary>? Team hidden (reveal the second team) Hide the second team</summary>NV Natus Vincere</details>'
+    + `<a aria-label="Watch VOD: IEM Beijing 2026, Playoffs · Semifinal 1, on YouTube" href="https://www.youtube.com/watch?v=v7">Watch VOD ↗</a>${body}`,
 }).replace('</head>', '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"></head>');
 
 // A bundle's own code: the router's score field, digits around a minus, `.map(` with a number, and the page's strings

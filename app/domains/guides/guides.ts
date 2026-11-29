@@ -12,7 +12,7 @@ export interface GuideSummary {
   slug: string;
   /** The page's h1 and title. */
   title: string;
-  /** The page's meta description, and the guide's line in the list. */
+  /** The page's meta description. */
   description: string;
   /** The list's column it sits in. */
   category: Category;
