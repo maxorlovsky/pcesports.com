@@ -66,9 +66,10 @@ A visitor marks a replay watched on its card. The page keeps the marks in the br
 
 - **Only with the script and storage.** The controls render after mount, and not at all where storage can't be read and
   written (blocked, no room): then there are no watched controls, and the rest of the page works as before. Corrupt or
-  foreign storage reads as no marks, and the next mark writes a clean list. The progress line and the hint's row hold
-  their place, so a first visit doesn't move the cards; a returning visitor's marks add "Hide watched" and "Hide teams"
-  after mount, a row more on some narrow screens (23 to 52 px between 390 and 480 px wide).
+  foreign storage reads as no marks, and the next mark writes a clean list. The progress line, the hint's row, the
+  "Saved" link and each card's Save toggle hold their place, so a first visit doesn't move the cards; a returning
+  visitor's marks add "Hide watched" and "Hide teams" after mount, a row more at some widths (30 to 52 px; with a
+  Major week's list, at 320 to 350, 570 to 680 and 810 to 910 px wide).
 - **Watched shows both teams.** "Mark watched" opens both sides of that card, and a card marked on an earlier visit
   opens both once the page has read the storage. Other cards keep their sides. "Undo" (the same button) removes the
   mark and puts the card's sides back as they were when this visit marked it; for a mark from an earlier visit, both
