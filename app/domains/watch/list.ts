@@ -89,8 +89,10 @@ export function watchEntries(matches: Match[], links: VodLink[], results: Result
     .map(({ entry }) => entry);
 }
 
-/** What one entry of the page shows: nothing more reaches the page's HTML or its payload. */
+/** What one entry of the page shows, and the match's id: nothing more reaches the page's HTML or its payload. */
 export interface ShownEntry {
+  /** PandaScore's id: the match's identity, which a replaced upload keeps (the visitor's watched replays are kept by it). */
+  matchId: number;
   videoId: string;
   date: string;
   event: string;
@@ -109,5 +111,5 @@ export function inList(start: string, now: Date): boolean {
 export function recentEntries(entries: WatchEntry[], now: Date): ShownEntry[] {
   return entries
     .filter((entry) => inList(entry.start, now))
-    .map(({ videoId, start, event, stage, teams, label }) => ({ videoId, date: start.slice(0, 10), event, stage, teams, label }));
+    .map(({ matchId, videoId, start, event, stage, teams, label }) => ({ matchId, videoId, date: start.slice(0, 10), event, stage, teams, label }));
 }

@@ -63,9 +63,10 @@ Searching for a team or an event can show news headlines and video titles that c
 The Watch page lists the finished matches of PandaScore's top two tiers from the last {{listDays}} days that have an official full-match VOD. The list is designed to keep results hidden:
 
 - **Its own card for each match.** A card shows the stage and the date, under its event and its label. There is no YouTube thumbnail, no video length, no chapters and no video title.
-- **Hidden team names.** Each team stays hidden until you tap its crest, one team at a time. A later round's teams would tell you who won the earlier ones.
+- **Hidden team names.** Each team stays hidden until you tap its crest, one team at a time. A later round's teams would tell you who won the earlier ones. The one exception is a match you mark watched.
 - **Labels that keep results hidden.** The site assigns the label after the match. It never reveals the winner, the score or the number of maps played. Matches with the same label are ordered by what was at stake, which is known before the match, so the order gives nothing away either.
 - **The organiser's own full-match VOD.** "Watch VOD" opens the organiser's full-match VOD on YouTube.
+- **Your watched replays.** "Mark watched" on a card shows both of its teams and adds the match to the shortlist's progress. Your browser remembers it on this device, so the card shows its teams on your next visit too, until you undo it. "Hide watched" leaves only the replays you haven't seen. Opening a VOD doesn't mark it.
 
 After the link opens YouTube, you are on YouTube's own page. Video length, chapters, comments and suggestions are still there, so the precautions above apply.
 
