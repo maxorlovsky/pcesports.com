@@ -42,11 +42,10 @@ A visitor marks a replay watched on its card. The page keeps the marks in the br
 `WATCHED_LIMIT` (200), so a replaced upload of the same match keeps its mark. Nothing leaves the browser.
 
 - **Only with the script and storage.** The controls render after mount, and not at all where storage can't be read and
-  written (blocked, no room): then there are no watched controls, and the rest of the page works as before, every side
-  closed and every link static. Corrupt or foreign storage reads as no marks, and the next mark writes a clean list. The
-  progress line and the hint's row hold their place until the controls show, so on a first visit the cards don't move. A
-  returning visitor's marks add "Hide watched" and "Hide teams" after mount, which can add a row to the head on a narrow
-  screen (measured: 23 to 52 px between 390 and 480 px wide, none at 360 or from 540).
+  written (blocked, no room): then there are no watched controls, and the rest of the page works as before. Corrupt or
+  foreign storage reads as no marks, and the next mark writes a clean list. The progress line and the hint's row hold
+  their place, so a first visit doesn't move the cards; a returning visitor's marks add "Hide watched" and "Hide teams"
+  after mount, a row more on some narrow screens (23 to 52 px between 390 and 480 px wide).
 - **Watched shows both teams.** "Mark watched" opens both sides of that card, and a card marked on an earlier visit
   opens both once the page has read the storage. Other cards keep their sides. "Undo" (the same button) removes the
   mark and puts the card's sides back as they were when this visit marked it; for a mark from an earlier visit, both
@@ -105,10 +104,12 @@ Invariants:
 - The results come from PandaScore only, and no YouTube data goes into the rating ("Source: PandaScore", the footer's
   `DATA_CREDITS`).
 
-Three guides describe this page: `watch-cs2-without-spoilers.md` (the card and the reveal),
-`how-the-watch-rating-works.md` (the order) and `where-to-watch-official-cs2-vods.md` (the card and its link). A change
-to the page's order, cards or reveal rewrites their lines in the same change, saying exactly what the code does (the
-order is label, then stakes, not the rating).
+Four guides describe this page, and so do its own "How it works" promises: `watch-cs2-without-spoilers.md` (the card,
+the reveal, watched replays), `how-the-watch-rating-works.md` (the order, hidden teams), `cs2-formats-explained.md` (the
+stage line, hidden teams) and `where-to-watch-official-cs2-vods.md` (the card and its link). A change to the page's
+order, cards or reveal rewrites every one of their lines it makes untrue (search them all for the claim), saying exactly
+what the code does (the order is label, then stakes, not the rating). Look at a change with the live list too (the
+`data` branch's files in the data folders): a Major week lists about 60 matches, more than a hand-made fixture.
 
 ## Artwork
 
