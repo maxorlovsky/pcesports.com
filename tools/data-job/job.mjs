@@ -9,7 +9,7 @@ import {
   CHANNELS_LIST, MISSING_AFTER_HOURS, POLLED_CHANNELS, PUBLISH_WINDOW_HOURS, REFRESH_DAYS, VOD_CHANNELS, applyRefresh, dueForRefresh, durationSeconds, linkHighlights,
   linkVods, missingVods, pruneUploads, unmatchedHighlights, unmatchedUploads, youtubeClient,
 } from '../../app/domains/vods/index.ts';
-import { LABELS, RESULTS_DAYS, WATCH_DATA, inList, mergeResults, watchEntries } from '../../app/domains/watch/index.ts';
+import { LABELS, LIST_DAYS, RESULTS_DAYS, WATCH_DATA, inList, mergeResults, watchEntries } from '../../app/domains/watch/index.ts';
 import { fetchData, forgetData, publishData, pruneData, readData } from './data-branch.mjs';
 
 const HOUR = 3600 * 1000;
@@ -22,8 +22,11 @@ const PRUNE_HOURS = 24;
 export const WHITELIST_CHECK_HOURS = 24;
 /** Each read of an uploads playlist starts this long before the last one, so an upload published meanwhile isn't missed. */
 const POLL_OVERLAP_HOURS = 1;
-/** How far back the first read of a channel goes: the matcher's publish window and a day. */
-const FIRST_POLL_HOURS = PUBLISH_WINDOW_HOURS + 24;
+/**
+ * How far back the first read of a channel goes: the matcher's publish window and a day, and at least the Watch page's
+ * days, so a channel added to the whitelist pairs its videos with every match the page still lists.
+ */
+const FIRST_POLL_HOURS = Math.max(PUBLISH_WINDOW_HOURS + 24, LIST_DAYS * 24);
 const LOG_LINES = 5000;
 
 export const MATCHES_FILE = 'app/domains/matches/data/matches.json';

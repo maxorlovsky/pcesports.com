@@ -97,7 +97,7 @@ const promises = [
   },
   {
     title: 'The official full VOD',
-    text: 'Every match links to the organiser\'s own full-match video, so you watch it the way it was broadcast. Where the organiser also posts official highlights of the match, Watch VOD offers those too.',
+    text: 'Every match links to the organiser\'s own full-match video, so you watch it the way it was broadcast. Where the site has also found the organiser\'s official highlights of the match, Watch VOD offers those too.',
   },
 ];
 </script>
