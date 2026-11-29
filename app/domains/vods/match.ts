@@ -134,14 +134,16 @@ export function isHighlightLength(upload: Upload): boolean {
 
 /**
  * What tells one kind of video from the other: the channels it comes from, its title's form and its length, and what a
- * match with more than one candidate gets. A full match takes the earliest, as the report measured; highlights take
- * none, since a missed highlight beats a wrong one, and a match's full VOD stays its first link.
+ * doubtful match gets. A full match takes its earliest candidate, as the report measured. Highlights are stricter, since
+ * a missed highlight beats a wrong one: a match with more than one candidate gets none, and so does a rematch while
+ * the same two teams' meeting before it, within `PUBLISH_WINDOW_HOURS`, has none linked (that meeting's highlights,
+ * going up after the rematch began, would read as the rematch's: organisers title both alike).
  */
 interface Kind {
   channels: Channel[];
   split: (title: string) => Sides | null;
   length: (upload: Upload) => boolean;
-  ambiguous: 'earliest' | 'none';
+  strict: boolean;
 }
 
 const FULL_MATCH: Kind = {
@@ -149,10 +151,24 @@ const FULL_MATCH: Kind = {
   // A highlights video on a full-match channel is never the full match, however long.
   split: (title) => (HIGHLIGHTS_WORD.test(title) ? null : splitTitle(title)),
   length: isVodLength,
-  ambiguous: 'earliest',
+  strict: false,
 };
 
-const HIGHLIGHTS: Kind = { channels: HIGHLIGHT_CHANNELS, split: splitHighlightTitle, length: isHighlightLength, ambiguous: 'none' };
+const HIGHLIGHTS: Kind = { channels: HIGHLIGHT_CHANNELS, split: splitHighlightTitle, length: isHighlightLength, strict: true };
+
+/** The same two teams' meetings that may have been played in the `PUBLISH_WINDOW_HOURS` before this one began. */
+function meetingsBefore(match: Match, matches: Match[]): Match[] {
+  const start = startOf(match);
+  if (!start || match.teams.length !== 2) return [];
+  const at = Date.parse(start);
+  const pair = pairKey(match);
+  return matches.filter((other) => {
+    const otherStart = startOf(other);
+    if (other.id === match.id || other.teams.length !== 2 || !mayBePlayed(other) || pairKey(other) !== pair || !otherStart) return false;
+    const otherAt = Date.parse(otherStart);
+    return otherAt < at && otherAt >= at - PUBLISH_WINDOW_HOURS * HOUR;
+  });
+}
 
 const pairKey = (match: Match) => match.teams.map((team) => team.id).sort((a, b) => a - b).join('-');
 
@@ -275,9 +291,11 @@ function linkKind(kind: Kind, matches: Match[], uploads: Upload[], stored: VodLi
     if (!pick) continue;
     if (found.length > 1) {
       ambiguous.push({ matchId: match.id, videoIds: found.map((upload) => upload.id) });
-      if (kind.ambiguous === 'none') continue;
+      if (kind.strict) continue;
     }
+    if (kind.strict && meetingsBefore(match, matches).some((before) => !linkedMatches.has(before.id))) continue;
     links.push({ matchId: match.id, videoId: pick.id, channelId: pick.channelId });
+    linkedMatches.add(match.id);
     used.add(pick.id);
   }
   links.sort((a, b) => a.matchId - b.matchId);

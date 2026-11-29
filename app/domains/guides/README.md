@@ -66,8 +66,9 @@ rewrite keeps the words a rule reads, or updates the rule.
 
 The VOD guide (`where-to-watch-official-cs2-vods.md`) writes `{{vodChannels}}` on a line of its own: a list built from
 the whitelist (`app/domains/vods/channels.json`) by `vodChannelList`, one item per VOD channel, with its organisers and
-its name linked by its channel id, and "its main channel" where the organiser has no other channel there. So a channel
-added to or removed from the whitelist changes the guide, and the guide shows nothing the YouTube API returns.
+its name linked by its channel id, and "its main channel" where the organiser has no main channel of its own there
+(role `streams`; a highlights channel beside it doesn't count). So a channel added to or removed from the whitelist
+changes the guide, and the guide shows nothing the YouTube API returns.
 `tests/guides.test.mjs` holds the list to the whitelist's VOD channels, names and links, and shows that a channel added
 to the whitelist appears in the guide. The rest of the guide names no channel, and says which organisers post full
 matches only through the list; what it says of particular organisers (their titles and clips, the ones with no VODs)

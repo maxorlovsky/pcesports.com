@@ -253,10 +253,10 @@ export async function runJob({ cwd, stateDir, now = new Date(), secrets, fetch =
   const entries = resultsComplete
     ? watchEntries(matches, links, state.results.list, now, highlights)
     : stored.watch.filter((entry) => linked.has(`${entry.matchId} ${entry.videoId}`) && inList(entry.start, now)).map((entry) => {
-      const kept = { ...entry };
-      delete kept.highlightId;
+      const shown = { ...entry };
+      delete shown.highlightId;
       const highlight = highlightOf.get(entry.matchId);
-      return highlight ? { ...kept, highlightId: highlight } : kept;
+      return highlight ? { ...shown, highlightId: highlight } : shown;
     });
   const files = new Map([
     [MATCHES_FILE, json({ source: 'PandaScore', matches })],

@@ -10,7 +10,7 @@ Here, a **VOD** (video on demand) means a full recording of a match that the org
 
 ## The channels
 
-These channels contain the organisers' full-match VODs. PCesports reads them to find the video for each match. The list below comes directly from the site's channel list, so it always reflects the channels the site uses.
+These channels contain the organisers' full-match VODs. PCesports reads them to find the video for each match. The list below comes directly from the site's channel list, so it always reflects the full-match channels the site uses.
 
 {{vodChannels}}
 

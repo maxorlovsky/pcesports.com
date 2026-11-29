@@ -22,7 +22,7 @@ on `matches`.
 Invariants:
 
 - **Only whitelisted channels.** A channel joins `channels.json` only after the two-step check: the organiser's own
-  site links the main channel, and the main channel's featured-channels section lists the VOD channel. Lookup by
+  site links the main channel, and the main channel's featured-channels section lists the VOD or highlights channel. Lookup by
   handle alone is not safe. The job re-checks daily that each channel it reads (`POLLED_CHANNELS`) is still featured by
   its parent and that its uploads playlist is the listed one, and stops reading a channel that fails, saying so.
 - **Two kinds, kept apart.** A `vods` channel holds full matches, a `highlights` channel the organiser's official
@@ -36,8 +36,10 @@ Invariants:
   nothing new.
 - **Highlights** go through the same matcher with the organiser's highlights channel, a title
   `[<hook>!] A vs B - (Official) Highlights - <event words> ...` (the hook, "WINNER TO STAGE 2!", is dropped), and a
-  length of 3 min to 6 h (no Shorts, no live stream). A match with two candidates gets none (a missed highlight beats
-  a wrong one); the report lists them. A match's highlights never change its full match, its place in the list or
+  length of 3 min to 6 h (no Shorts, no live stream). A missed highlight beats a wrong one, so a match with two
+  candidates gets none (the report lists them), and so does a rematch while the same teams' meeting before it, within
+  the publish window, has none linked: that meeting's highlights, up after the rematch began, would read as the
+  rematch's. A match's highlights never change its full match, its place in the list or
   whether it is listed.
 - **Stored links**, full matches and highlights alike, stay while their match is there and played and their channel
   listed for their kind, and, while the upload is kept, inside the match's window (a late-reported rematch takes its

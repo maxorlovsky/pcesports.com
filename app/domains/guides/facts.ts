@@ -40,7 +40,7 @@ export const RATING_FACTS: Record<string, string> = Object.fromEntries(Object.en
 
 /**
  * The whitelist's full-match VOD channels as a Markdown list, one item per channel in the whitelist's order: its
- * organisers, and its name linked by its channel id. A VOD channel whose organiser has no live-stream channel in the
+ * organisers, and its name linked by its channel id. A VOD channel whose organiser has no main channel of its own (role `streams`) in the
  * whitelist is that organiser's main channel. Names and links only: nothing the YouTube API returns.
  */
 export function vodChannelList(vodChannels: Channel[] = VOD_CHANNELS, channels: Channel[] = CHANNELS_LIST): string {

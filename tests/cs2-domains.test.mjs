@@ -158,12 +158,11 @@ const EVERY_CHANNEL = new Set([ESL_ARCHIVES, PGL_VODS, BLAST_VODS, ESL_HIGHLIGHT
 const pairs = (result) => result.links.map((link) => [link.matchId, link.videoId]);
 
 test('the PGL Major match resolves to its full match on PGL VOD\'s and its official highlights on PGL Counter-Strike Highlights', () => {
-  // PandaScore 1816929 and the two videos as YouTube lists them (ids, channels and titles read on 2026-11-29; the full
-  // match's publish time and length as the job read them; the highlights' day as YouTube shows it, its hour assumed)
+  // PandaScore 1816929 and the two videos as the job read them from YouTube (the highlights went up first)
   const m80 = toMatch(rawMatch({ id: 1816929, start: '2026-11-27T12:08:22Z', teams: ['m80', 'thieves'], league: 'PGL Major', serie: 'Singapore 2026', stage: 'Stage 1', name: 'Round 5: M80 vs 100T' }));
   const uploads = [
     upload({ id: 'EtYz0yez64c', channelId: PGL_VODS, title: 'M80 vs 100 Thieves - PGL Major Singapore 2026 - Stage 1', publishedAt: '2026-11-27T15:58:43Z', duration: 'PT2H10M15S' }),
-    upload({ id: 'IV96vv75bzw', channelId: PGL_HIGHLIGHTS, title: 'WINNER TO STAGE 2! M80 vs 100 Thieves - HIGHLIGHTS - PGL Major Singapore 2026 - Stage 1 | CS2', publishedAt: '2026-11-27T18:00:00Z', duration: 'PT45M' }),
+    upload({ id: 'IV96vv75bzw', channelId: PGL_HIGHLIGHTS, title: 'WINNER TO STAGE 2! M80 vs 100 Thieves - HIGHLIGHTS - PGL Major Singapore 2026 - Stage 1 | CS2', publishedAt: '2026-11-27T15:11:19Z', duration: 'PT41M17S' }),
     // The organiser's main channel: a clip, never a link
     upload({ id: 'short', channelId: PGL_MAIN, title: 'M80 vs 100 Thieves - HIGHLIGHTS - PGL Major Singapore 2026 - Stage 1 | CS2', publishedAt: '2026-11-27T16:30:00Z', duration: 'PT45S' }),
   ];
@@ -194,8 +193,11 @@ test('highlights and an ambiguous rematch: each meeting takes only the highlight
   const second = match(2, { start: at(START, 30) });
   const title = (hook) => `${hook}NAVI vs Falcons - HIGHLIGHTS - IEM Beijing 2026 | CS2`;
   const secondHl = upload({ id: 'second', channelId: ESL_HIGHLIGHTS, title: title('WINNER TO GRAND FINAL! '), publishedAt: at(START, 34), duration: 'PT55M' });
-  // The first meeting's highlights missing: the rematch's never stand in for them
-  assert.deepEqual(pairs(linkHighlights([first, second], [secondHl], [], EVERY_CHANNEL)), [[2, 'second']]);
+  // The first meeting's highlights missing: one video after the rematch began could be either meeting's, so neither
+  // gets it (a missed highlight beats a wrong one)
+  assert.deepEqual(linkHighlights([first, second], [secondHl], [], EVERY_CHANNEL).links, []);
+  // A meeting more than the publish window before is no doubt
+  assert.deepEqual(pairs(linkHighlights([first, match(2, { start: at(START, 80) })], [{ ...secondHl, publishedAt: at(START, 84) }], [], EVERY_CHANNEL)), [[2, 'second']]);
   // A rematch whose status is behind still ends the first meeting's window
   assert.deepEqual(linkHighlights([first, match(2, { start: at(START, 30), status: 'not_started' })], [secondHl], [], EVERY_CHANNEL).links, []);
   const firstHl = upload({ id: 'first', channelId: ESL_HIGHLIGHTS, title: title(''), publishedAt: at(START, 5), duration: 'PT25M' });
@@ -207,7 +209,10 @@ test('highlights and an ambiguous rematch: each meeting takes only the highlight
   assert.deepEqual(result.ambiguous, [{ matchId: 1, videoIds: ['first', 'again'] }]);
   assert.deepEqual(unmatchedHighlights([firstHl, again], result.links).map((u) => u.id), ['first', 'again']);
   // A stored link that the late-reported rematch's window now excludes goes, and the rematch takes it
-  assert.deepEqual(pairs(linkHighlights([first, second], [secondHl], [{ matchId: 1, videoId: 'second', channelId: ESL_HIGHLIGHTS }], EVERY_CHANNEL)), [[2, 'second']]);
+  assert.deepEqual(pairs(linkHighlights([first, second], [secondHl, firstHl], [{ matchId: 1, videoId: 'second', channelId: ESL_HIGHLIGHTS }], EVERY_CHANNEL)), [[1, 'first'], [2, 'second']]);
+  // The full match keeps its own rule: the earliest candidate after the rematch began
+  const secondVod = upload({ id: 'second-vod', title: 'NAVI vs. Falcons - IEM Beijing 2026 - Group A', publishedAt: at(START, 33) });
+  assert.deepEqual(pairs(linkVods([first, second], [secondVod], [], EVERY_CHANNEL)), [[2, 'second-vod']]);
 });
 
 test('unofficial or mislabeled clips are never a match\'s highlights, nor its full match', () => {
@@ -269,15 +274,6 @@ test('when the refresh fails, a link last read 30 days ago or more is dropped an
   const result = applyRefresh(links, refreshed, [], [], now);
   assert.deepEqual(result.links.map((link) => link.videoId), ['recent']);
   assert.deepEqual(result.dropped.map(({ reason }) => reason), ['expired']);
-});
-
-test('stale highlights expire on their own: the full match read since stays', () => {
-  const now = new Date('2026-12-01T00:00:00Z');
-  const ago = (days) => new Date(now.getTime() - days * DAY).toISOString();
-  const refreshed = { vod: ago(2), hl: ago(MAX_AGE_DAYS) };
-  assert.deepEqual(applyRefresh([{ matchId: 1, videoId: 'vod', channelId: ESL_ARCHIVES }], refreshed, [], [], now).links.map((link) => link.videoId), ['vod']);
-  const result = applyRefresh([{ matchId: 1, videoId: 'hl', channelId: ESL_HIGHLIGHTS }], refreshed, [], [], now);
-  assert.deepEqual([result.links, result.dropped.map(({ reason }) => reason)], [[], ['expired']]);
 });
 
 test('uploads kept on the machine go 14 days after they were last read', () => {

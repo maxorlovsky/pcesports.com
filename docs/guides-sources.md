@@ -169,7 +169,7 @@ The channel list isn't typed: `{{vodChannels}}` is filled from `app/domains/vods
 
 | Fact (as of November 2026) | Source |
 |---|---|
-| How a channel was checked: linked by the organiser's site, or featured by the main channel it links; full-match channels only | R1, "Official channel whitelist" |
+| How a channel was checked: linked by the organiser's site, or featured by the main channel it links; the list shows the full-match channels only | R1, "Official channel whitelist" |
 | Titles name the teams and the event, not the result; ESL's and PGL's name the stage, StarLadder's don't; a later round's title gives away earlier results | R1, "What the VODs give away", and its "Official channel whitelist" |
 | ESL's and PGL's main channels post short clips naming who went through or was out | R1 |
 | The video page shows the length, and often chapters, which can give away the map count | R1, "What the VODs give away" (most ESL and PGL VODs list one chapter per map); Y1 |

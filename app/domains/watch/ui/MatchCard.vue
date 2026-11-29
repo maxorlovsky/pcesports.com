@@ -25,7 +25,8 @@ const match = computed(() => `${props.entry.event}, ${props.entry.stage}, ${day.
 
 // With both cuts, "Watch VOD" opens a menu of the two links: a <details>, so it opens without the page's script too.
 // The script adds what a menu is expected to do: Escape closes it and gives the focus back, the arrow keys move between
-// its links, and a press or a focus outside it, or picking a link, closes it.
+// its links, and a press or a focus outside it closes it. Picking a link closes it too, and gives the focus back to
+// "Watch VOD" rather than leaving it on a link that is no longer shown.
 const menu = ref<HTMLDetailsElement | null>(null);
 const menuLinks = () => [...(menu.value?.querySelectorAll<HTMLAnchorElement>('.vod-option') ?? [])];
 const closeMenu = (focusSummary = false) => {
@@ -36,18 +37,25 @@ const closeMenu = (focusSummary = false) => {
 const onPointerOutside = (event: PointerEvent) => {
   if (!menu.value?.contains(event.target as Node)) closeMenu();
 };
-const onMenuToggle = () => {
-  if (menu.value?.open) document.addEventListener('pointerdown', onPointerOutside);
-  else document.removeEventListener('pointerdown', onPointerOutside);
+// Escape counts wherever the focus is: a browser that doesn't focus a clicked summary (Safari) leaves it outside.
+const onEscape = (event: KeyboardEvent) => {
+  if (event.key !== 'Escape' || !menu.value?.open) return;
+  event.preventDefault();
+  closeMenu(true);
 };
-onBeforeUnmount(() => document.removeEventListener('pointerdown', onPointerOutside));
+const listen = (on: boolean) => {
+  if (on) {
+    document.addEventListener('pointerdown', onPointerOutside);
+    document.addEventListener('keydown', onEscape);
+  } else {
+    document.removeEventListener('pointerdown', onPointerOutside);
+    document.removeEventListener('keydown', onEscape);
+  }
+};
+const onMenuToggle = () => listen(Boolean(menu.value?.open));
+onBeforeUnmount(() => listen(false));
 const onMenuKey = (event: KeyboardEvent) => {
   if (!menu.value) return;
-  if (event.key === 'Escape' && menu.value.open) {
-    event.preventDefault();
-    closeMenu(true);
-    return;
-  }
   if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
   event.preventDefault();
   menu.value.open = true;
@@ -123,7 +131,7 @@ watch(() => props.watched, (watched) => {
             target="_blank"
             rel="noopener"
             :aria-label="`Official highlights: ${match}, on YouTube`"
-            @click="closeMenu()"
+            @click="closeMenu(true)"
           >Official highlights <span aria-hidden="true">↗</span></a>
           <a
             class="vod-option"
@@ -131,7 +139,7 @@ watch(() => props.watched, (watched) => {
             target="_blank"
             rel="noopener"
             :aria-label="`Full match: ${match}, on YouTube`"
-            @click="closeMenu()"
+            @click="closeMenu(true)"
           >Full match <span aria-hidden="true">↗</span></a>
         </div>
       </details>
