@@ -9,7 +9,7 @@ import {
   CHANNELS_LIST, MISSING_AFTER_HOURS, POLLED_CHANNELS, PUBLISH_WINDOW_HOURS, REFRESH_DAYS, VOD_CHANNELS, applyRefresh, dueForRefresh, durationSeconds, linkHighlights,
   linkVods, missingVods, pruneUploads, unmatchedHighlights, unmatchedUploads, VODS_DATA, youtubeClient,
 } from '../../app/domains/vods/index.ts';
-import { RECAP_DATA, refreshDue } from '../../app/domains/recaps/index.ts';
+import { RECAP_DATA, refreshDue, refreshRecaps } from '../../app/domains/recaps/index.ts';
 import { LABELS, LIST_DAYS, RESULTS_DAYS, WATCH_DATA, inList, mergeResults, watchEntries } from '../../app/domains/watch/index.ts';
 import { fetchData, forgetData, publishData, pruneData, readData } from './data-branch.mjs';
 
@@ -135,7 +135,7 @@ async function pollUploads(youtube, state, channels, now, since, errors) {
  * commit on origin this state never saw, and again on later runs until it succeeds; without `push` the files go to the state folder's `out/` only. Returns what happened;
  * `errors` are problems the run carried on through.
  */
-export async function runJob({ cwd, stateDir, now = new Date(), secrets, fetch = globalThis.fetch, since, push = false, deploy, recapRefresh, redact = (text) => text }) {
+export async function runJob({ cwd, stateDir, now = new Date(), secrets, fetch = globalThis.fetch, since, push = false, deploy, recapRefresh = refreshRecaps, redact = (text) => text }) {
   mkdirSync(stateDir, { recursive: true });
   const state = loadState(stateDir);
   const errors = [];

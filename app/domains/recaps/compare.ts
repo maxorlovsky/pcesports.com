@@ -71,6 +71,9 @@ export function compare(event: Event, releases: Release[], now: Date, names = al
     now.getTime() < Math.max(later.modified, earlier.modified) + 3 * DAY ||
     now.getTime() < Date.parse(later.date) + LIST_DAYS * DAY) return null;
 
+  const standingsNames = new Set(later.teams.map((t) => t.name.toLowerCase()));
+  const missing = participants.filter((p) => !standingsNames.has(p.name)).map((p) => p.team);
+  if (missing.length) unresolved?.push(`${event.name}: no Valve row by name for ${missing.join(', ')}; check these opponent aliases when a participant has no matching game.`);
   const prior = new Map(later.teams.map((team) => [team, predecessor(team, earlier.teams)]));
   const claims = new Map<Standing, number>();
   for (const row of prior.values()) if (row) claims.set(row, (claims.get(row) ?? 0) + 1);

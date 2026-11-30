@@ -37,7 +37,7 @@ test('a recap hides names in its summary, metadata, surrounding text and links',
   const html = '<details class="recap-disclosure" data-nosnippet><summary>Reveal</summary>FURIA</details>';
   const inspect = (page) => revealProblems(page, [], undefined, recap);
   assert.deepEqual(inspect(html), []);
-  for (const bad of [html.replace('Reveal', 'FURIA'), html.replace('<details ', '<details open '), html + 'Spirit', '<meta property="og:title" content="FURIA">' + html, html + '<a href="/details/2026_06_01/0005--furia">Source</a>']) assert.ok(inspect(bad).length);
+  for (const bad of [html.replace('Reveal', 'FURIA'), html.replace('Reveal', '#11 -&gt; #5'), '<meta content="+81 points">' + html, html.replace('<details ', '<details open '), html + 'Spirit', '<meta property="og:title" content="FURIA">' + html, html + '<a href="/details/2026_06_01/0005--furia">Source</a>']) assert.ok(inspect(bad).length);
 });
 
 test('only a top-eight participant on either date qualifies, ordered by later rank and capped at ten', () => {
@@ -62,4 +62,10 @@ test('a Valve alias in the recap preview is a spoiler', () => {
   const recap = { event: { teams: ['Team Falcons'] } };
   const html = '<details class="recap-disclosure"><summary>Results</summary>Team Falcons</details>';
   assert.match(revealProblems('<meta content="Falcons">' + html, [], undefined, recap).join(), /Falcons/);
+});
+
+test("a participant's qualifying game can be recorded under its opponent's Valve alias", () => {
+  const bounty = { ...event, teams: ['FURIA', 'DENDELE CS'] };
+  const rows = [{ ...final, matches: [{ date: bounty.end, opponent: 'dendele' }] }];
+  assert.equal(compare(bounty, [earlier, { ...later, teams: rows }], now).rows[0].team, 'FURIA');
 });

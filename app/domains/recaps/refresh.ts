@@ -20,15 +20,18 @@ export async function refreshRecaps(dir: string, token: string, now: Date, previ
   const recaps: Recap[] = [];
   const unresolved: string[] = [];
   for (const event of events.values()) {
+    const old = previous.find((r) => r.event.id === event.id);
+    if (old) {
+      const window = releases.filter((r) => r.date >= old.earlier && r.date <= old.later);
+      if (window[0]?.date === old.earlier && window.at(-1)?.date === old.later &&
+          window.some((r) => r.modified + 3 * DAY > now.getTime())) {
+        recaps.push(old);
+        continue;
+      }
+    }
     const recap = compare(event, releases, now, undefined, unresolved);
     if (recap) recaps.push(recap);
-    else {
-      const old = previous.find((r) => r.event.id === event.id);
-      if (!old) continue;
-      const pair = releases.filter((r) => r.date === old.earlier || r.date === old.later);
-      const settling = pair.length === 2 && pair.some((r) => r.modified + 3 * DAY > now.getTime());
-      recaps.push(settling ? old : { ...old, rows: [] });
-    }
+    else if (old) recaps.push({ ...old, rows: [] });
   }
   recaps.sort((a, b) => b.event.end.localeCompare(a.event.end) || b.event.id - a.event.id);
   return { recaps, requests, unresolved };

@@ -9,13 +9,15 @@ import { join, resolve } from 'node:path';
 import { after, before, test } from 'node:test';
 import { fetchData, pruneData, publishData } from '../tools/data-job/data-branch.mjs';
 import { RECAP_DATA, refreshRecaps } from '../app/domains/recaps/index.ts';
-import { MATCHES_FILE, VODS_FILE, WATCH_FILE, runJob } from '../tools/data-job/job.mjs';
+import { MATCHES_FILE, VODS_FILE, WATCH_FILE, runJob as runDataJob } from '../tools/data-job/job.mjs';
 import { BLAST_VODS, ESL_ARCHIVES, ESL_HIGHLIGHTS, PGL_HIGHLIGHTS, PGL_VODS, fakeApis, rawMatch, upload } from './fixtures/cs2.mjs';
 
 const REPO = resolve(import.meta.dirname, '..');
 const START = '2026-11-02T02:00:00Z';
 const later = (hours) => new Date(Date.parse(START) + hours * 3600e3);
 const SECRETS = { pandascore: 'ps-secret', youtube: 'yt-secret' };
+// Most fixtures exercise the 15-minute job without a Valve remote. The VRS test supplies a local one.
+const runJob = (options) => runDataJob({ recapRefresh: null, ...options });
 let dir;
 
 function git(cwd, ...args) {
