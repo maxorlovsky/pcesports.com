@@ -9,7 +9,8 @@
   },
   "snapshots": {
     "before": "live/2026/standings_global_2026_06_01.md",
-    "after": "live/2026/standings_global_2026_07_06.md"
+    "after": "live/2026/standings_global_2026_07_06.md",
+    "next": "live/2026/standings_global_2026_08_03.md"
   },
   "participants": [
     { "esl": "Team Falcons", "pandascore": "Team Falcons", "vrs": "Falcons", "prize": 500000 },

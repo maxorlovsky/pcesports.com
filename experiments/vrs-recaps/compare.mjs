@@ -4,6 +4,9 @@
 // Each release (its standings file and its roster pages) is read at the newest commit that touched it, and the output
 // names that commit, its first (release) commit and any change in between: Valve replaced the 2026-09-07 release a day
 // after publishing it. Dates in Valve's files are Pacific (America/Los_Angeles) dates. Prints Markdown.
+// Valve's model leaves out the matches of events not finished at release time (`filterInProgressEvents` in
+// `model/data_loader.js`); they appear in a later release. So what two releases differ by is the set of matches Valve
+// added between them, compared roster by roster, never a date range.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join, posix } from 'node:path';
@@ -48,6 +51,21 @@ function readFiles(commit, paths) {
   return files;
 }
 
+/**
+ * The items of `later` that `earlier` doesn't hold, as a multiset: by date, opponent and result first, then by date and
+ * result alone, because Valve shows an opponent under its latest name and a renamed opponent would otherwise look new.
+ */
+function added(later, earlier, exact, loose) {
+  const pool = new Map();
+  for (const x of earlier) pool.set(exact(x), [...(pool.get(exact(x)) ?? []), x]);
+  const rest = later.filter((x) => !pool.get(exact(x))?.pop());
+  const loosePool = new Map();
+  for (const x of [...pool.values()].flat()) loosePool.set(loose(x), (loosePool.get(loose(x)) ?? 0) + 1);
+  return rest.filter((x) => !(loosePool.get(loose(x)) > 0 && loosePool.set(loose(x), loosePool.get(loose(x)) - 1)));
+}
+const newMatches = (later, earlier) => added(later, earlier, (m) => `${m.date}|${m.opponent.toLowerCase()}|${m.result}`, (m) => `${m.date}|${m.result}`);
+const newPrizes = (later, earlier) => added(later, earlier, (x) => `${x.date}|${x.prize}`, (x) => `${x.date}|${x.prize}`);
+
 /** Table rows of a Markdown file, as trimmed cells. */
 const rows = (md) => md.split('\n').filter((l) => l.startsWith('|')).map((l) => l.split('|').slice(1, -1).map((c) => c.trim()));
 const key = (name) => name.toLowerCase();
@@ -84,8 +102,8 @@ function loadSnapshot(path) {
   return { path, date, read, release, released, laterChanges, teams, cutoff, credit };
 }
 
-/** The earlier row of a roster: Valve's 3-shared-players rule; the most shared wins, a tie is ambiguous. */
-function findEarlier(before, team) {
+/** A roster's row in another release: Valve's 3-shared-players rule; the most shared wins, a tie is ambiguous. */
+function findRow(before, team) {
   const candidates = before.teams
     .map((t) => ({ team: t, shared: shared(team.roster, t.roster).length }))
     .filter((c) => c.shared >= SHARED_PLAYERS)
@@ -97,45 +115,63 @@ function findEarlier(before, team) {
   return { team: candidates[0].team, shared: candidates[0].shared };
 }
 
+
 const event = JSON.parse(readFileSync(args.event, 'utf8'));
 const before = loadSnapshot(event.snapshots.before);
 const after = loadSnapshot(event.snapshots.after);
+const next = event.snapshots.next ? loadSnapshot(event.snapshots.next) : undefined;
 const inEvent = (d) => d >= event.start && d <= event.end;
-const inWindow = (d) => d > before.cutoff && d <= after.cutoff;
 const vrsNames = new Set(event.participants.map((p) => key(p.vrs)));
+const isEventMatch = (m) => inEvent(m.date) && vrsNames.has(key(m.opponent));
 const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+const span = (list) => (list.length ? `${list.length} (${list.map((m) => m.date).sort()[0]} to ${list.map((m) => m.date).sort().at(-1)})` : '0');
 
 // One earlier row should continue as one later row. When a lineup splits, two later rows claim the same earlier one.
-const earlierOf = new Map(after.teams.map((t) => [t, findEarlier(before, t)]));
+const earlierOf = new Map(after.teams.map((t) => [t, findRow(before, t)]));
 const claims = new Map();
 for (const [t, e] of earlierOf) if (e.team) claims.set(e.team, [...(claims.get(e.team) ?? []), t]);
 const splitOf = (t) => (claims.get(earlierOf.get(t).team) ?? []).filter((x) => x !== t);
+/** Matches the next release holds, dated up to the later release's date, that the later release left out. */
+const heldBack = (team) => {
+  const n = next && findRow(next, team);
+  return n?.team ? newMatches(n.team.matches, team.matches).filter((m) => m.date <= after.date) : [];
+};
+
+// Every release in Valve's repository, to tell whether the two compared are consecutive.
+const releases = git('ls-tree', '-r', '--name-only', 'HEAD', posix.dirname(posix.dirname(event.snapshots.after)))
+  .split('\n').map((f) => f.match(/\/standings_global_(\d{4})_(\d{2})_(\d{2})\.md$/)).filter(Boolean).map((m) => m.slice(1).join('-'));
+const between = [...new Set(releases)].filter((d) => d > before.date && d < after.date);
 
 console.log(`# ${event.event}: Valve global standings ${before.date} -> ${after.date}\n`);
-for (const s of [before, after]) {
+for (const s of [before, after, next].filter(Boolean)) {
   console.log(`- \`${s.path}\` and its roster pages: read at ${s.read.slice(0, 8)}, released in commit ${s.release.slice(0, 8)} on ${s.released}` +
     `${s.laterChanges.length ? ` and **changed after release** (${s.laterChanges.join(', ')})` : ', unchanged since'}; ${s.teams.length} ranked rosters, newest match ${s.cutoff}` +
     `${s.credit ? ', credits HLTV.org' : ''}`);
 }
+console.log(`- Event: ${event.start} to ${event.end} (Pacific dates). Participants: ${event.sources.participants}\n`);
 
 const results = event.participants.map((p) => {
   const named = after.teams.filter((t) => key(t.name) === key(p.vrs));
-  const played = named.filter((t) => t.matches.some((m) => inEvent(m.date) && vrsNames.has(key(m.opponent))));
+  const played = named.filter((t) => t.matches.some(isEventMatch));
   const r = { p, notes: [] };
   if (named.length === 0) return { ...r, problem: `no row named "${p.vrs}" on ${after.date}` };
   if (played.length !== 1) return { ...r, problem: `${played.length} rows named "${p.vrs}" on ${after.date} played other participants in the event's dates` };
   const now = played[0];
   const earlier = earlierOf.get(now);
   r.now = now;
-  r.eventMatches = now.matches.filter((m) => inEvent(m.date) && vrsNames.has(key(m.opponent)));
-  r.otherMatches = now.matches.filter((m) => inWindow(m.date) && !r.eventMatches.includes(m));
-  // Valve dates a prize at the end of the stage that paid it (a Major's Stage 2 on its own last day), so sum the event's dates.
-  r.prizeInEvent = now.prizes.filter((x) => inEvent(x.date)).reduce((sum, x) => sum + x.prize, 0);
-  r.otherPrizes = now.prizes.filter((x) => inWindow(x.date) && !inEvent(x.date));
-  const eventRosters = [...new Set(r.eventMatches.map((m) => m.roster))];
+  r.heldBack = heldBack(now);
+  const eventRosters = [...new Set(now.matches.filter(isEventMatch).map((m) => m.roster))];
   if (eventRosters.length > 1) r.notes.push(`${eventRosters.length} lineups in its event matches`);
-  if (earlier.problem) return { ...r, problem: earlier.problem };
+  if (earlier.problem) return { ...r, problem: earlier.problem, eventMatches: now.matches.filter(isEventMatch) };
   r.then = earlier.team;
+  const fresh = newMatches(now.matches, r.then.matches);
+  r.eventMatches = fresh.filter(isEventMatch);
+  r.eventMatchesBefore = r.then.matches.filter(isEventMatch);
+  r.otherMatches = fresh.filter((m) => !isEventMatch(m));
+  const prizes = newPrizes(now.prizes, r.then.prizes);
+  // Valve dates a prize at the end of the stage that paid it (a Major's Stage 2 on its own last day), so sum the event's dates.
+  r.prizeInEvent = prizes.filter((x) => inEvent(x.date)).reduce((sum, x) => sum + x.prize, 0);
+  r.otherPrizes = prizes.filter((x) => !inEvent(x.date));
   if (key(r.then.name) !== key(now.name)) r.notes.push(`renamed: "${r.then.name}" on ${before.date}`);
   const split = splitOf(now);
   if (split.length) r.notes.push(`split: "${r.then.name}" of ${before.date} also continues as ${split.map((t) => `"${t.name}" #${t.rank}`).join(', ')}`);
@@ -150,44 +186,51 @@ const results = event.participants.map((p) => {
 
 const ok = results.filter((r) => !r.problem).sort((a, b) => a.now.rank - b.now.rank);
 const finalDay = ok.some((r) => r.eventMatches.some((m) => m.date === event.end));
-const spanDays = days(before.cutoff, after.cutoff);
-
-console.log(`- Event: ${event.start} to ${event.end}. Participants: ${event.sources.participants}`);
-console.log(`- Matches the difference covers: after ${before.cutoff} up to ${after.cutoff} (${spanDays} days)\n`);
-console.log('## Eligibility checks\n');
-console.log(`- Earlier snapshot ends before the event starts (${before.cutoff} < ${event.start}): ${before.cutoff < event.start ? 'yes' : 'NO'}`);
-console.log(`- Later snapshot includes the event's last day (${after.cutoff} >= ${event.end}): ${after.cutoff >= event.end ? 'yes' : 'NO'}`);
-console.log(`- A participant's match is dated on the last day (${event.end}): ${finalDay ? 'yes' : 'NO'}`);
+const inBefore = ok.reduce((n, r) => n + r.eventMatchesBefore.length, 0);
+const eventHeldBack = results.reduce((n, r) => n + (r.heldBack ?? []).filter(isEventMatch).length, 0);
+const gap = days(before.date, after.date);
 // Only a paid roster can be checked this way: a $0 prize matches an empty prize table. Valve's table lists a roster's
 // top ten winnings of the past six months, so a small prize can be missing from it.
 const paid = ok.filter((r) => r.p.prize > 0);
 const prizeOff = paid.filter((r) => r.prizeInEvent !== r.p.prize);
+
+console.log('## Eligibility checks\n');
 console.log(`- Each release's newest match is on or before its date: ${[before, after].every((s) => s.cutoff <= s.date) ? 'yes' : 'NO'}`);
-console.log(`- Prize dated in the event's dates equals the organiser's figure: ${paid.length - prizeOff.length} of ${paid.length} rosters with a prize` +
+console.log(`- Consecutive releases, at most 6 weeks apart (${gap} days${between.length ? `; in between: ${between.join(', ')}` : ''}): ${!between.length && gap <= 42 ? 'yes' : 'NO'}`);
+console.log(`- The earlier release holds none of the event's matches: ${inBefore === 0 ? 'yes' : `NO (${inBefore})`}`);
+console.log(`- The later release adds a participant's match dated on the event's last day (${event.end}): ${finalDay ? 'yes' : 'NO'}`);
+if (next) console.log(`- No event match is held back to the ${next.date} release: ${eventHeldBack === 0 ? 'yes' : `NO (${eventHeldBack})`}`);
+console.log(`- Added prize dated in the event's dates equals the organiser's figure: ${paid.length - prizeOff.length} of ${paid.length} rosters with a prize` +
   ` (${ok.length - paid.length} without one aren't checked)` +
   `${prizeOff.length ? ` (differs: ${prizeOff.map((r) => `${r.p.esl} ${r.prizeInEvent} vs ${r.p.prize}`).join('; ')})` : ''}`);
-console.log(`- Snapshots no more than 6 weeks apart in data (${spanDays} days): ${spanDays <= 42 ? 'yes' : 'NO'}`);
-console.log(`- Participants matched in both snapshots: ${ok.length} of ${results.length}\n`);
+console.log(`- Participants matched in both releases: ${ok.length} of ${results.length}\n`);
 
-console.log('## Participants (by rank on the later snapshot)\n');
-console.log(`| Team (organiser) | VRS name | Global rank | Points | Change | Event matches | Other matches in the window | Notes |`);
-console.log('| :- | :- | -: | -: | -: | -: | :- | :- |');
+console.log('## Participants (by rank on the later release)\n');
+console.log(`Event matches and other matches are the ones the ${after.date} release adds to the roster's ${before.date} list.` +
+  `${next ? ` Held back: matches dated up to ${after.date} that only the ${next.date} release holds (events still running at release).` : ''}\n`);
+console.log(`| Team (organiser) | VRS name | Global rank | Points | Change | Event matches | Other matches added |${next ? ' Held back |' : ''} Notes |`);
+console.log(`| :- | :- | -: | -: | -: | -: | :- |${next ? ' :- |' : ''} :- |`);
 for (const r of ok) {
   const d = r.now.points - r.then.points;
-  const other = (r.otherMatches.length ? `${r.otherMatches.length} (${r.otherMatches.at(-1).date} to ${r.otherMatches[0].date})` : '0') +
-    r.otherPrizes.map((x) => `, prize $${x.prize} dated ${x.date}`).join('');
+  const other = span(r.otherMatches) + r.otherPrizes.map((x) => `, prize $${x.prize} dated ${x.date}`).join('');
   const notes = [r.notable ? `notable (top ${NOTABLE_TOP})` : '', ...r.notes].filter(Boolean).join('; ');
-  console.log(`| ${r.p.esl} | ${r.now.name} | #${r.then.rank} -> #${r.now.rank} | ${r.then.points} -> ${r.now.points} | ${d > 0 ? '+' : ''}${d} | ${r.eventMatches.length} | ${other} | ${notes} |`);
+  console.log(`| ${r.p.esl} | ${r.now.name} | #${r.then.rank} -> #${r.now.rank} | ${r.then.points} -> ${r.now.points} | ${d > 0 ? '+' : ''}${d} | ${r.eventMatches.length} | ${other} |${next ? ` ${span(r.heldBack)} |` : ''} ${notes} |`);
 }
-for (const r of results.filter((x) => x.problem)) console.log(`| ${r.p.esl} | ${r.p.vrs} | - | - | - | ${r.eventMatches?.length ?? '-'} | - | not matched: ${r.problem} |`);
+for (const r of results.filter((x) => x.problem)) console.log(`| ${r.p.esl} | ${r.p.vrs} | - | - | - | ${r.eventMatches?.length ?? '-'} | - |${next ? ' - |' : ''} not matched: ${r.problem} |`);
 
 if (args.all) {
-  // Every ranked roster of the later snapshot, to see how often names and lineups change between two releases.
-  const tally = { same: 0, renamed: [], split: [], changed: 0, none: 0, ambiguous: 0, idle: [] };
+  // Every ranked roster of the later release, to see how often names and lineups change between two releases.
+  const tally = { same: 0, renamed: [], split: [], changed: 0, none: 0, ambiguous: 0, idle: [], late: [], held: [] };
+  // Late and held-back matches are counted on clean pairs only (same name, all five players, no split): a renamed or
+  // split roster can take over another row's history, which would look like added matches.
+  const clean = (row, team) => row.team && row.shared === 5 && key(row.team.name) === key(team.name);
   for (const team of after.teams) {
     const e = earlierOf.get(team);
+    if (next && clean(findRow(next, team), team)) tally.held.push(...heldBack(team));
     if (e.problem) { e.problem.startsWith('no row') ? tally.none++ : tally.ambiguous++; continue; }
-    if (!team.matches.some((m) => inWindow(m.date))) tally.idle.push(team.points - e.team.points);
+    const fresh = newMatches(team.matches, e.team.matches);
+    if (clean(e, team) && !splitOf(team).length) tally.late.push(...fresh.filter((m) => m.date <= before.date));
+    if (fresh.length === 0) tally.idle.push(team.points - e.team.points);
     if (splitOf(team).length) tally.split.push(`${e.team.name} -> ${team.name} (${e.shared} shared)`);
     else if (key(e.team.name) !== key(team.name)) tally.renamed.push(`${e.team.name} -> ${team.name}`);
     else if (e.shared < 5) tally.changed++;
@@ -204,7 +247,10 @@ if (args.all) {
   console.log(`- Names held by more than one row: ${twins.length}${twins.length ? `: ${twins.map((l) => `"${l[0].name}" ${l.map((t) => `#${t.rank}`).join(' and ')}`).join('; ')}` : ''}`);
   console.log(`- No row on ${before.date} with 3 shared players (new or newly ranked): ${tally.none}`);
   console.log(`- Several equally close rows on ${before.date}: ${tally.ambiguous}`);
+  console.log(`- Matches the ${after.date} release adds, dated up to ${before.date} (left out of that release), on clean pairs: ${span(tally.late)}`);
+  if (next) console.log(`- Matches dated up to ${after.date} that only the ${next.date} release holds, on clean pairs: ${span(tally.held)}`);
   const moved = tally.idle.filter((d) => d !== 0).map(Math.abs).sort((a, b) => a - b);
-  console.log(`- Matched rosters with no match in the window: ${tally.idle.length}; their points still changed for ${moved.length}` +
-    `${moved.length ? ` (by ${moved[0]} to ${moved.at(-1)}, median ${moved[Math.floor(moved.length / 2)]})` : ''}`);
+  const median = moved.length % 2 ? moved[(moved.length - 1) / 2] : (moved[moved.length / 2 - 1] + moved[moved.length / 2]) / 2;
+  console.log(`- Matched rosters the ${after.date} release adds no match to: ${tally.idle.length}; their points still changed for ${moved.length}` +
+    `${moved.length ? ` (by ${moved[0]} to ${moved.at(-1)}, median ${median})` : ''}`);
 }
