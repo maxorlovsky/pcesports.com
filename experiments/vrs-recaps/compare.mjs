@@ -15,7 +15,7 @@ import { parseArgs } from 'node:util';
 
 /** Valve's own rule (`model/team.js`, TEAM_OVERLAP_TO_SHARE_ROSTER): a roster that keeps 3 players is the same team. */
 const SHARED_PLAYERS = 3;
-/** The recap's notable-team rule this report recommends: a participant in the global top 8 of either snapshot. */
+/** The report's cutoff for a recap with Valve's figures (once cleared): a participant in the top 8 of either release. */
 const NOTABLE_TOP = 8;
 
 const { values: args } = parseArgs({
@@ -169,7 +169,8 @@ const results = event.participants.map((p) => {
   r.eventMatchesBefore = r.then.matches.filter(isEventMatch);
   r.otherMatches = fresh.filter((m) => !isEventMatch(m));
   const prizes = newPrizes(now.prizes, r.then.prizes);
-  // Valve dates a prize at the end of the stage that paid it (a Major's Stage 2 on its own last day), so sum the event's dates.
+  // Valve dates a prize at the last match of the HLTV event it came from (Cologne's Stage 2 on 9 June, Stage 3 and the
+  // playoffs on 21 June), so sum every prize dated inside the event's dates.
   r.prizeInEvent = prizes.filter((x) => inEvent(x.date)).reduce((sum, x) => sum + x.prize, 0);
   r.otherPrizes = prizes.filter((x) => !inEvent(x.date));
   if (key(r.then.name) !== key(now.name)) r.notes.push(`renamed: "${r.then.name}" on ${before.date}`);

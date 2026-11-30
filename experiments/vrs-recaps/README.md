@@ -21,12 +21,12 @@ a date range.
    only show nicknames, so this compares nicknames, ignoring case. The most shared players wins; a tie is reported as
    ambiguous and not matched. A different name is reported as a rename, fewer than 5 shared players as a roster change
    (who left, who joined), and an earlier row that two later rows continue as a split.
-5. It checks that the two releases are consecutive and at most 6 weeks apart, that the earlier one holds none of the
-   event's matches, that the later one adds a participant's match on the event's last day, and, with a `next`
-   release, that none of the event's matches waits for that one. It also checks that each paid roster's prize the
-   later release adds inside the event's dates equals the organiser's figure. Valve dates a prize on the last day of
-   the stage that paid it, so a Major's Stage 2 prizes carry Stage 2's end date. An unpaid roster can't be checked
-   this way, and Valve lists only a roster's top ten prizes.
+5. It checks that at most one release lies between the two and that they are at most 10 weeks apart, that the
+   earlier one holds none of the event's matches, that the later one adds a participant's match on the event's last
+   day, and, with a `next` release, that none of the event's matches waits for that one. It also checks that each paid
+   roster's prize the later release adds inside the event's dates equals the organiser's figure. Valve dates a prize
+   on the last day of the event it came from, as HLTV divides events: Cologne's Stage 2 prizes carry 9 June, Stage 3's
+   the final's 21 June. An unpaid roster can't be checked this way, and Valve lists only a roster's top ten prizes.
 6. For every participant it lists what the later release adds to its earlier list: the matches inside the event's
    dates against other participants ("event matches"), and every other match and prize ("other matches added"). A
    match is the same in both releases by its date, opponent and result, or by date and result alone, because Valve
@@ -40,8 +40,9 @@ points moved for rosters the later release adds no match to.
 `events.mjs` checks the report's release-pair rules on a whole year: PandaScore's tier `s` and `a` events (one per
 serie), and for each the first release that holds a match of its last day and the last release before it that holds
 none of its matches (a participant against a participant, inside the event's Pacific dates). It counts the events
-each rule keeps. Team names are matched loosely (case, spaces, "Team", "Esports", "Gaming"), and the output says how
-many of each event's teams it found.
+each rule keeps, against a rule on dates (the releases' newest matches around the event's dates). Team names are
+matched loosely (case, punctuation and spaces, a leading "Team", a trailing "Esports", "Gaming", "Team" or "Club"), and
+the output says how many of each event's teams the pair's two releases hold.
 
 ## Run it
 

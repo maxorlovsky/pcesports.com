@@ -49,7 +49,7 @@ Repository: <https://github.com/ValveSoftware/counter-strike_regional_standings>
 | **Unfinished events** | Valve's model drops every match of an event not finished at release time (`filterInProgressEvents`), and adds them in a later release. 9z's five matches of 1 to 5 July are missing from the 6 July release and in the 3 August one. Of the matches the 6 July release adds to rosters that kept their name and five players (and share it with no other row), 51 are dated 23 May to 1 June, missing from the 1 June release; 44 matches dated 27 June to 6 July are missing from the 6 July release and first appear on 3 August. So a release covers the events finished by its date, not every match up to its newest date | [V3] (`filterInProgressEvents`); `compare.mjs --all` |
 | **Time zone** | Valve writes match and prize dates as Pacific dates (America/Los_Angeles). PandaScore's times are UTC, so an Asian event's early matches fall on the day before in Valve's files: PGL Major Singapore's Stage 1 starts at 2026-11-24T04:00Z, which is 23 November in Pacific time. Cologne's dates are the same in both | [V3]; `model/main.js` (`timeZone: 'America/Los_Angeles'`) |
 | **Standings fields** | Rank ("Standing"), points (whole numbers), the team name, the roster (player nicknames) and a link to the details page. No team or player ids, no logos, no country, no change from the last release | `standings_global_2026_07_06.md` |
-| **Details fields** | Team name, roster, global and regional rank, region, the points with one decimal ("Final Rank Value") and how they were built (four factors and head-to-head adjustments). A table of every match counted: date, opponent's name, W/L, weights, the factor values, the head-to-head adjustment and the five players who played it. A table of the roster's top ten prizes of the past six months: the event's date (the last day of the stage that paid it) and the amount. **No event names, scores, maps or stages** | `details/2026_07_06/0005--furia--fallen-kscerato-molodoy-yekindar-yuurih.md` |
+| **Details fields** | Team name, roster, global and regional rank, region, the points with one decimal ("Final Rank Value") and how they were built (four factors and head-to-head adjustments). A table of every match counted: date, opponent's name, W/L, weights, the factor values, the head-to-head adjustment and the five players who played it. A table of the roster's top ten prizes of the past six months: the date of the event's last match (as HLTV divides events: at Cologne, Stage 2's prizes carry 9 June, Stage 3's and the playoffs' the final's 21 June) and the amount. **No event names, scores, maps or stages** | `details/2026_07_06/0005--furia--fallen-kscerato-molodoy-yekindar-yuurih.md` |
 | **Roster shown** | Valve's "active roster": the most recent players with at least 5 of the roster's last 10 matches. It can lag: Gaimin Gladiators played with fer from 2026-05-22, but the 1 June file still lists felps | Valve's `model/team.js` (`setActiveRoster`); the two Gaimin Gladiators pages |
 | **Same team over time** | Valve's model treats a lineup as the same team if it keeps 3 players (`TEAM_OVERLAP_TO_SHARE_ROSTER = 3`), by player id, and gives it its latest name. A lineup with three or more new players is a new roster. The files show nicknames only, so the comparison matches nicknames (ignoring case); a player who changes nickname between releases lowers the count, which fails safe (no movement shown) | `model/team.js`, `model/data_loader.js` (`insertTeam`) |
 | **Attribution** | The last line of every standings and details file: "Event data for Regional Standings provided by HLTV.org" [V1] | Every file read |
@@ -156,21 +156,30 @@ same rules apply and the rows add the rank and points.
    - The later release is the first global release that holds an event match (participant against participant) dated
      on the event's last day.
    - The earlier release is the last one before it that holds none of the event's matches.
-   - At most one release may lie between them. That keeps an event that runs across a release date and has stages
-     finished by then: Valve counts each stage as its own event (a Major's Stage 2 prizes carry Stage 2's last day).
-     IEM Kraków 2026's Play-In (28 to 30 January) is in the 2 February release, so its pair is 5 January -> 2 March
-     (56 days). The PGL Major Singapore (Stage 1 from 24 November, playoffs 10 to 13 December) will likely have its
-     early stages in the 7 December release, so its pair would be 2 November -> 4 January.
+   - At most one release may lie between them. That keeps an event that runs across a release date with parts
+     finished by then: Valve's events are HLTV's, and some stages are events of their own (Cologne's Stage 2 prizes
+     carry Stage 2's last day, 9 June, while Stage 3 and the playoffs were one event). IEM Kraków 2026's Play-In (28
+     to 30 January) is in the 2 February release, so its pair is 5 January -> 2 March (56 days). The PGL Major
+     Singapore (Stage 1 from 23 November in Pacific time, playoffs 10 to 13 December) will likely have its first
+     stages in the 7 December release, so its pair would be 2 November -> 4 January (63 days).
    - The two are at most 10 weeks apart. Two releases or more between them, or a longer gap (a skipped month on top of
      a straddling event), means no automatic recap.
    - A release whose newest match is after its own date is rejected (the withdrawn September version).
    - `events.mjs` checks the rules on PandaScore's 21 tier `s` and `a` events of 2026 that finished before the
-     2 November release. Allowing one release between keeps all 21. Only consecutive releases keeps 20 (not Kraków).
-     A rule on dates (the earlier release's newest match before the first day, the later's on or after the last) keeps
-     16: it also drops ESL Pro League Seasons 23 and 24, PGL Bucharest and XSE Pro League, which ran across a release
-     date that held none of their matches. Its team matching is loose (case, spaces, "Team", "Esports"): it found 12 of
-     16 teams for IEM Rio, 19 of 24 for ESL Pro League Season 23 and 29 of 32 for Cologne, and 8 of 8 or more than 75%
-     elsewhere, so an unfound team's early matches could hide in an earlier release.
+     2 November release:
+     - The pair by matches keeps all 21 with one release between, and 20 with consecutive releases only (not
+       Kraków).
+     - A pair by dates (the last release whose newest match is before the first day, the first whose newest match is
+       on or after the last) also keeps all 21 with one release between, but with wider windows. ESL Pro League
+       Season 23 gets 2 February -> 6 April (63 days, not 35), PGL Bucharest 2 March -> 4 May (63, not 28), XSE Pro
+       League 1 June -> 3 August (63, not 28) and ESL Pro League Season 24 7 September -> 2 November (56, not 28):
+       those events ran across a release date that held none of their matches. With consecutive releases only, the
+       date rule keeps 16.
+     - So the rule by matches gives the narrowest window that holds the whole event.
+     - Its team matching is loose (case, punctuation and spaces, a leading "Team", a trailing "Esports", "Gaming",
+       "Team" or "Club"). At the pair's two releases it found every team of 12 events, and at worst 14 of 16 (XSE Pro
+       League's earlier release), 7 of 8 (Thunderpick) and 30 of 32 (BLAST Bounty Summer). An unfound team's early
+       matches could hide in the earlier release.
 3. **Settled release:** each file of the pair unchanged for 3 days, then read at its newest commit, which the recap
    records. The September release was replaced about 20 hours after it was first committed.
 4. **Team:**
@@ -201,8 +210,9 @@ same rules apply and the rows add the rank and points.
   whether a new release has settled.
 - **Recompute on change:** if a file of a shown recap changes after the commit it was read at, the job recomputes the
   recap and links the newer commit.
-- **Lifetime:** a recap shows until the next eligible one replaces it, or is dropped when Valve removes a file. No
-  YouTube data is involved, so the 30-day rule doesn't apply.
+- **Lifetime:** each event's recap page stays, as a static page in the sitemap; the Watch page links the newest one.
+  A page is updated if Valve changes a file, and loses a link Valve removes. No YouTube data is involved, so the
+  30-day rule doesn't apply.
 
 **Where it lives, and spoilers.**
 

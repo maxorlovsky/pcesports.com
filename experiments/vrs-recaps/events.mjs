@@ -3,8 +3,10 @@
 // Reads PandaScore's tier `s` and `a` CS2 tournaments that began in the year up to the newest release (cached in
 // cache/), groups them by serie (one event), and for each event finds Valve's global releases that hold its matches:
 // a match on a participant's details page, against another participant, inside the event's Pacific dates. Team names
-// are matched loosely (case, spaces, "Team", "Esports", "Gaming"), so a few teams per event go unfound; the output
-// says how many were found. Prints Markdown.
+// are matched loosely (case, every character but letters and digits, a leading "Team", a trailing "Esports", "Gaming",
+// "Team" or "Club"), so a few teams per event go unfound; the output says how many each release of the pair holds.
+// For comparison it also applies a rule on dates: the last release whose newest match is before the event's first
+// day, and the first whose newest match is on or after its last. Prints Markdown.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -47,7 +49,8 @@ const releases = git('ls-tree', '-r', '--name-only', 'HEAD', 'live')
     for (const t of teams) {
       t.matches = rows(pages.get(t.details)).filter((c) => /^\d+$/.test(c[0]) && /^\d{4}-\d{2}-\d{2}$/.test(c[2])).map((c) => ({ date: c[2], opponent: norm(c[3]) }));
     }
-    return { date, teams };
+    const newestMatch = teams.flatMap((t) => t.matches.map((m) => m.date)).sort().at(-1);
+    return { date, teams, newestMatch };
   })
   .sort((a, b) => a.date.localeCompare(b.date));
 const newest = releases.at(-1).date;
@@ -80,25 +83,40 @@ const series = Object.values(Object.groupBy(tournaments, (t) => t.serie_id))
   .filter((s) => s.end && s.end < newest)
   .sort((a, b) => a.start.localeCompare(b.start));
 
-const kept = { consecutive: 0, oneBetween: 0 };
+// The two limits on a pair: consecutive releases at most 6 weeks apart, or at most one release between, 10 weeks.
+const limits = { consecutive: (e, l) => l - e === 1 && days(releases[e].date, releases[l].date) <= 42, oneBetween: (e, l) => l - e <= 2 && days(releases[e].date, releases[l].date) <= 70 };
+const kept = { matches: { consecutive: 0, oneBetween: 0 }, dates: { consecutive: 0, oneBetween: 0 } };
+const pairText = (e, l) => `${releases[e].date} -> ${releases[l].date} (${days(releases[e].date, releases[l].date)} days)`;
 console.log(`# Tier s and a events of ${args.year} (PandaScore) finished before Valve's ${newest} release\n`);
-console.log('| Event | Pacific dates | Teams found | Last stage | Holds the final | Last release with none | Consecutive, 6 weeks | One between, 10 weeks |');
-console.log('| :- | :- | -: | -: | :- | :- | :- | :- |');
+console.log('Teams found: how many of the event\'s teams the pair\'s earlier and later releases hold, by loose name.\n');
+console.log('| Event | Pacific dates | Last stage | Pair by matches | Teams found | Consecutive, 6 weeks | One between, 10 weeks | Pair by dates | Consecutive, 6 weeks | One between, 10 weeks |');
+console.log('| :- | :- | -: | :- | :- | :- | :- | :- | :- | :- |');
 for (const s of series) {
   const eventMatches = (r, pred = () => true) => r.teams
     .filter((t) => s.teams.has(t.name))
     .flatMap((t) => t.matches.filter((m) => s.teams.has(m.opponent) && m.date >= s.start && m.date <= s.end && pred(m)));
-  const found = new Set(releases.at(-1).teams.filter((t) => s.teams.has(t.name)).map((t) => t.name)).size;
+  const found = (r) => new Set(r.teams.filter((t) => s.teams.has(t.name)).map((t) => t.name)).size;
+  // By matches: the first release holding a match of the last day, and the last release before it holding none.
   const later = releases.findIndex((r) => eventMatches(r, (m) => m.date === s.end).length > 0);
   let earlier = -1;
   for (let i = later - 1; i >= 0; i--) if (eventMatches(releases[i]).length === 0) { earlier = i; break; }
-  const gap = later > 0 && earlier >= 0 ? days(releases[earlier].date, releases[later].date) : undefined;
-  const consecutive = earlier >= 0 && earlier === later - 1 && gap <= 42;
-  const oneBetween = earlier >= 0 && later - earlier <= 2 && gap <= 70;
-  kept.consecutive += consecutive;
-  kept.oneBetween += oneBetween;
-  const pair = earlier >= 0 ? `${releases[earlier].date} -> ${releases[later].date} (${gap} days)` : '-';
-  console.log(`| ${s.name} | ${s.start} to ${s.end} | ${found} of ${s.teams.size} | ${s.lastStage} | ${later >= 0 ? releases[later].date : 'none'} |` +
-    ` ${earlier >= 0 ? releases[earlier].date : 'none'} | ${consecutive ? 'kept' : 'no recap'} | ${oneBetween ? `kept, ${pair}` : 'no recap'} |`);
+  // By dates: the releases' newest matches around the event's dates.
+  const dLater = releases.findIndex((r) => r.newestMatch >= s.end);
+  const dEarlier = releases.findLastIndex((r) => r.newestMatch < s.start);
+  const cells = [];
+  for (const [rule, e, l] of [['matches', earlier, later], ['dates', dEarlier, dLater]]) {
+    const ok = e >= 0 && l > e;
+    cells.push(ok ? pairText(e, l) : '-');
+    if (rule === 'matches') cells.push(ok ? `${found(releases[e])} and ${found(releases[l])} of ${s.teams.size}` : '-');
+    for (const limit of ['consecutive', 'oneBetween']) {
+      const keep = ok && limits[limit](e, l);
+      kept[rule][limit] += keep;
+      cells.push(keep ? 'kept' : 'no recap');
+    }
+  }
+  console.log(`| ${s.name} | ${s.start} to ${s.end} | ${s.lastStage} | ${cells.join(' | ')} |`);
 }
-console.log(`\nKept: consecutive releases ${kept.consecutive} of ${series.length}; one release between, 10 weeks ${kept.oneBetween} of ${series.length}`);
+for (const rule of ['matches', 'dates']) {
+  console.log(`\nPair by ${rule}: kept ${kept[rule].consecutive} of ${series.length} with consecutive releases (6 weeks),` +
+    ` ${kept[rule].oneBetween} of ${series.length} with one release between (10 weeks)`);
+}
