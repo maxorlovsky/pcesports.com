@@ -36,7 +36,7 @@ test('a recap hides names in its summary, metadata, surrounding text and links',
   const recap = compare(event, [earlier, later], now);
   const html = '<details class="recap-disclosure" data-nosnippet><summary>Reveal</summary>FURIA</details>';
   const inspect = (page) => revealProblems(page, [], undefined, recap);
-  assert.deepEqual(inspect(html), []);
+  assert.deepEqual(inspect('<meta name="theme-color" content="#123456">' + html), []);
   for (const bad of [html.replace('Reveal', 'FURIA'), html.replace('Reveal', '#11 -&gt; #5'), '<meta content="+81 points">' + html, html.replace('<details ', '<details open '), html + 'Spirit', '<meta property="og:title" content="FURIA">' + html, html + '<a href="/details/2026_06_01/0005--furia">Source</a>']) assert.ok(inspect(bad).length);
 });
 

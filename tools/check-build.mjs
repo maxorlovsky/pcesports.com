@@ -126,8 +126,10 @@ export function revealProblems(html, entries, crests = listedCrests(entries), re
     const shown = page.replace(full, `<details${attributes}>${summary}</details>`);
     for (const name of teamsIn(shown, [...new Set([...names, ...recap.event.teams, ...recap.event.teams.map(valveName)])])) problems.push(`names ${name} outside the closed recap`);
     if (/\/details\/\d{4}_\d{2}_\d{2}\//i.test(decodeHTML(shown))) problems.push('a Valve roster link is outside the closed recap');
-    const preview = decodeHTML(shown.replace(/<[^>]+>/g, ' ') + ' ' + [...shown.matchAll(TEXT_ATTRIBUTES)].map((m) => m[3]).join(' '));
-    if (/#\s*\d+|[+-]?\d+\s+points?\b/i.test(preview)) problems.push('a Valve rank or point figure is outside the closed recap');
+    // A numeric hex theme color is browser chrome, not a displayed rank.
+    const markup = shown.replace(/<meta\b[^>]*\bname=["']theme-color["'][^>]*>/gi, ' ');
+    const preview = decodeHTML(markup.replace(/<[^>]+>/g, ' ') + ' ' + [...markup.matchAll(TEXT_ATTRIBUTES)].map((m) => m[3]).join(' '));
+    if (/#\s*\d+\b|[+-]?\d+\s+points?\b/i.test(preview)) problems.push('a Valve rank or point figure is outside the closed recap');
     const recapCrests = listedCrests([...entries, { teams: recap.event.teams }]);
     for (const teams of crestsIn(shown, recapCrests)) problems.push(`shows ${teams.join(' / ')}'s crest outside the closed recap`);
     return problems;
