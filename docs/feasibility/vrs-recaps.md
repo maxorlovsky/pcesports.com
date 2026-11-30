@@ -179,8 +179,8 @@ own data, not to the VRS.
    - Its later row is found by its VRS name (ignoring case), and must have played another participant inside the
      event's dates.
    - Its earlier row is the one sharing 3 or more players, and no other later row may continue that same earlier row.
-   - Several later rows of that name in the event's dates: no row is the team's, so it is listed by name only, with
-     no link and no figure, until an alias settles which row it is.
+   - Several later rows of that name in the event's dates: no row is the team's, so omit it until an alias confirms a
+     qualifying row (owner decision for the figures version).
    - No earlier row, two equally close earlier rows, or a split: the team is listed with its later row only. Link-only,
      it gets its later link and "no earlier row"; with figures, its later rank and points, without movement. Nothing
      is compared with a split earlier row, which belongs to no single later row.
@@ -195,7 +195,7 @@ own data, not to the VRS.
 - **Link-only:** the teams of the event's last stage in PandaScore (Cologne: the 8 playoff teams), in alphabetical
   order of PandaScore's names. It uses the site's own data only, so Valve's ranks neither choose nor order the list. A
   last stage of more than 10 teams (Esports World Cup 2026's playoffs had 16) gets no automatic list, so no recap.
-- **With figures, once cleared:** participants in the global top 8 of either release, at most 10 rows, ordered by the
+- **With figures:** participants in the global top 8 of either release, at most 10 rows, ordered by the
   later rank. It's small, and keeps the teams that came into the event as favourites and the ones that rose. At
   Cologne it gives nine rows, the prototype's five included.
 
@@ -255,13 +255,13 @@ own data, not to the VRS.
   upkeep low [D1]. I didn't time a manual recap.
 - **Automatic:** the rules above, run by the data job. It reads Valve's files on the server (reading, not
   republishing) and publishes only PandaScore's team names and Valve's links.
-- **Recommended: automatic link-only**, with a manual recap as the owner's option for an event the rules skip.
+- **Owner decision: automatic with figures.** Skip events outside the eligibility rules.
 
-**If figures are cleared later.** The rows add "#11 -> #5, +81 points" in that exact form. The change is the difference
+**Approved figures format.** The rows add "#11 -> #5, +81 points" in that exact form. The change is the difference
 of the two whole-point figures in Valve's standings files, and it is the only figure the site computes: no decimals
 from the details pages, no per-match or per-event split. The window label stays the same.
 
-## 6. Decisions for the owner
+## 6. Original options considered before the 2026-11-30 decision
 
 1. **Valve's figures on the site.** Pick one; `link-only` is what this report recommends until Valve answers:
    - **`link-only`** (recommended): the site's own team list and links only, likely no permission needed.

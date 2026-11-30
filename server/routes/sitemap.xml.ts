@@ -6,5 +6,6 @@ import { SITEMAP_PATHS, sitemapXml } from '~~/app/domains/site';
 export default defineEventHandler((event) => {
   setResponseHeader(event, 'content-type', 'application/xml; charset=utf-8');
 
-  return sitemapXml([...SITEMAP_PATHS, ...guidePaths(), ...loadRecaps().map((r) => recapPath(r.event.id))]);
+  const paths = loadRecaps().map((r) => recapPath(r.event.id));
+  return sitemapXml([...SITEMAP_PATHS, ...guidePaths(), ...paths]);
 });

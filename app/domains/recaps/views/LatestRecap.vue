@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { recapPath } from '../compare.ts';
+if (import.meta.prerender) {
+  const { loadRecaps } = await import('../archive.ts');
+  prerenderRoutes(loadRecaps().map((r) => recapPath(r.event.id)));
+}
 const { data: latest } = await useAsyncData('latest-recap', async () => {
   if (import.meta.server) {
     const { loadRecaps } = await import('../archive.ts');
-    const archive = loadRecaps();
-    prerenderRoutes(archive.map((r) => recapPath(r.event.id)));
-    const recap = archive[0];
+    const recap = loadRecaps()[0];
     if (recap) return { path: recapPath(recap.event.id), name: recap.event.name };
   }
   return null;

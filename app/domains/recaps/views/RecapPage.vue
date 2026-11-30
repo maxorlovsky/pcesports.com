@@ -12,7 +12,8 @@ const date = (iso: string, year: boolean) => new Intl.DateTimeFormat('en-GB', { 
 const earlier = date(recap.value.earlier, recap.value.earlier.slice(0, 4) !== recap.value.later.slice(0, 4));
 const later = date(recap.value.later, true);
 const title = `${recap.value.event.name} VRS recap`;
-const description = `Global VRS change of ${recap.value.event.name} teams between Valve's ${earlier} and ${later} releases.`;
+const eventName = recap.value.event.id === 10488 ? 'Cologne Major' : recap.value.event.name;
+const description = `Global VRS change of ${eventName} teams between Valve's ${earlier} and ${later} releases.`;
 usePageSeo({ title, description, path: recapPath(id) });
 </script>
 
@@ -22,8 +23,8 @@ usePageSeo({ title, description, path: recapPath(id) });
     <h1>{{ title }}</h1>
     <p>{{ description }}</p>
     <details class="recap-disclosure" data-nosnippet>
-      <summary>Show results of every event Valve counted up to {{ later }}, not only {{ recap.event.name }}</summary>
-      <p>Valve adds an event once it has finished, so any change between the two comes from every event added in that time and from older results losing weight.</p>
+      <summary>Show results of every event Valve counted up to {{ later }}, not only {{ eventName }}</summary>
+      <p>Valve adds an event once it has finished, so any change between the two comes from every event added in that time, not only {{ eventName }}, and from older results losing weight. <a :href="REPOSITORY">Figures on Valve's GitHub.</a></p>
       <ul v-if="recap.rows.length">
         <li v-for="row in recap.rows" :key="row.team">
           <strong>{{ row.team }}</strong> <span>{{ row.movement }}</span>

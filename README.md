@@ -106,9 +106,12 @@ Each run:
    which the state folder keeps. The first run reads that year (about a dozen requests), and a run after the job was
    off longer than the 3 days each run reads catches up on the stretch it missed; until such a read succeeds the list
    keeps its entries. A stored match from before the record kept map lengths takes them from that year's read;
-6. publishes the data branch if the data changed and the last publish is 30 minutes old or more, then starts the deploy
+6. once a day reads finished events from PandaScore and fetches Valve's invitation releases into `vrs.git` in the state
+   folder. The recap archive begins with the Cologne Major 2026. Each event's page stays in the sitemap and Watch links
+   the newest. See `app/domains/recaps/README.md` for the publication rules;
+7. publishes the data branch if the data changed and the last publish is 30 minutes old or more, then starts the deploy
    (`gh workflow run ci.yml --ref master`);
-7. writes `report.md`, `state.json` and a line in `job.log` in its state folder, `~/.local/state/pcesports-data-job/`.
+8. writes `report.md`, `state.json` and a line in `job.log` in its state folder, `~/.local/state/pcesports-data-job/`.
    With nothing wrong it prints nothing; a problem goes to stderr and the exit code is 1.
 
 **Batching:** at most one publish per 30 minutes (2 minutes' slack for how long a run takes, so it is the second run
