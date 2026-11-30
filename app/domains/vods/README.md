@@ -26,7 +26,8 @@ Invariants:
 - **Only whitelisted channels.** A channel joins `channels.json` only after the two-step check: the organiser's own
   site links the main channel, and the main channel's featured-channels section lists the VOD or highlights channel. Lookup by
   handle alone is not safe. The job re-checks daily that each channel it reads (`POLLED_CHANNELS`) is still featured by
-  its parent and that its uploads playlist is the listed one, and stops reading a channel that fails, saying so.
+  its parent and that its uploads playlist is the listed one, and stops reading a channel that fails, saying so (its
+  stored links stay until it leaves `channels.json`).
 - **Two kinds, kept apart.** A `vods` channel holds full matches, a `highlights` channel the organiser's official
   highlights; a full match is linked only from the first, highlights only from the second, and a title that says
   "highlights" is never a full match, however long (highlights run from minutes to over an hour).

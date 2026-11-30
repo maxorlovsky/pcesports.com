@@ -87,12 +87,11 @@ A visitor saves a replay with the bookmark on its card, and finds it at `/watch/
 head (and from the page's empty state), after it has left the shortlist too. The page keeps the list in the browser's
 local storage (`ui/useSaved.ts`; the key, `SAVED_KEY`, in `saved.ts`): a JSON array of PandaScore match ids, each with
 what its card showed (event, stage, day, teams), the newest `SAVED_LIMIT` (100): a 101st save drops the oldest. Never
-a YouTube id, and nothing leaves the browser.
+a YouTube id, and nothing leaves the browser. Saving marks nothing watched and opens no team.
 
 - **Only with the script and storage**, as watched replays: the toggle renders after mount, and not at all where
   storage can't be read and written; corrupt or foreign storage reads as nothing saved, and a record this page didn't
   write is left out. The Saved view then says why it is empty. With JavaScript off it says it needs it.
-- **Saving is not watching.** It marks nothing watched and opens no team.
 - **What plays comes from the build only.** The Saved view's payload holds the current links of `vods.json` (full
   matches and highlights, nothing else of a match) of the matches that began in the last `SAVED_DAYS` (the matches
   data's `KEEP_DAYS`, 30) before the build (`replayLinks`); the browser picks the saved ones. So a saved match plays for
@@ -161,8 +160,9 @@ Four guides describe this page, and so do its own "How it works" promises: `watc
 the reveal, watched replays), `how-the-watch-rating-works.md` (the order, hidden teams), `cs2-formats-explained.md` (the
 stage line, hidden teams) and `where-to-watch-official-cs2-vods.md` (the card and its link). A change to the page's
 order, cards or reveal rewrites every one of their lines it makes untrue (search them all for the claim), saying exactly
-what the code does (the order is label, then stakes, not the rating). Look at a change with the live list too (the
-`data` branch's files in the data folders): a Major week lists about 60 matches, more than a hand-made fixture.
+what the code does (the order is label, then stakes, not the rating). Look at a change with the live list (the `data`
+branch's files; about 60 matches on a Major week), with test highlights when it has none, and measure a card change
+against the base, before and after mount, with every stage name `matches.json` holds, at 320 to 1920 px.
 
 ## Artwork
 
