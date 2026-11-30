@@ -66,10 +66,15 @@ ul {
 
 li {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
   gap: var(--space-2);
   border-top: 1px solid var(--color-border);
   padding-block: var(--space-3);
+}
+
+li span {
+  font-variant-ligatures: none;
+  white-space: nowrap;
 }
 
 small a + a {
