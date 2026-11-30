@@ -782,14 +782,16 @@ test('daily VRS publication keeps the settled comparison until a corrected file 
   const page = () => dataFile(origin, RECAP_DATA).recaps[0];
   release('2026-06-01', 100, '2026-05-31', '2026-06-01T12:00:00Z');
   await run('2026-07-12');
-  assert.ok(!dataFiles(origin).includes(RECAP_DATA));
+  assert.deepEqual(dataFile(origin, RECAP_DATA).recaps, []);
+  assert.deepEqual(dataFile(origin, RECAP_DATA).notices.map((n) => [n.id, n.reason]), [[3, 'open'], [1, 'waiting']]);
   // A future-dated match anywhere in the file invalidates a release, even when another match confirms the final day.
   release('2026-07-06', 123, '2026-06-21', '2026-07-06T12:00:00Z', '2026-07-07');
   await run('2026-07-13');
-  assert.ok(!dataFiles(origin).includes(RECAP_DATA));
+  assert.equal(dataFile(origin, RECAP_DATA).notices.find((n) => n.id === 1).reason, 'missing');
   const first = release('2026-07-06', 123, '2026-06-21', '2026-07-07T12:00:00Z');
   await run('2026-07-14');
   assert.deepEqual(dataFile(origin, RECAP_DATA).recaps.map((r) => r.event.id), [1]);
+  assert.equal(page().incompleteIdentities, true);
   assert.equal(page().event.end, '2026-06-21');
   const report = readFileSync(join(state, 'report.md'), 'utf8');
   assert.match(report, /no Valve row by name for Bravo/);
