@@ -49,7 +49,12 @@ function predecessor(team: Standing, earlier: Standing[]) {
   if (shared[0] && shared[0].count !== shared[1]?.count) return shared[0].row;
 }
 
-export function compare(event: Event, releases: Release[], now: Date, names = aliases): Recap | null {
+export function valveName(team: string) {
+  const alias = aliases[team];
+  return typeof alias === 'string' ? alias : alias?.name ?? team;
+}
+
+export function compare(event: Event, releases: Release[], now: Date, names = aliases, unresolved?: string[]): Recap | null {
   if (!event.lastStage || event.lastStage > 10) return null;
   const participants = event.teams.map((team) => {
     const alias = names[team] ?? team;
@@ -73,7 +78,10 @@ export function compare(event: Event, releases: Release[], now: Date, names = al
   const rows = participants.flatMap(({ team, name, player }) => {
     const candidates = later.teams.filter((t) => t.name.toLowerCase() === name && played(t, event.start) && (!player || t.players.includes(player)));
     const after = candidates[0];
-    if (!after || candidates.length !== 1) return [];
+    if (!after || candidates.length !== 1) {
+      unresolved?.push(`${event.name}: ${team} (${candidates.length} matching Valve rows)`);
+      return [];
+    }
     const old = prior.get(after);
     const before = old && claims.get(old) === 1 ? old : undefined;
     if (after.rank > 8 && (!before || before.rank > 8)) return [];

@@ -39,3 +39,27 @@ test('a recap hides names in its summary, metadata, surrounding text and links',
   assert.deepEqual(inspect(html), []);
   for (const bad of [html.replace('Reveal', 'FURIA'), html.replace('<details ', '<details open '), html + 'Spirit', '<meta property="og:title" content="FURIA">' + html, html + '<a href="/details/2026_06_01/0005--furia">Source</a>']) assert.ok(inspect(bad).length);
 });
+
+test('only a top-eight participant on either date qualifies, ordered by later rank and capped at ten', () => {
+  const names = Array.from({ length: 13 }, (_, i) => `Team ${i + 1}`);
+  const before = names.map((name, i) => ({ ...row, name, rank: i + 1, players: ['a', 'b', 'c'].map((p) => p + i) }));
+  // Teams 4..11 take ranks 1..8. Teams 1..3 drop to 9..11 and 12..13 never reach the top eight.
+  const after = before.map((team, i) => ({ ...team, rank: i < 3 ? i + 9 : i < 11 ? i - 2 : i + 1, matches: [{ date: event.end, opponent: names[(i + 1) % names.length].toLowerCase() }] }));
+  const run = (teams) => compare({ ...event, teams }, [{ ...earlier, teams: before }, { ...later, teams: after }], now).rows.map((r) => r.team);
+  assert.deepEqual(run(names), [...names.slice(3, 11), names[0], names[1]]);
+  assert.deepEqual(run(names.slice(7)), names.slice(7, 11));
+});
+
+test('two shared players or equally close predecessors do not establish movement', () => {
+  const run = (teams) => compare(event, [{ ...earlier, teams }, later], now).rows[0];
+  for (const teams of [[{ ...row, players: ['a', 'b', 'z'] }], [row, { ...row, rank: 2 }]]) {
+    assert.equal(run(teams).before, null);
+    assert.equal(run(teams).movement, '#5, 1797 points');
+  }
+});
+
+test('a Valve alias in the recap preview is a spoiler', () => {
+  const recap = { event: { teams: ['Team Falcons'] } };
+  const html = '<details class="recap-disclosure"><summary>Results</summary>Team Falcons</details>';
+  assert.match(revealProblems('<meta content="Falcons">' + html, [], undefined, recap).join(), /Falcons/);
+});

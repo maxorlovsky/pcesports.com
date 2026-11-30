@@ -71,7 +71,7 @@ export async function fetchPandaScoreTierResults(options: PandaScoreOptions & { 
   return { matches, requests };
 }
 
-/** All stages of series beginning in the recap archive's window, including future stages of unfinished series. */
+/** Tier s and a tournaments whose stage begins in the requested date range. */
 export function fetchRecapStages<T>(options: PandaScoreOptions) {
   return list<T>(options, '/csgo/tournaments', {
     'filter[tier]': 's,a', 'range[begin_at]': range(options.from, options.to), sort: 'begin_at,id',

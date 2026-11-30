@@ -749,12 +749,12 @@ test('pull.mjs builds without data when origin has no data branch yet, and stops
 test('daily VRS publication keeps the settled comparison until a corrected file settles', async () => {
   const { clone, origin, state } = scratch('recap-site');
   const { clone: valve } = scratch('recap-source');
-  const release = (day, points, match, committed) => {
+  const release = (day, points, match, committed, extraMatch) => {
     const date = day.replaceAll('-', '_');
     const path = `details/${date}/row.md`;
     const folder = join(valve, 'invitation/2026');
     mkdirSync(join(folder, 'details', date), { recursive: true });
-    writeFileSync(join(folder, path), `| 1 | x | ${match} | Bravo | W |\n`);
+    writeFileSync(join(folder, path), [match, extraMatch].filter(Boolean).map((date, i) => `| ${i + 1} | x | ${date} | Bravo | W |\n`).join(''));
     writeFileSync(join(folder, `standings_global_${date}.md`), `| 1 | ${points} | Alpha | a, b, c | [row](${path}) |\n`);
     git(valve, 'add', '.');
     const result = spawnSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-qm', day], {
@@ -764,14 +764,16 @@ test('daily VRS publication keeps the settled comparison until a corrected file 
     git(valve, 'push', '-q', 'origin', 'master');
     return git(valve, 'rev-parse', 'HEAD');
   };
-  const stage = { serie_id: 1, tier: 's', league: { name: 'IEM' }, serie: { full_name: 'Test', end_at: '2026-06-21T17:00:00Z' },
-    teams: [{ name: 'Alpha' }, { name: 'Bravo' }], matches: [{ status: 'finished', begin_at: '2026-06-02T17:00:00Z', end_at: '2026-06-21T17:00:00Z' }] };
+  const stage = { serie_id: 1, tier: 's', league: { name: 'IEM' }, serie: { full_name: 'Test', end_at: '2026-06-22T02:00:00Z' },
+    teams: [{ name: 'Alpha' }, { name: 'Bravo' }], matches: [{ status: 'finished', begin_at: '2026-06-02T17:00:00Z', end_at: '2026-06-22T02:00:00Z' }] };
   let reads = 0;
   const options = {
     cwd: clone, stateDir: state, secrets: SECRETS, fetch: fakeApis(world()).fetch, push: true, deploy: async () => {},
     recapRefresh: (dir, token, now, previous) => refreshRecaps(dir, token, now, previous, async () => {
       reads++;
-      return Response.json([stage]);
+      const oversized = { ...stage, serie_id: 2, teams: Array.from({ length: 16 }, (_, i) => ({ name: i < 2 ? stage.teams[i].name : `Club ${i}` })) };
+      const unfinished = { ...stage, serie_id: 3, matches: [...stage.matches, { ...stage.matches[0], status: 'running' }] };
+      return Response.json([stage, oversized, unfinished]);
     }, git(valve, 'remote', 'get-url', 'origin')),
   };
   const run = async (date) => assert.deepEqual((await runJob({ ...options, now: new Date(date) })).errors, []);
@@ -779,17 +781,24 @@ test('daily VRS publication keeps the settled comparison until a corrected file 
   release('2026-06-01', 100, '2026-05-31', '2026-06-01T12:00:00Z');
   await run('2026-07-12');
   assert.ok(!dataFiles(origin).includes(RECAP_DATA));
-  const first = release('2026-07-06', 123, '2026-06-21', '2026-07-06T12:00:00Z');
+  // A future-dated match anywhere in the file invalidates a release, even when another match confirms the final day.
+  release('2026-07-06', 123, '2026-06-21', '2026-07-06T12:00:00Z', '2026-07-07');
   await run('2026-07-13');
-  assert.equal(page().rows[0].movement, '#1 -> #1, +23 points');
-  const fixed = release('2026-07-06', 132, '2026-06-21', '2026-07-13T06:00:00Z');
-  await run('2026-07-13T09:00:00Z');
-  assert.equal(reads, 2);
+  assert.ok(!dataFiles(origin).includes(RECAP_DATA));
+  const first = release('2026-07-06', 123, '2026-06-21', '2026-07-07T12:00:00Z');
   await run('2026-07-14');
+  assert.deepEqual(dataFile(origin, RECAP_DATA).recaps.map((r) => r.event.id), [1]);
+  assert.equal(page().event.end, '2026-06-21');
+  assert.match(readFileSync(join(state, 'report.md'), 'utf8'), /Bravo \(0 matching Valve rows\)/);
+  assert.equal(page().rows[0].movement, '#1 -> #1, +23 points');
+  const fixed = release('2026-07-06', 132, '2026-06-21', '2026-07-14T06:00:00Z');
+  await run('2026-07-14T09:00:00Z');
   assert.equal(reads, 3);
+  await run('2026-07-15');
+  assert.equal(reads, 4);
   assert.equal(page().rows[0].movement, '#1 -> #1, +23 points');
   assert.ok(page().rows[0].after.includes(first));
-  await run('2026-07-17');
+  await run('2026-07-18');
   assert.equal(page().rows[0].movement, '#1 -> #1, +32 points');
   assert.ok(page().rows[0].after.includes(fixed));
 });

@@ -6,4 +6,4 @@ The release and disclosure rules are in section 5 of `docs/feasibility/vrs-recap
 
 Watch has no dependency on recaps. The shell composes the latest link with Watch, registers recap paths for generation and the sitemap, and exposes the recap route. Remove those bindings and the data-job and build-check calls when retiring the domain.
 
-To retire recaps, first remove its job wiring and let the next data publish omit `recaps.json`. The data pull requires a domain manifest for every file it receives. Once the data branch has dropped the file, remove the shell bindings, checks and domain, then the unused `fetchRecapStages` export and implementation in `matches`.
+To retire recaps, first remove the refresh call and the `job.mjs` write of `RECAP_DATA` from `state.recapArchive`, then let the next data publish omit `recaps.json`. The data pull requires a domain manifest for every file it receives. Once the data branch has dropped the file, remove the shell bindings, checks and domain, then the unused `fetchRecapStages` export and implementation in `matches`.

@@ -1,7 +1,7 @@
 // One run of the data job: PandaScore's tier-1 CS2 matches and the whitelisted channels' full matches and highlights, linked, written
 // as the data branch's files. run.mjs is the command around it (lock, update, env file); the rules are the domains'.
 // What it keeps on the machine (never committed) is in the state folder: state.json (uploads with their titles, kept
-// KEEP_UPLOADS_DAYS; when each linked video was last refreshed; when each channel was last read), report.md and job.log.
+// KEEP_UPLOADS_DAYS; when each linked video was last refreshed; when each channel was last read), the latest recap archive and check time, report.md, job.log and Valve's vrs.git.
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { MATCHES_DATA, eventOf, fetchPandaScoreMatches, fetchPandaScoreTierResults, fetchWindow, mergeMatches, startOf, toMatch, TIER_ONE } from '../../app/domains/matches/index.ts';
@@ -268,17 +268,19 @@ export async function runJob({ cwd, stateDir, now = new Date(), secrets, fetch =
     [WATCH_FILE, json({ source: 'PandaScore', entries })],
   ]);
 
-  let recaps = stored.recaps;
+  let recaps = state.recapArchive ?? stored.recaps;
   if (recapRefresh && refreshDue(state.recapCheckedAt, now)) {
     try {
-      recaps = await recapRefresh(stateDir, secrets.pandascore, now, recaps, fetch);
+      const refreshed = await recapRefresh(stateDir, secrets.pandascore, now, recaps, fetch);
+      recaps = refreshed.recaps;
+      pandascore.requests += refreshed.requests;
+      state.unresolvedRecapTeams = refreshed.unresolved;
       state.recapArchive = recaps;
       state.recapCheckedAt = now.toISOString();
     } catch (error) {
       errors.push(`VRS recaps: ${error.message}`);
     }
   }
-  recaps = state.recapArchive ?? recaps;
   if (recaps.length) files.set(RECAP_DATA, json({ recaps }));
 
   let published = { status: 'not pushed' };
@@ -402,6 +404,10 @@ function report({ now, summary, errors, matches, links, missing, unmatched, ambi
     `# Data job report, ${now.toISOString()}`,
     '',
     `Data: ${published.status}${published.commit ? ` (${published.commit.slice(0, 7)})` : ''}${published.lastAt ? `, last push ${published.lastAt.toISOString()}` : ''}. ${summary.matches} matches, ${summary.vods} with a VOD, ${summary.highlights} with official highlights. YouTube units: ${summary.units} this run, ${summary.unitsToday} today (UTC) ${JSON.stringify(summary.calls)}. PandaScore requests: ${summary.pandascoreRequests}.`,
+    '',
+    '## VRS participants needing a team alias',
+    '',
+    ...(state.unresolvedRecapTeams?.length ? state.unresolvedRecapTeams.map((team) => `- ${team}`) : ['None.']),
     '',
     `## Errors (${errors.length})`,
     '',

@@ -9,7 +9,7 @@ import { invitationReleases } from './releases.ts';
 // Keep the git objects outside the checkout. A single fetch discovers new releases and corrections to old files.
 export async function refreshRecaps(dir: string, token: string, now: Date, previous: Recap[], request = globalThis.fetch, source = REPOSITORY) {
   const start = new Date('2026-06-01T00:00:00Z');
-  const { items } = await fetchRecapStages<Stage>({ token, from: start, to: now, fetch: request });
+  const { items, requests } = await fetchRecapStages<Stage>({ token, from: start, to: now, fetch: request });
   const events = new Map(previous.map((r) => [r.event.id, r.event]));
   for (const event of finishedEvents(items, now)) if (event.start >= '2026-06-02') events.set(event.id, event);
   const repo = join(dir, 'vrs.git');
@@ -18,8 +18,9 @@ export async function refreshRecaps(dir: string, token: string, now: Date, previ
   execFileSync('git', ['-C', repo, 'symbolic-ref', 'HEAD', 'refs/heads/releases']);
   const releases = invitationReleases(repo, '2026-04-01');
   const recaps: Recap[] = [];
+  const unresolved: string[] = [];
   for (const event of events.values()) {
-    const recap = compare(event, releases, now);
+    const recap = compare(event, releases, now, undefined, unresolved);
     if (recap) recaps.push(recap);
     else {
       const old = previous.find((r) => r.event.id === event.id);
@@ -29,7 +30,8 @@ export async function refreshRecaps(dir: string, token: string, now: Date, previ
       recaps.push(settling ? old : { ...old, rows: [] });
     }
   }
-  return recaps.sort((a, b) => b.event.end.localeCompare(a.event.end) || b.event.id - a.event.id);
+  recaps.sort((a, b) => b.event.end.localeCompare(a.event.end) || b.event.id - a.event.id);
+  return { recaps, requests, unresolved };
 }
 
 export const refreshDue = (last: string | null, now: Date) => !last || now.getTime() - Date.parse(last) >= DAY;

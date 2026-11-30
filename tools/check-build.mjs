@@ -12,7 +12,7 @@ import { pathToFileURL } from 'node:url';
 import { tokenizer } from 'acorn';
 import { decodeHTML } from 'entities';
 import { loadGuides, textOf } from '../app/domains/guides/index.ts';
-import { loadRecaps, recapPath } from '../app/domains/recaps/index.ts';
+import { loadRecaps, recapPath, valveName } from '../app/domains/recaps/index.ts';
 import { crestOf } from '../app/domains/watch/index.ts';
 import { MATCHES_FILE, VODS_FILE, WATCH_FILE } from './data-job/job.mjs';
 
@@ -124,8 +124,10 @@ export function revealProblems(html, entries, crests = listedCrests(entries), re
     if (disclosures.length !== 1 || isOpen(disclosures[0][1]) || !disclosures[0][2]) return ['recap needs one closed disclosure with a summary'];
     const [full, attributes, summary] = disclosures[0];
     const shown = page.replace(full, `<details${attributes}>${summary}</details>`);
-    for (const name of teamsIn(shown, [...new Set([...names, ...recap.event.teams])])) problems.push(`names ${name} outside the closed recap`);
+    for (const name of teamsIn(shown, [...new Set([...names, ...recap.event.teams, ...recap.event.teams.map(valveName)])])) problems.push(`names ${name} outside the closed recap`);
     if (/\/details\/\d{4}_\d{2}_\d{2}\//i.test(decodeHTML(shown))) problems.push('a Valve roster link is outside the closed recap');
+    const recapCrests = listedCrests([...entries, { teams: recap.event.teams }]);
+    for (const teams of crestsIn(shown, recapCrests)) problems.push(`shows ${teams.join(' / ')}'s crest outside the closed recap`);
     return problems;
   }
   if ([...page.matchAll(SIDE)].some((side) => hasClass(side[1], 'side') && isOpen(side[1]))) problems.push('a team\'s side is open before the click');

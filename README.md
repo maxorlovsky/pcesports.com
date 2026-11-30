@@ -131,7 +131,10 @@ build without it.
 
 **What it stores.** Committed: the matches (PandaScore's data, credited "Source: PandaScore" wherever shown), per
 match, YouTube's video and channel ids (of its full match, and of its highlights where linked), and the Watch page's
-list (`watch.json`: what the page shows, with the video ids and no result). On the machine only, in `state.json`: each upload's title, publish time and length, kept 14 days after
+list (`watch.json`: what the page shows, with the video ids and no result), and `recaps.json` (event participants,
+selected ranks and changes, and links to the two Valve releases). The job's state directory holds the bare Valve
+repository, `vrs.git`. In `state.json` it keeps the last comparison archive (`recapArchive`), daily check time
+(`recapCheckedAt`) and unresolved participants for the report, plus each upload's title, publish time and length, kept 14 days after
 they were last read, when each linked video was last refreshed, and a year of tier s and a results for the team
 ratings. `report.md` gives the list's count per label, and lists the finished matches with no VOD 12 hours after their
 start, the full-length uploads no match links, the highlights no match links and the matches whose highlights had
@@ -145,7 +148,7 @@ with the highlights channels, a cold first run costs 14 against the tests' fake 
 96 x 8 = 768 units when nothing is new, about 1,000 on a busy day: about 10% of the 10,000-unit daily quota (a failing
 whitelist check retries every run, up to 5 units more each, still under 15%). `job.log` gives each run's units and the day's total
 (`today=`). PandaScore: 5 requests per run, about 20 an hour of its 1,000, plus about 12 for a year of results on a
-first run.
+first run. The daily recap check also reads one page per 100 PandaScore tournaments, through the last page.
 
 **The env file**, `~/.config/pcesports/data-job.env` (or `--env <path>`, or `PCESPORTS_DATA_JOB_ENV`), outside the
 repository and `chmod 600` (the job refuses anything else):
@@ -173,7 +176,7 @@ data for a check). `PCESPORTS_DATA_JOB_STATE` points it at another state folder.
 
 **Stopping it:** remove the cron line. The site keeps the data of its last deploy, and later deploys pull the data
 branch as it was, so if the job stays off for good, within 30 days delete the branch (`git push origin --delete data`),
-the state folder (`state.json` holds titles and ids) and the job's clone, then deploy again (Actions → CI → Run
+the state folder (including `vrs.git` and `state.json`, which holds titles and ids) and the job's clone, then deploy again (Actions → CI → Run
 workflow, on master) so the site drops the ids too: their YouTube data is no longer refreshed.
 
 ## Releasing

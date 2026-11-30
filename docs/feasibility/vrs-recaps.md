@@ -30,6 +30,7 @@ with rank movement and whole-point changes. No request to Valve.
   - Between the 1 June and 6 July releases, 167 of the 168 matched rosters that gained no match at all still moved, by
     a median of 40 points.
   - A recap must name the two releases, not credit the event (section 4).
+
 ## 1. What Valve publishes
 
 Repository: <https://github.com/ValveSoftware/counter-strike_regional_standings>, read through a clone at `f8c55f25`
@@ -60,7 +61,7 @@ Repository: <https://github.com/ValveSoftware/counter-strike_regional_standings>
 | Asking Valve | A developer asked on 2026-10-22 for "the applicable license and attribution requirements" before showing the standings in a free desktop app. On 2026-11-30 the issue is open with no reply. In 40 comments on the repository's issues, Valve's one reply (2025-07-15) says the tracker "isn't a good fit" for general feedback. I found no other licensing contact for this data | [R4, R5] |
 | Facts versus copies | My reading, not verified: a rank or a point total is a fact, and reporting a few facts in the site's own words is a different act from copying Valve's table or mirroring its files, which would be reproduction. Where the line sits for a database (the EU has a database right) is a legal question; this is not legal advice | - |
 
-**Verdict (2026-11-30): go for figures by the owner's decision.** The recap uses the figures cutoff in section 5.
+**Verdict (2026-11-30): go for figures by the owner's decision.** The recap uses the figures cutoff in section 5. Mirroring Valve's files or publishing its full standings table remains a no-go.
 
 ## 3. The Cologne comparison
 
@@ -217,8 +218,8 @@ own data, not to the VRS.
   link previews), so the recap page itself opens closed: its title, meta description and Open Graph tags name the
   event and the two releases only, and the team list and Valve's links (whose file names carry ranks) sit inside a
   closed disclosure. This follows AGENTS.md's spoiler rule (no "later round's teams" before the click): the
-  last-stage list is exactly that. The build check runs `revealProblems` on the Watch pages only
-  (`tools/check-build.mjs`), so the code that adds recap pages also extends the build check to them. Search engines
+  last-stage list is exactly that. The build check runs `revealProblems` on the Watch pages and on every archived recap
+  (`tools/check-build.mjs`). Search engines
   may still index the text inside a closed disclosure and show it in a snippet (likely, not checked on this site);
   `data-nosnippet` on the disclosure is a further guard.
 - **Other events' results:** the later release, its links and any movement also carry the results of every other
@@ -259,14 +260,14 @@ from the details pages, no per-match or per-event split. The window label stays 
 
 ## 6. Original options considered before the 2026-11-30 decision
 
-1. **Valve's figures on the site.** Pick one; `link-only` is what this report recommends until Valve answers:
+1. **Valve's figures on the site.** These were the original options:
    - **`link-only`** (recommended): the site's own team list and links only, likely no permission needed.
    - **`own-words`**: a short recap in the site's own words quoting a few of Valve's ranks and points as facts, with
      the credit. This accepts a legal risk I can't size.
    - **`table`**: the prototype's table of Valve's ranks and points. This needs Valve's permission first.
 2. **Asking Valve.** A public request (a GitHub issue, like [R4]) is public text in the site's name, so it's the owner's
    call. The precedent is five weeks without an answer, and I found no other licensing channel for this data.
-3. **Defaults taken here** (each can be changed in this file before any code):
+3. **Defaults proposed during research:**
    - the link-only cutoff: the event's last-stage teams, alphabetical; no recap when that stage has more than 10
    - the cutoff with figures: the top 8 of either release, capped at 10 rows
    - automatic link-only recaps, manual only for an event the rules skip
