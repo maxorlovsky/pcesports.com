@@ -36,10 +36,11 @@ const norm = (n) => n.toLowerCase().replace(/[^a-z0-9]/g, '').replace(/^team/, '
 const pacific = (iso) => new Date(iso).toLocaleString('fr-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'America/Los_Angeles' });
 const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 
-// Valve's global releases from December of the year before, read at the repository's HEAD.
-const releases = git('ls-tree', '-r', '--name-only', 'HEAD', 'live')
+// Valve's global releases from December of the year before, read at the repository's HEAD, from `invitation/`: the
+// folder Valve's rules name, one release a month (`live/` was about weekly in late 2024 and January 2025).
+const releases = git('ls-tree', '-r', '--name-only', 'HEAD', 'invitation')
   .split('\n')
-  .filter((f) => /standings_global_\d{4}_\d{2}_\d{2}\.md$/.test(f) && f >= `live/${args.year - 1}/standings_global_${args.year - 1}_12`)
+  .filter((f) => /standings_global_\d{4}_\d{2}_\d{2}\.md$/.test(f) && f >= `invitation/${args.year - 1}/standings_global_${args.year - 1}_12`)
   .map((path) => {
     const date = path.match(/(\d{4})_(\d{2})_(\d{2})/).slice(1).join('-');
     const teams = rows(readFiles([path]).get(path))

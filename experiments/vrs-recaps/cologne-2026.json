@@ -8,9 +8,9 @@
     "checkedAgainst": "PandaScore, serie 10488 'Cologne Major 2026' (tournaments 20708, 20709, 21115, 20710: Stage 1 from 2026-06-02T10:30Z to the playoffs' end at 2026-06-21T18:06Z), the same 32 teams"
   },
   "snapshots": {
-    "before": "live/2026/standings_global_2026_06_01.md",
-    "after": "live/2026/standings_global_2026_07_06.md",
-    "next": "live/2026/standings_global_2026_08_03.md"
+    "before": "invitation/2026/standings_global_2026_06_01.md",
+    "after": "invitation/2026/standings_global_2026_07_06.md",
+    "next": "invitation/2026/standings_global_2026_08_03.md"
   },
   "participants": [
     { "esl": "Team Falcons", "pandascore": "Team Falcons", "vrs": "Falcons", "prize": 500000 },

@@ -13,7 +13,7 @@ a date range.
    after publishing it). It also says whether the files credit HLTV.org.
 2. A release whose newest match (on any details page) is after its own date fails a check (the withdrawn September
    version did). Valve's dates are Pacific (America/Los_Angeles) dates, so the event file's dates are too.
-3. Each participant (the event file's `vrs` name) is found in the **later** snapshot: the row with that exact name whose
+3. Each participant (the event file's `vrs` name) is found in the **later** snapshot: the row with that name (ignoring case) whose
    details page has a match against another participant inside the event's dates. Exact names matter: "FURIA" and
    "FURIA fe" are different rosters.
 4. Its row in the **earlier** snapshot is the one sharing at least 3 players, Valve's own rule for "the same team"
