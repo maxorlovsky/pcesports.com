@@ -1,8 +1,8 @@
 # VRS recaps
 
-The daily job reads tracked PandaScore series from the Cologne Major onwards and compares their participants in Valve's global invitation releases. The bare clone lives in the job state directory. The data branch holds the recap archive. Watch lists availability notices for tracked events without a current comparison. Only published comparisons get routes.
+The daily job reads tracked PandaScore series from the Cologne Major onwards and compares their participants in Valve's global invitation releases. The bare clone lives in the job state directory. The data branch holds the recap archive. Watch links the newest comparison with rows. Archived events keep their routes when figures are withdrawn. Watch lists open events and recent availability notices without creating new routes. Notices expire after 70 days from the event end or last known activity. Finished events with an ineligible final stage get no notice.
 
-The release and disclosure rules are in section 5 of `docs/feasibility/vrs-recaps.md`. Aliases map a PandaScore name to a Valve name, or to an object with a name and a player nickname to distinguish same-name rows. An unresolved later roster is omitted and explained without naming the team. A confirmed later row without a unique predecessor shows its later figures only. Every published page keeps its numeric series URL if the source is withdrawn.
+The release and disclosure rules are in section 5 of `docs/feasibility/vrs-recaps.md`. Aliases map a PandaScore name to a Valve name, or to an object with a name and a player nickname to distinguish same-name rows. An unresolved later roster is omitted and explained without naming the team. A confirmed later row without a unique predecessor shows its later figures only.
 
 Watch has no dependency on recaps. The shell composes the latest link with Watch, registers recap paths for generation and the sitemap, and exposes the recap route. Remove those bindings and the data-job and build-check calls when retiring the domain.
 

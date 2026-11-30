@@ -1,5 +1,5 @@
 import { organizerOf, TIER_ONE } from '../matches/index.ts';
-import type { Event, Notice } from './compare.ts';
+import { MAX_WINDOW, type Event, type Notice } from './compare.ts';
 
 export const FIRST_EVENT = '2026-06-02';
 export interface Stage {
@@ -26,7 +26,10 @@ export function finishedEvents(stages: Stage[], now: Date, notices: Notice[]): E
     const name = `${first.league.name} ${first.serie.full_name}`;
     if (!first.serie.end_at || Date.parse(first.serie.end_at) > now.getTime() ||
         matches.some((m) => m.status !== 'finished' || !m.begin_at || !m.end_at)) {
-      notices.push({ id: first.serie_id, name, reason: 'open' });
+      // A stale unfinished match can outlive the series, including one with no recorded end.
+      const lastActivity = matches.flatMap((m) => [m.begin_at, m.end_at]).concat(first.serie.end_at, start)
+        .filter((d): d is string => !!d).map(Date.parse);
+      if (now.getTime() <= Math.max(...lastActivity) + MAX_WINDOW) notices.push({ id: first.serie_id, name, reason: 'open' });
       continue;
     }
     const end = matches.map((m) => m.end_at!).sort().at(-1)!;
