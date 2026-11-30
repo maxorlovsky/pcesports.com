@@ -327,7 +327,7 @@ Polling every 15 min is plenty, because the VODs appeared hours after the start.
    - At the June 2026 price it was $49/month per data type [L11]; today's price is unconfirmed.
 3. **Not HLTV, Strafe:** their terms forbid it [H1-H4, ST1].
 4. **Not the Liquipedia MediaWiki API** under its current terms [L10], unless Liquipedia explicitly says this use is fine.
-5. **Valve's repo:** not a match source, but the official input for the later Regional Standings guides once its reuse terms are clear.
+5. **Valve's repo:** not a match source, but the official input for the later Regional Standings guides once its reuse terms are clear. Its format, rights and use in event recaps (2026-11-30): [`vrs-recaps.md`](vrs-recaps.md).
 
 **Liquipedia's own `vod=` links** could replace the YouTube matching (68 of 69 here), but they come with the same access question, and the PGL grand final still had none 8 days later while the organiser's VOD was up within hours. Use them as a cross-check, not as the source.
 

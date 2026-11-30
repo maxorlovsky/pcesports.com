@@ -1,0 +1,266 @@
+# Feasibility: Valve Regional Standings (VRS) movement in event recaps
+
+Research date: 2026-11-30. Experiment code: [`experiments/vrs-recaps/`](../../experiments/vrs-recaps/README.md).
+
+**Question.** After a finished event, can an ad-supported PCesports recap show a short list of notable participating
+rosters with their global VRS rank and point movement, taken from Valve's published standings? What data is there, how
+often, may the site reuse it, and how is a roster followed from one snapshot to the next?
+
+**Short answer: the data works, but the right to republish it is unresolved. No-go for Valve's ranks and points on the
+site for now; go for a link-only recap, which needs no permission.**
+
+- **Data: yes.**
+  - Valve publishes the global and three regional standings once a month, on the first Monday, as Markdown files in a
+    public GitHub repository, with a details page per roster that lists every match it played (dated) [V2, V3, V4].
+  - The Cologne Major's 32 participants are all in both the 1 June and 6 July files, matched with Valve's own "3 shared
+    players" rule.
+  - The comparison reproduces the prototype's five rows exactly (section 3).
+- **Rights: unresolved.**
+  - The repository has no license and no reuse terms [R1, V2].
+  - GitHub's terms let other users view and fork a public repository on GitHub only [R2, R3].
+  - Valve's files credit HLTV.org for the event data [V1], and HLTV forbids commercial use of its content [H1].
+  - Someone else asked Valve for a license on the repository's issue tracker on 2026-10-22, and it is still unanswered
+    [R4]. Valve has commented once on that tracker, to say it isn't the place for general feedback [R5].
+- **Attribution: snapshot movement only, never the event.**
+  - The difference between two releases covers every ranked match in about five weeks, plus the ageing of older
+    results.
+  - In the Cologne window, 174 of the 175 matched rosters that played no match at all still moved, by a median of 42
+    points.
+  - A recap must name the dated window, not credit the event (section 4).
+- **Fallback: link-only.** The recap names the notable participants (PandaScore's team names, already credited on the
+  site) and links each one to its own page in Valve's two dated releases. It shows no rank or point from Valve. Section
+  5 has the rules, and section 6 the owner's choices.
+
+## 1. What Valve publishes
+
+Repository: <https://github.com/ValveSoftware/counter-strike_regional_standings>, read through a clone at `f8c55f25`
+(the 2026-11-02 release).
+
+| Question | Finding | Evidence |
+|---|---|---|
+| **Format** | Markdown only. One standings file per list and release (`standings_global_2026_07_06.md`, and `_europe_`, `_americas_`, `_asia_`), and one details page per ranked roster in `details/<date>/`. No JSON or other machine-readable output: a request for it has been open, unanswered, since 2024-06-20 [V5]. A one-year match sample (`data/matchdata_sample_20230829.json`) is never updated | The repository's tree |
+| **Two folders** | `live/` and `invitation/` hold the same releases. Valve's tournament rules name `invitation/` as the only version that counts for invites [V4]. The 1 June and 6 July global files are identical in both, apart from the links | `cmp` of the two copies; [V4] |
+| **Cadence** | Monthly, on the first Monday. All 11 releases of 2026 are dated on a Monday from 01-05 to 11-02 [V3, V4]. One release came late and changed: the 2026-09-07 files were committed on 2026-09-08 and replaced on 2026-09-09 (745 changed lines in the global file). It is the only 2026 standings file changed after its release commit. The repository's own readme only says "periodically" [V2] | `git log` per file |
+| **Data cutoff** | The newest match in a release is usually the day before its date: 2026-05-31 for the 1 June release, 2026-07-05 for the 6 July release. The 2026-01-05 release holds matches of 2026-01-05 itself, and the September release included events not yet finished [V6]. The comparison takes each release's cutoff from its own details pages, never from its date | `compare.mjs` |
+| **Standings fields** | Rank ("Standing"), points (whole numbers), the team name, the roster (player nicknames) and a link to the details page. No team or player ids, no logos, no country, no change from the last release | `standings_global_2026_07_06.md` |
+| **Details fields** | Team name, roster, global and regional rank, region, the points with one decimal ("Final Rank Value") and how they were built (four factors and head-to-head adjustments). A table of every match counted: date, opponent's name, W/L, weights, the factor values, the head-to-head adjustment and the five players who played it. A table of prize money: the event's date (the last day of the stage that paid it) and the amount. **No event names, scores, maps or stages** | `details/2026_07_06/0005--furia--fallen-kscerato-molodoy-yekindar-yuurih.md` |
+| **Roster shown** | Valve's "active roster": the most recent players with at least 5 of the roster's last 10 matches. It can lag: Gaimin Gladiators played with fer from 2026-05-22, but the 1 June file still lists felps | Valve's `model/team.js` (`setActiveRoster`); the two Gaimin Gladiators pages |
+| **Same team over time** | Valve's model treats a lineup as the same team if it keeps 3 players (`TEAM_OVERLAP_TO_SHARE_ROSTER = 3`), and gives it its latest name. A lineup with three or more new players is a new roster | `model/team.js`, `model/data_loader.js` (`insertTeam`) |
+| **Attribution** | The last line of every standings and details file: "Event data for Regional Standings provided by HLTV.org" [V1] | Every file read |
+
+## 2. Rights: attribution and commercial reuse
+
+| Question | Finding | Evidence |
+|---|---|---|
+| License | None. GitHub's API reports `license: null` for the standings repository and for Valve's rules repository, and neither has a license file | [R1] |
+| What no license means | GitHub's own help: without a license "no one may reproduce, distribute, or create derivative works from your work". Its terms give other users the right to use and reproduce a public repository "through the Service as permitted by GitHub's functionality", meaning viewing and forking on GitHub, not on another site | [R2, R3] |
+| Terms in the repository | None about reuse. The readme invites people to "tinker and make something new", about the model and to propose a better one, not about republishing the standings | [V2] |
+| The underlying data | Valve credits HLTV.org for the event data [V1]. HLTV's terms forbid commercial use of its content and building a similar website [H1]. I can't tell you for sure whether Valve's computed standings count as HLTV's content for a third party; Valve's arrangement with HLTV isn't public | [V1, H1] |
+| Asking Valve | A developer asked on 2026-10-22 for "the applicable license and attribution requirements" before showing the standings in a free desktop app. On 2026-11-30 the issue is open with no reply. In 40 comments on the repository's issues, Valve's one reply (2025-07-15) says the tracker "isn't a good fit" for general feedback. I found no other licensing contact for this data | [R4, R5] |
+| Facts versus copies | A rank or a point total is a fact, and a handful of facts reported in the site's own words is the usual news practice. Copying Valve's table, or mirroring its files, is reproduction. Where the line sits for a database (the EU has a database right) is a legal question; this is not legal advice | - |
+
+**Verdict: unresolved.** Nothing grants reuse, nothing forbids linking. So:
+
+- **Link-only: go.** Linking to Valve's public pages needs no permission.
+- **Valve's ranks and points on the site: no-go** until Valve answers or the owner accepts the risk (section 6).
+- **A mirror or an automatic table of Valve's numbers: no-go.**
+
+## 3. The Cologne comparison
+
+**Inputs.**
+
+- Event: IEM Cologne Major 2026, 2026-06-02 to 2026-06-21.
+- Participants: ESL's event page lists 32 teams with their placings and prize money [E1]. PandaScore's "Cologne Major
+  2026" serie (Stage 1, Stage 2, Stage 3, Playoffs) has the same 32 teams and the same dates, from Stage 1's start on
+  2026-06-02 to the grand final on 2026-06-21.
+- Snapshots: Valve's 1 June and 6 July global files, read at their release commits, `510968f5` and `050a38d7`, both
+  unchanged since.
+- Run: `node experiments/vrs-recaps/compare.mjs --repo <clone> --all`.
+
+**Checks (all pass).**
+
+- The 1 June data ends 2026-05-31, before the event starts.
+- The 6 July data runs to 2026-07-05, and holds the grand final of 2026-06-21.
+- The data between the two cutoffs spans 35 days.
+- All 32 participants were found in the 6 July file, with matches against other participants inside the event's dates.
+  Each one's 1 June row was found by 3 or more shared players.
+- **Coverage:** for all 32, the prize dated inside the event's dates equals ESL's figure. That ties each roster's
+  details to this event, although Valve's files never name it.
+
+**The prototype's rows.** The screenshot's five rows are exactly the files' figures:
+
+| Team | Global rank | Points | Change |
+|---|---|---|---|
+| FURIA | #11 -> #5 | 1716 -> 1797 | +81 |
+| Falcons | #3 -> #2 | 1954 -> 1988 | +34 |
+| Spirit | #2 -> #1 | 1990 -> 1993 | +3 |
+| Natus Vincere | #4 -> #4 | 1940 -> 1837 | -103 |
+| Vitality | #1 -> #3 | 2024 -> 1908 | -116 |
+
+With the cutoff recommended in section 5 (top 8 of either release), the recap would also list MOUZ, Legacy, Aurora and
+The MongolZ: nine rows. The script prints all 32.
+
+**The edge cases, and what the comparison does with them.**
+
+| Case | Seen in this window | Handling |
+|---|---|---|
+| **Changed roster** | BetBoom kept 4 players: S1ren on 1 June, d1Ledez in every one of its 13 event matches. Gaimin Gladiators: felps on 1 June, fer since 2026-05-22 (the lag above) | Same team when 3 or more players are shared (Valve's rule). The row is kept, with a note of who left and who joined |
+| **Renamed roster** | No Cologne participant. Across all 378 rosters of 6 July, 10 kept 3 or more players under a new name (e.g. "Tricked" -> "Echo", "mouse" -> "Villainous") | The earlier row is found by players, never by name, and the row notes the old name |
+| **Same name, other roster** | "FURIA" and "FURIA fe", "MOUZ" and "MOUZ NXT", three "BIG" rows | Exact names only, and the row must have played other participants inside the event's dates |
+| **No earlier row** | No Cologne participant. 26 rosters of 6 July shared fewer than 3 players with every 1 June row (new or newly ranked), and 4 matched two 1 June rows equally | Not matched, so no movement. The team can still be named, as "new lineup" or "not ranked on <date>" |
+| **Unrelated events in the window** | GamerLegion played 2 matches after the Major (2026-06-23 and 24) and has a $2,000 prize dated 2026-06-28; Sharks played 5 (2026-06-23 to 28), with a $7,500 prize. Every other participant played nothing else in the window | Counted per roster, never subtracted: the label names the window, and the row can say "also played 2 other matches" |
+| **Missing or late snapshot** | None missing in 2026 (one per month). The September release was a day late and replaced a day later | Each release's own cutoff decides. The pair must bracket the event and span 6 weeks of data at most. A skipped month means no automatic recap. A release changed after publication is read again (section 5) |
+
+## 4. Snapshot movement is not event attribution
+
+- **The window is wider than the event.** The 6 July release counts matches up to 2026-07-05, two weeks after the
+  final, and other events' matches and prize money inside it.
+- **Points move without any match.**
+  - Valve scales every roster's points against the best and worst rosters, and weights results down with age over six
+    months [V3].
+  - So every roster moves when anyone plays, and when an old result fades.
+  - Of the 175 rosters matched in both releases that played no match at all in the window, 174 moved, by 1 to 347
+    points (median 42).
+- **The event's own share can't be separated** from two snapshots. The details pages give a head-to-head adjustment per
+  match, but the starting value moves with every other roster's results. Splitting it would mean rerunning Valve's model
+  on data the site doesn't have (HLTV's).
+
+So the recap reports **dated snapshot movement**: "between Valve's 1 June and 6 July 2026 standings". It never says
+"after Cologne" or "Cologne earned FURIA 81 points". Match-level attribution belongs to the watch list's own data, not
+to the VRS.
+
+## 5. Recommendation for production
+
+**V1: link-only (no Valve figures on the site).** If the owner later gets Valve's permission or rules for figures, the
+same rules apply and the rows add the rank and points.
+
+**Eligibility.**
+
+1. **Event:** a finished tier-1 event the site covers (PandaScore tier `s` or `a`, the watch domain's list), with its
+   participants from PandaScore.
+2. **Snapshot pair:**
+   - The earlier snapshot is the latest global release whose newest match is before the event's first day.
+   - The later snapshot is the first release whose newest match is on or after its last day, and that holds a match of
+     the last day.
+   - Both are read at their release commits.
+   - The two cutoffs are 6 weeks apart at most, so a skipped month means no automatic recap.
+3. **Settled release:** the later file unchanged for 3 days after its commit. The September release was replaced 2 days
+   after it was first committed.
+4. **Team:**
+   - Its later row is found by exact VRS name, and must have played another participant inside the event's dates.
+   - Its earlier row is the one sharing 3 or more players.
+   - A team that matches nothing, or matches two rows equally, is listed without movement or not at all.
+   - Valve's names differ from PandaScore's ("Team Falcons" and "Falcons"), so the names need an alias list, as the
+     `vods` domain's `aliases.json` does for VOD titles.
+
+**Notable cutoff:** participants in the global top 8 of either release, at most 10 rows, ordered by the later rank.
+
+- It's small, and it doesn't depend on the result alone.
+- It keeps the teams that came into the event as favourites and the ones that rose.
+- At Cologne it gives nine rows, the prototype's five included.
+
+**Refresh.**
+
+- **Daily check:** one read of Valve's repository per day (the data job already runs every 15 minutes) decides whether a new
+  release has settled.
+- **Recompute on change:** if either file of a shown recap changes after its release commit, the job recomputes it and
+  links the newer commit.
+- **Lifetime:** a recap shows until the next eligible one replaces it, or is dropped when Valve removes a file. No
+  YouTube data is involved, so the 30-day rule doesn't apply.
+
+**Spoilers.**
+
+- **Behind a click:** the recap reveals results, so it stays behind a click (a closed disclosure whose summary names no
+  team and no figure), as the watch list's crests do.
+- **Not with its replays:** it is not shown while any of the event's matches are still on the watch list.
+- **Ranks in Valve's links:** a details page's file name carries the rank (`0005--furia--…`), so even the link-only
+  version reveals it on hover. Behind the click that is acceptable.
+
+**Label and credit.**
+
+- **Label (link-only):** "Cologne Major teams in Valve's Regional Standings: 1 June 2026 (results to 31 May) and 6 July
+  2026 (results to 5 July). The change covers every ranked match in that time, not only the Major. Figures on Valve's
+  site."
+  - The label gives both dates and both cutoffs, not only the release dates.
+  - The prototype's "the updates reflect all ranking inputs during that window" is right, but too vague for a visitor.
+- **Credit:** "Valve Regional Standings (event data: HLTV.org)" with a link to the repository. PandaScore's credit stays
+  wherever its team names show.
+- **Images:** no player photos. Team crests only by the `watch` domain's `art.json` rules.
+
+**If figures are cleared later.** The rows add "#11 -> #5, +81 points" in that exact form: whole points, as Valve's
+standings file gives them, never the details page's decimals or derived figures. The window label stays the same.
+
+## 6. Decisions for the owner
+
+1. **Valve's figures on the site.** Pick one; `link-only` is what this report recommends until Valve answers:
+   - **`link-only`** (recommended): names and links only, no permission needed.
+   - **`own-words`**: a short recap in the site's own words quoting a few of Valve's ranks and points as facts, with
+     the credit. This accepts a legal risk I can't size.
+   - **`table`**: the prototype's table of Valve's ranks and points. This needs Valve's permission first.
+2. **Asking Valve.** A public request (a GitHub issue, like [R4]) is public text in the site's name, so it's the owner's
+   call. The precedent is five weeks without an answer, and I found no other licensing channel for this data.
+3. **Defaults taken here** (each can be changed in this file before any code):
+   - the top-8-of-either-release cutoff, capped at 10 rows
+   - the 6-week maximum span
+   - the 3-day settling wait
+   - no recap while the event is on the watch list
+
+## Sources
+
+Read on 2026-11-30 unless noted.
+
+Valve
+- [V1] "Event data for Regional Standings provided by HLTV.org": the last line of every standings and details file, e.g.
+  [`live/2026/standings_global_2026_07_06.md`](https://github.com/ValveSoftware/counter-strike_regional_standings/blob/050a38d71d4f5f07d2618bb8bedd54268b93bddf/live/2026/standings_global_2026_07_06.md)
+  (also [V1] in `cs2-data-and-vods.md`)
+- [V2] The repository's [readme](https://github.com/ValveSoftware/counter-strike_regional_standings/blob/main/readme.md):
+  "We will update the standings periodically up until the open qualifiers." and "After we ship the code and data in
+  this repository, feel free to tinker and make something new. As long as your model does well and fits our goals,
+  we’d be happy to consider it."
+- [V3] The model: [`model/team.js`](https://github.com/ValveSoftware/counter-strike_regional_standings/blob/main/model/team.js)
+  (`TEAM_OVERLAP_TO_SHARE_ROSTER = 3`, `setActiveRoster`),
+  [`model/data_loader.js`](https://github.com/ValveSoftware/counter-strike_regional_standings/blob/main/model/data_loader.js)
+  (`insertTeam`, the six-month window); the release commits, one per month in 2026
+  ([`510968f5`](https://github.com/ValveSoftware/counter-strike_regional_standings/commit/510968f54723dcb698ad3b04d396140fc263c239)
+  "Updating Regional Standings for 6/1/2026",
+  [`050a38d7`](https://github.com/ValveSoftware/counter-strike_regional_standings/commit/050a38d71d4f5f07d2618bb8bedd54268b93bddf)
+  "Updating Regional Standings for 7/6/2026"); the details pages of
+  [1 June](https://github.com/ValveSoftware/counter-strike_regional_standings/tree/510968f54723dcb698ad3b04d396140fc263c239/live/2026/details/2026_06_01)
+  and [6 July](https://github.com/ValveSoftware/counter-strike_regional_standings/tree/050a38d71d4f5f07d2618bb8bedd54268b93bddf/live/2026/details/2026_07_06)
+- [V4] [Tournament Operation Requirements](https://github.com/ValveSoftware/counter-strike_rules_and_regs/blob/main/tournament-operation-requirements.md)
+  (last changed 2025-12-08), 1.1: "the official system for ranking the performance of Rosters published by Valve, which
+  is published monthly and shall be the basis for Direct VRS Invites. For avoidance of doubt, the only versions
+  relevant to this document are provided in counter-strike_regional_standings/invitation"
+- [V5] [Issue #1](https://github.com/ValveSoftware/counter-strike_regional_standings/issues/1), "Output data as JSON"
+  (2024-06-20, open, no comments): "it would be useful to also generate `.json` files with the output contained in the
+  `standings_*.md` and `details/*.md` files."
+- [V6] [Issue #47](https://github.com/ValveSoftware/counter-strike_regional_standings/issues/47), "Unfinished events are
+  included in the September 7th rankings" (2026-09-08, open)
+
+Rights
+- [R1] `gh api repos/ValveSoftware/counter-strike_regional_standings` and `.../counter-strike_rules_and_regs`: `"license":
+  null`; no license file in either tree
+- [R2] "without a license, the default copyright laws apply, meaning that you retain all rights to your source code and
+  no one may reproduce, distribute, or create derivative works from your work."
+  [GitHub Docs, "Licensing a repository"](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository)
+- [R3] "By making a repository public, you grant other Users a nonexclusive, worldwide license to use, display, perform
+  and reproduce (by forking) Your Content through the Service as permitted by GitHub's functionality. You may grant
+  additional rights by adopting a license."
+  [GitHub Terms of Service](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service), D.5 (effective
+  2026-04-27)
+- [R4] [Issue #50](https://github.com/ValveSoftware/counter-strike_regional_standings/issues/50), "License request:
+  displaying Regional Standings data in CSBOOST" (2026-10-22, open, no comments): "Could you please identify the
+  applicable license and attribution requirements, and confirm whether this limited retrieval, local cache and display
+  are permitted in a publicly distributed MIT-licensed desktop application?"
+- [R5] Valve's only comment among the repository's 40 issue comments (`author_association` `MEMBER`), on
+  [issue #32](https://github.com/ValveSoftware/counter-strike_regional_standings/issues/32#issuecomment-3076061383)
+  (2025-07-15): "this feedback isn't a good fit for the purposes of a public issue tracker."
+- [H1] HLTV's terms, as quoted in `cs2-data-and-vods.md` [H1-H4]: "You are not allowed to: commercially exploit the
+  Website or any of its content in any manner;" and "construct and build a similar or competitive website, product, or
+  service."
+
+Event
+- [E1] [ESL, IEM Cologne 2026](https://pro.eslgaming.com/tour/cs/cologne2026/): "32 Teams competed.", the "Placements"
+  and "Prize Money" list (the 32 teams and their prizes are in `experiments/vrs-recaps/cologne-2026.json`)
+- PandaScore (the site's match source, the owner's token): `/csgo/tournaments?filter[serie_id]=10488`, the "Cologne
+  Major 2026" serie's four tournaments and their 32 teams

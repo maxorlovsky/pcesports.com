@@ -1,0 +1,47 @@
+{
+  "event": "IEM Cologne Major 2026",
+  "start": "2026-06-02",
+  "end": "2026-06-21",
+  "sources": {
+    "participants": "https://pro.eslgaming.com/tour/cs/cologne2026/ (the 'Placements' and 'Prize Money' list, read 2026-11-30)",
+    "checkedAgainst": "PandaScore, serie 10488 'Cologne Major 2026' (tournaments 20708, 20709, 21115, 20710: Stage 1 from 2026-06-02T10:30Z to the playoffs' end at 2026-06-21T18:06Z), the same 32 teams"
+  },
+  "snapshots": {
+    "before": "live/2026/standings_global_2026_06_01.md",
+    "after": "live/2026/standings_global_2026_07_06.md"
+  },
+  "participants": [
+    { "esl": "Team Falcons", "pandascore": "Team Falcons", "vrs": "Falcons", "prize": 500000 },
+    { "esl": "Furia", "pandascore": "FURIA", "vrs": "FURIA", "prize": 170000 },
+    { "esl": "Team Spirit", "pandascore": "Spirit", "vrs": "Spirit", "prize": 80000 },
+    { "esl": "Aurora Gaming", "pandascore": "Aurora Gaming", "vrs": "Aurora", "prize": 80000 },
+    { "esl": "G2 Esports", "pandascore": "G2", "vrs": "G2", "prize": 45000 },
+    { "esl": "Team Vitality", "pandascore": "Vitality", "vrs": "Vitality", "prize": 45000 },
+    { "esl": "BetBoom Team", "pandascore": "BetBoom Team", "vrs": "BetBoom", "prize": 45000 },
+    { "esl": "9z", "pandascore": "9z", "vrs": "9z", "prize": 45000 },
+    { "esl": "Natus Vincere", "pandascore": "Natus Vincere", "vrs": "Natus Vincere", "prize": 20000 },
+    { "esl": "FUT Esports", "pandascore": "FUT Esports", "vrs": "FUT", "prize": 20000 },
+    { "esl": "The MongolZ", "pandascore": "TheMongolz", "vrs": "The MongolZ", "prize": 20000 },
+    { "esl": "MOUZ", "pandascore": "MOUZ", "vrs": "MOUZ", "prize": 20000 },
+    { "esl": "Monte", "pandascore": "Monte", "vrs": "Monte", "prize": 20000 },
+    { "esl": "Legacy", "pandascore": "Legacy", "vrs": "Legacy", "prize": 20000 },
+    { "esl": "B8", "pandascore": "B8", "vrs": "B8", "prize": 20000 },
+    { "esl": "PARIVISION", "pandascore": "PARIVISION", "vrs": "PARIVISION", "prize": 20000 },
+    { "esl": "TYLOO", "pandascore": "TYLOO", "vrs": "TYLOO", "prize": 10000 },
+    { "esl": "BIG", "pandascore": "BIG", "vrs": "BIG", "prize": 10000 },
+    { "esl": "paiN Gaming", "pandascore": "paiN", "vrs": "paiN", "prize": 10000 },
+    { "esl": "M80", "pandascore": "M80", "vrs": "M80", "prize": 10000 },
+    { "esl": "MIBR", "pandascore": "MIBR", "vrs": "MIBR", "prize": 10000 },
+    { "esl": "Astralis", "pandascore": "Astralis", "vrs": "Astralis", "prize": 10000 },
+    { "esl": "FlyQuest", "pandascore": "FlyQuest", "vrs": "FlyQuest", "prize": 10000 },
+    { "esl": "GamerLegion", "pandascore": "GamerLegion", "vrs": "GamerLegion", "prize": 10000 },
+    { "esl": "Team Liquid", "pandascore": "Liquid", "vrs": "Liquid", "prize": 0 },
+    { "esl": "NRG", "pandascore": "NRG", "vrs": "NRG", "prize": 0 },
+    { "esl": "Lynn Vision Gaming", "pandascore": "Lynn Vision", "vrs": "Lynn Vision", "prize": 0 },
+    { "esl": "THUNDERdOWNUNDER", "pandascore": "THUNDER dOWNUNDER", "vrs": "THUNDER dOWNUNDER", "prize": 0 },
+    { "esl": "Sharks", "pandascore": "Sharks", "vrs": "Sharks", "prize": 0 },
+    { "esl": "HEROIC", "pandascore": "Heroic", "vrs": "HEROIC", "prize": 0 },
+    { "esl": "Gaimin Gladiators", "pandascore": "Gaimin Gladiators", "vrs": "Gaimin Gladiators", "prize": 0 },
+    { "esl": "SINNERS Esports", "pandascore": "Sinners", "vrs": "SINNERS", "prize": 0 }
+  ]
+}
