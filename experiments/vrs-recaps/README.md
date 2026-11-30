@@ -37,6 +37,12 @@ a date range.
 or match several earlier rows, which names several rows share, how many matches came a release late, and how much the
 points moved for rosters the later release adds no match to.
 
+`events.mjs` checks the report's release-pair rules on a whole year: PandaScore's tier `s` and `a` events (one per
+serie), and for each the first release that holds a match of its last day and the last release before it that holds
+none of its matches (a participant against a participant, inside the event's Pacific dates). It counts the events
+each rule keeps. Team names are matched loosely (case, spaces, "Team", "Esports", "Gaming"), and the output says how
+many of each event's teams it found.
+
 ## Run it
 
 ```sh
@@ -44,10 +50,13 @@ VRS=$(mktemp -d)/vrs
 git clone https://github.com/ValveSoftware/counter-strike_regional_standings "$VRS"
 node compare.mjs --repo "$VRS" --all          # the Cologne Major, cologne-2026.json
 node compare.mjs --repo "$VRS" --event <file>  # another event, in the same shape
+PANDASCORE_TOKEN=... node events.mjs --repo "$VRS" --year 2026
 ```
 
-The output is Markdown, printed to stdout; nothing is written. The report's figures come from this run (2026-11-30, with
-Valve's repository at `f8c55f25`, its 2026-11-02 release). The two releases it compares, files and roster pages, are
+Both print Markdown to stdout. `compare.mjs` writes nothing and makes no network call. `events.mjs` reads PandaScore
+(1 request per 100 tournaments, 1 for 2026) and keeps the responses in `cache/` (git-ignored); delete it for fresh
+data. The report's figures come from these runs on 2026-11-30, with Valve's repository at `f8c55f25` (its 2026-11-02
+release). The two releases it compares, files and roster pages, are
 unchanged since their release commits, `510968f5` (2026-06-01) and `050a38d7` (2026-07-06), as is the next one,
 `467b9d2e` (2026-08-03), so a later clone gives the same result unless Valve rewrites them, which the output would
 show.

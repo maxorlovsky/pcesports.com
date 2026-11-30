@@ -196,7 +196,7 @@ const prizeOff = paid.filter((r) => r.prizeInEvent !== r.p.prize);
 
 console.log('## Eligibility checks\n');
 console.log(`- Each release's newest match is on or before its date: ${[before, after].every((s) => s.cutoff <= s.date) ? 'yes' : 'NO'}`);
-console.log(`- Consecutive releases, at most 6 weeks apart (${gap} days${between.length ? `; in between: ${between.join(', ')}` : ''}): ${!between.length && gap <= 42 ? 'yes' : 'NO'}`);
+console.log(`- At most one release between them, at most 10 weeks apart (${gap} days${between.length ? `; in between: ${between.join(', ')}` : ''}): ${between.length <= 1 && gap <= 70 ? 'yes' : 'NO'}`);
 console.log(`- The earlier release holds none of the event's matches: ${inBefore === 0 ? 'yes' : `NO (${inBefore})`}`);
 console.log(`- The later release adds a participant's match dated on the event's last day (${event.end}): ${finalDay ? 'yes' : 'NO'}`);
 if (next) console.log(`- No event match is held back to the ${next.date} release: ${eventHeldBack === 0 ? 'yes' : `NO (${eventHeldBack})`}`);
@@ -221,9 +221,13 @@ for (const r of results.filter((x) => x.problem)) console.log(`| ${r.p.esl} | ${
 if (args.all) {
   // Every ranked roster of the later release, to see how often names and lineups change between two releases.
   const tally = { same: 0, renamed: [], split: [], changed: 0, none: 0, ambiguous: 0, idle: [], late: [], held: [] };
-  // Late and held-back matches are counted on clean pairs only (same name, all five players, no split): a renamed or
-  // split roster can take over another row's history, which would look like added matches.
-  const clean = (row, team) => row.team && row.shared === 5 && key(row.team.name) === key(team.name);
+  // Late and held-back matches are counted on clean pairs only: same name, all five players, no split, and a name no
+  // other row of either release holds. A renamed, split or same-named row can take over another row's history, which
+  // would look like added matches.
+  const nameCount = (s) => s.teams.reduce((m, t) => m.set(key(t.name), (m.get(key(t.name)) ?? 0) + 1), new Map());
+  const counts = [before, after, next].filter(Boolean).map(nameCount);
+  const clean = (row, team) => row.team && row.shared === 5 && key(row.team.name) === key(team.name) &&
+    counts.every((c) => (c.get(key(team.name)) ?? 0) <= 1);
   for (const team of after.teams) {
     const e = earlierOf.get(team);
     if (next && clean(findRow(next, team), team)) tally.held.push(...heldBack(team));
