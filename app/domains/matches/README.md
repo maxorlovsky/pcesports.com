@@ -11,6 +11,7 @@ for the credit).
   - `toMatch`: the stored record of a tier-1 match, or null. `isTierOne`, `organizerOf`, `TIER_ONE`.
   - `fetchWindow`, `mergeMatches`, `KEEP_DAYS`: what one run reads and how it merges into the stored list.
   - `startOf`, `eventOf`; the types `Match`, `Team`, `PandaScoreMatch`.
+  - `MATCHES_DATA`: where `data/matches.json` sits, for the data job and the build (the Saved view's start times).
 - `leagues.json`: PandaScore league -> organiser. It is half of the tier rule and gives the matcher the organiser.
 - `data/matches.json`: not in the code branches. The data job publishes it on the `data` branch, and
   `tools/data-job/pull.mjs` puts it here for a build (git ignores the folder). Shape: `{ source, matches: Match[] }`.

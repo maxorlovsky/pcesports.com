@@ -42,6 +42,9 @@ export const HIGHLIGHT_CHANNELS: Channel[] = CHANNELS_LIST.filter((channel) => c
 export const POLLED_CHANNELS: Channel[] = [...VOD_CHANNELS, ...HIGHLIGHT_CHANNELS];
 const MANUAL_ALIASES: Record<string, string[]> = ALIASES.aliases;
 
+/** Where the data job's links file sits, from the repository root (the `data` branch; git ignores the folder here). */
+export const VODS_DATA = 'app/domains/vods/data/vods.json';
+
 /** A match's VOD as the data job stores it (`app/domains/vods/data/vods.json`): YouTube's ids and nothing else. */
 export interface VodLink {
   matchId: number;

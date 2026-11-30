@@ -4,10 +4,10 @@
 // KEEP_UPLOADS_DAYS; when each linked video was last refreshed; when each channel was last read), report.md and job.log.
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { eventOf, fetchPandaScoreMatches, fetchPandaScoreTierResults, fetchWindow, mergeMatches, startOf, toMatch, TIER_ONE } from '../../app/domains/matches/index.ts';
+import { MATCHES_DATA, eventOf, fetchPandaScoreMatches, fetchPandaScoreTierResults, fetchWindow, mergeMatches, startOf, toMatch, TIER_ONE } from '../../app/domains/matches/index.ts';
 import {
   CHANNELS_LIST, MISSING_AFTER_HOURS, POLLED_CHANNELS, PUBLISH_WINDOW_HOURS, REFRESH_DAYS, VOD_CHANNELS, applyRefresh, dueForRefresh, durationSeconds, linkHighlights,
-  linkVods, missingVods, pruneUploads, unmatchedHighlights, unmatchedUploads, youtubeClient,
+  linkVods, missingVods, pruneUploads, unmatchedHighlights, unmatchedUploads, VODS_DATA, youtubeClient,
 } from '../../app/domains/vods/index.ts';
 import { LABELS, LIST_DAYS, RESULTS_DAYS, WATCH_DATA, inList, mergeResults, watchEntries } from '../../app/domains/watch/index.ts';
 import { fetchData, forgetData, publishData, pruneData, readData } from './data-branch.mjs';
@@ -29,8 +29,8 @@ const POLL_OVERLAP_HOURS = 1;
 const FIRST_POLL_HOURS = Math.max(PUBLISH_WINDOW_HOURS + 24, LIST_DAYS * 24);
 const LOG_LINES = 5000;
 
-export const MATCHES_FILE = 'app/domains/matches/data/matches.json';
-export const VODS_FILE = 'app/domains/vods/data/vods.json';
+export const MATCHES_FILE = MATCHES_DATA;
+export const VODS_FILE = VODS_DATA;
 export const WATCH_FILE = WATCH_DATA;
 
 export function emptyState() {

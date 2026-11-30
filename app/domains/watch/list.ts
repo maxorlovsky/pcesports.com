@@ -109,6 +109,20 @@ export interface ShownEntry {
   label: Label;
 }
 
+/**
+ * What a card shows of one match: the shortlist's entries, and the Saved view's replays. A card with neither video
+ * says its replay is unavailable; with highlights only, it links those.
+ */
+export interface CardEntry {
+  matchId: number;
+  videoId?: string;
+  highlightId?: string;
+  date: string;
+  event: string;
+  stage: string;
+  teams: [string, string];
+}
+
 /** Whether a match that began at `start` belongs to the list of the `LIST_DAYS` before `now`. */
 export function inList(start: string, now: Date): boolean {
   const at = Date.parse(start);

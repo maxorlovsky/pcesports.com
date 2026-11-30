@@ -37,7 +37,7 @@ export default defineNuxtConfig({
   features: { inlineStyles: true },
   nitro: {
     prerender: {
-      routes: ['/', '/watch', '/privacy', '/guides', '/sitemap.xml'],
+      routes: ['/', '/watch', '/watch/saved', '/privacy', '/guides', '/sitemap.xml'],
       crawlLinks: true,
       failOnError: true,
       // `privacy.html`, not `privacy/index.html`: nginx serves `/privacy` without a trailing-slash redirect.

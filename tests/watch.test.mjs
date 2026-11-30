@@ -5,10 +5,11 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, wri
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { toMatch } from '../app/domains/matches/index.ts';
+import { KEEP_DAYS, MATCHES_DATA, toMatch } from '../app/domains/matches/index.ts';
+import { VODS_DATA } from '../app/domains/vods/index.ts';
 import {
   ART_DIR, ART_REGISTRY, LABELS, LIST_DAYS, RESULTS_DAYS, WATCHED_LIMIT, WATCH_DATA, bannerOf, closeness, crestOf, dayRange, eventSections, initialsOf, eventPoints, labelOf, mergeResults, rate, recentEntries, replay, shownEntries, stagePoints,
-  markWatched, parseWatched, toResult, watchEntries, watchedCount,
+  markWatched, parseWatched, toResult, watchEntries, watchedCount, SAVED_LIMIT, markSaved, parseSaved, replayLinks, savedCards, savedOf,
 } from '../app/domains/watch/index.ts';
 import { rawMatch } from './fixtures/cs2.mjs';
 
@@ -169,6 +170,72 @@ test('watched replays: kept by match id, newest last; anything stored that isn\'
   // The progress counts the listed matches only
   assert.equal(watchedCount([1, 2, 3], new Set([2, 3, 40])), 2);
   assert.equal(watchedCount([1, 2, 3], new Set()), 0);
+});
+
+test('saved replays: kept by match id with what the card showed, newest saved last; storage that isn\'t such a list reads as none', () => {
+  const card = (matchId, extra = {}) => ({ matchId, date: '2026-11-02', event: 'IEM Beijing 2026', stage: 'Playoffs · Semifinal 1', teams: ['MOUZ', 'Natus Vincere'], label: 'Must watch', videoId: `v${matchId}`, highlightId: `h${matchId}`, ...extra });
+  // What storage keeps: never a video id, nor the label
+  assert.deepEqual(savedOf(card(7)), { matchId: 7, event: 'IEM Beijing 2026', stage: 'Playoffs · Semifinal 1', date: '2026-11-02', teams: ['MOUZ', 'Natus Vincere'] });
+  let list = markSaved([], savedOf(card(7)), true);
+  list = markSaved(list, savedOf(card(9)), true);
+  assert.deepEqual(list.map((replay) => replay.matchId), [7, 9]);
+  assert.deepEqual(markSaved(list, savedOf(card(7)), true).map((replay) => replay.matchId), [9, 7]);
+  assert.deepEqual(markSaved(list, savedOf(card(7)), false).map((replay) => replay.matchId), [9]);
+  assert.deepEqual(parseSaved(JSON.stringify(list)), list);
+  assert.ok(!JSON.stringify(list).includes('v7') && !JSON.stringify(list).includes('h7'));
+
+  // Corrupt or foreign storage leaves the pages usable: nothing saved, and the next save writes a clean list
+  for (const raw of [null, '', '{', 'null', '42', '[7, 9]', '{"matchId":7}', '[[7]]']) assert.deepEqual(parseSaved(raw), [], String(raw));
+  const good = savedOf(card(11));
+  const bad = [{ ...good, matchId: -1 }, { ...good, matchId: 1.5 }, { ...good, matchId: '11' }, { ...good, event: '' }, { ...good, stage: 'x'.repeat(201) },
+    { ...good, date: '2 Nov' }, { ...good, date: '2026-13-45' }, { ...good, teams: ['MOUZ'] }, { ...good, teams: ['MOUZ', 3] }, { ...good, teams: 'MOUZ' }];
+  assert.deepEqual(parseSaved(JSON.stringify([...bad, good, { ...good, videoId: 'x', extra: 1 }])), [good]);
+
+  // Only the newest saves are kept
+  const many = Array.from({ length: SAVED_LIMIT + 5 }, (_, index) => savedOf(card(index + 1)));
+  assert.equal(parseSaved(JSON.stringify(many)).length, SAVED_LIMIT);
+  assert.equal(parseSaved(JSON.stringify(many))[0].matchId, 6);
+  assert.equal(markSaved(many.slice(0, SAVED_LIMIT), savedOf(card(999)), true).length, SAVED_LIMIT);
+
+  // The Saved view: newest saved first, each with the videos the build has now, or none: unavailable, still listed
+  const saved = [7, 8, 9].map((id) => savedOf(card(id)));
+  const cards = savedCards(saved, [{ matchId: 7, videoId: 'new7' }, { matchId: 9, highlightId: 'h9' }, { matchId: 40, videoId: 'v40' }]);
+  assert.deepEqual(cards.map(({ matchId, videoId, highlightId }) => ({ matchId, videoId, highlightId })), [
+    { matchId: 9, videoId: undefined, highlightId: 'h9' },
+    { matchId: 8, videoId: undefined, highlightId: undefined },
+    { matchId: 7, videoId: 'new7', highlightId: undefined },
+  ]);
+  assert.deepEqual(cards.map((entry) => Object.keys(entry).sort()), [
+    ['date', 'event', 'highlightId', 'matchId', 'stage', 'teams'],
+    ['date', 'event', 'matchId', 'stage', 'teams'],
+    ['date', 'event', 'matchId', 'stage', 'teams', 'videoId'],
+  ]);
+});
+
+test('the Saved view plays only the links the data keeps now, of the matches of the last KEEP_DAYS, and nothing else of a match', () => {
+  const root = mkdtempSync(join(tmpdir(), 'pce-saved-'));
+  try {
+    const now = new Date(at(KEEP_DAYS));
+    assert.deepEqual(replayLinks(now, root), []);
+    const match = (id, start, extra = {}) => ({ id, beginAt: start, scheduledAt: start, status: 'finished', teams: [], winnerId: 1, score: [2, 1], mapSeconds: [3000], ...extra });
+    const matches = [match(1, at(0.5)), match(2, at(-0.5)), match(3, at(10)), match(4, null, { scheduledAt: at(12) }), match(5, at(KEEP_DAYS + 1))];
+    const link = (matchId, videoId) => ({ matchId, videoId, channelId: 'c' });
+    for (const [path, body] of [[MATCHES_DATA, { source: 'PandaScore', matches }], [VODS_DATA, { vods: [link(1, 'v1'), link(2, 'v2'), link(4, 'v4'), link(5, 'v5'), link(6, 'v6')], highlights: [link(1, 'h1'), link(3, 'h3')] }]]) {
+      mkdirSync(join(root, path, '..'), { recursive: true });
+      writeFileSync(join(root, path), JSON.stringify(body));
+    }
+    // 2 began more than KEEP_DAYS before the build, 5 hasn't begun, 6 is a match the data lacks; 3 has highlights only
+    assert.deepEqual(replayLinks(now, root), [
+      { matchId: 1, videoId: 'v1', highlightId: 'h1' },
+      { matchId: 3, highlightId: 'h3' },
+      { matchId: 4, videoId: 'v4' },
+    ]);
+    // Data from before highlights: full matches only
+    writeFileSync(join(root, VODS_DATA), JSON.stringify({ vods: [link(1, 'v1')] }));
+    assert.deepEqual(replayLinks(now, root), [{ matchId: 1, videoId: 'v1' }]);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test('the page reads the data file at build time, and lists nothing without one', () => {

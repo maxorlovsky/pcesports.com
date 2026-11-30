@@ -221,6 +221,9 @@ check http $www /.well-known/acme-challenge/no-such-token 404
 check https $www / 200 'What should I watch?'
 check https $www /watch 200 'What should I watch?'
 check https $www /privacy 200 'What we collect'
+# The Saved view is watch/saved.html beside watch.html, and its payload in watch/saved/
+check https $www /watch/saved 200 'Saved replays'
+check https $www /watch/saved/_payload.json 200
 # A guide's page and the list are <name>.html beside a folder of the same name (the guides and their payloads)
 check https $www /guides 200 'Watch CS2 VODs without spoilers'
 check https $www /guides/watch-cs2-without-spoilers 200 'Where results leak'
@@ -240,6 +243,9 @@ check https $www /privacy/ 301 "$canon/privacy"
 check https $www /privacy.html 301 "$canon/privacy"
 check https $www '/privacy.html?a=1' 301 "$canon/privacy?a=1"
 check https $www /watch.html 301 "$canon/watch"
+check https $www /watch/ 301 "$canon/watch"
+check https $www /watch/saved/ 301 "$canon/watch/saved"
+check https $www /watch/saved.html 301 "$canon/watch/saved"
 check https $www /guides/ 301 "$canon/guides"
 check https $www /guides.html 301 "$canon/guides"
 check https $www /guides/watch-cs2-without-spoilers/ 301 "$canon/guides/watch-cs2-without-spoilers"

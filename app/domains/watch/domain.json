@@ -6,6 +6,7 @@
     "the list the data job writes (data/watch.json): what the Watch page shows, in order, with no result in it",
     "the Watch page (/watch and /): each event under its banner, each match a head-to-head card whose teams reveal one at a time, or both once the visitor marks it watched",
     "the visitor's watched replays, kept in their browser's local storage by match id: the shortlist's progress and Hide watched",
+    "the visitor's saved replays, kept in their browser's local storage by match id, and the Saved view (/watch/saved) that plays them from the build's current links",
     "the artwork the Watch page may show (art.json): the teams' crests and any event banner, each with its names, source and permission"
   ],
   "allowedDomainDependencies": ["site", "matches", "vods"]

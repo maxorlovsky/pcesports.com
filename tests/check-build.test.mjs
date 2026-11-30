@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, test } from 'node:test';
-import { MATCHES_FILE, WATCH_FILE } from '../tools/data-job/job.mjs';
+import { MATCHES_FILE, VODS_FILE, WATCH_FILE } from '../tools/data-job/job.mjs';
 import { buildData, checkBuild, guidePages } from '../tools/check-build.mjs';
 
 const SITE = 'https://www.pcesports.com';
@@ -28,6 +28,7 @@ function build(change = {}, data = { matches: [], entries: [] }) {
     'index.html': page({ path: '/watch', body: '<h2>What should I watch?</h2>' }),
     'watch.html': page({ path: '/watch', body: '<h2>What should I watch?</h2>' }),
     'privacy.html': page({ path: '/privacy', body: '<h2>What we collect</h2>' }),
+    'watch/saved.html': page({ body: '<h1>Saved replays</h1>', noindex: true }),
     '404.html': page({ body: '<h1>This page is not here</h1>', noindex: true }),
     ...Object.fromEntries(GUIDE_PAGES.map((guide) => [guide.file, page({ path: guide.path, body: [guide.text].flat().map((text) => `<h2>${text.replace(/"/g, '&quot;')}</h2>`).join('') })])),
     'sitemap.xml': `<urlset>${['/watch', '/privacy', ...GUIDE_PAGES.map((guide) => guide.path)].map((path) => `<url><loc>${SITE}${path}</loc></url>`).join('')}</urlset>`,
@@ -58,6 +59,9 @@ const broken = [
   ['a page without a title', { 'index.html': page({ path: '/watch', body: 'What should I watch?' }).replace(/<title>.*<\/title>/, '') }, /index\.html: no <title>/],
   ['an indexable 404 page', { '404.html': page({ body: 'This page is not here' }) }, /the 404 page is not noindex/],
   ['a noindex page', { 'privacy.html': page({ path: '/privacy', body: 'What we collect', noindex: true }) }, /noindex on an indexable page/],
+  ['an indexable Saved view', { 'watch/saved.html': page({ body: '<h1>Saved replays</h1>' }) }, /watch\/saved\.html: the page is not noindex/],
+  ['a Saved view with a canonical URL', { 'watch/saved.html': page({ path: '/watch/saved', body: '<h1>Saved replays</h1>', noindex: true }) }, /watch\/saved\.html: the page has a canonical URL/],
+  ['a sitemap that lists the Saved view', { 'sitemap.xml': `<urlset>${['/watch', '/watch/saved', '/privacy', ...GUIDE_PAGES.map((guide) => guide.path)].map((path) => `<url><loc>${SITE}${path}</loc></url>`).join('')}</urlset>` }, /sitemap\.xml lists/],
   ['a home page with its own address', { 'index.html': page({ path: '/', body: 'What should I watch?' }) }, /index\.html: canonical is .*\.com\/, expected .*\/watch/],
   ['a sitemap that lists the home page too', { 'sitemap.xml': `<urlset>${['/', '/watch', '/privacy', ...GUIDE_PAGES.map((guide) => guide.path)].map((path) => `<url><loc>${SITE}${path}</loc></url>`).join('')}</urlset>` }, /sitemap\.xml lists/],
   ['a sitemap missing a page', { 'sitemap.xml': `<urlset><url><loc>${SITE}/</loc></url></urlset>` }, /sitemap\.xml lists/],
@@ -112,6 +116,18 @@ test('a build that lists a match without its result passes, years, sizes and the
   // A listed match with no number to look for: nothing to find, and no crash
   const unnumbered = listedPage('<p data-x="1">IEM &#99999999;</p>');
   assert.deepEqual(build({ 'index.html': unnumbered }, { ...LISTED, matches: [{ ...LISTED.matches[0], winnerId: null, mapSeconds: [] }] }), []);
+});
+
+test('the Saved view keeps the Watch page\'s rules: no team before the click, and no result of a match whose links it carries', () => {
+  const saved = (body) => page({ body: `<h1>Saved replays</h1>${body}`, noindex: true });
+  assert.ok(build({ 'watch/saved.html': saved('<p>Natus Vincere</p>') }, LISTED).some((problem) => /watch\/saved\.html: names Natus Vincere before the click/.test(problem)));
+  // A match that left the shortlist: only its links ship, and its result may not go with them
+  const replayOnly = { matches: LISTED.matches, entries: [], replays: [{ matchId: 7 }] };
+  assert.deepEqual(build({ 'watch/saved/_payload.json': '[{"links":1},[{"matchId":7,"videoId":"v7"}]]' }, replayOnly), []);
+  const leaked = build({ 'watch/saved/_payload.json': '[{"links":1},[{"matchId":7,"videoId":"v7","winner":3240}]]' }, replayOnly);
+  assert.ok(leaked.some((problem) => /holds a match result field/.test(problem)), leaked.join('\n'));
+  assert.ok(leaked.some((problem) => /winner's team id or a map length of listed match 7/.test(problem)), leaked.join('\n'));
+  assert.ok(build({ 'watch/saved.html': saved('<p>Won 2-1</p>') }, replayOnly).some((problem) => /score or map count of listed match 7/.test(problem)));
 });
 
 test('the listed page raises no false alarm, whatever the result: every score, map count and winner', () => {
@@ -236,12 +252,13 @@ for (const [what, change, expected, data = LISTED] of spoiled) {
 test('the check reads the data the build was made from, and nothing without it', () => {
   const root = mkdtempSync(join(tmpdir(), 'pce-build-data-'));
   try {
-    assert.deepEqual(buildData(root), { matches: [], entries: [] });
-    for (const [path, body] of [[MATCHES_FILE, { matches: LISTED.matches }], [WATCH_FILE, { entries: LISTED.entries }]]) {
+    assert.deepEqual(buildData(root), { matches: [], entries: [], replays: [] });
+    const links = { vods: [{ matchId: 7, videoId: 'v7', channelId: 'c' }], highlights: [{ matchId: 7, videoId: 'h7', channelId: 'c' }, { matchId: 8, videoId: 'h8', channelId: 'c' }] };
+    for (const [path, body] of [[MATCHES_FILE, { matches: LISTED.matches }], [WATCH_FILE, { entries: LISTED.entries }], [VODS_FILE, links]]) {
       mkdirSync(join(root, path, '..'), { recursive: true });
       writeFileSync(join(root, path), JSON.stringify(body));
     }
-    assert.deepEqual(buildData(root), LISTED);
+    assert.deepEqual(buildData(root), { ...LISTED, replays: [{ matchId: 7 }, { matchId: 8 }] });
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
