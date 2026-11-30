@@ -6,8 +6,7 @@ Research date: 2026-11-30. Experiment code: [`experiments/vrs-recaps/`](../../ex
 rosters with their global VRS rank and point movement, taken from Valve's published standings? What data is there, how
 often, may the site reuse it, and how is a roster followed from one snapshot to the next?
 
-**Short answer: the data works, but the right to republish it is unresolved. No-go for Valve's ranks and points on the
-site for now; go for a link-only recap, which likely needs no permission.**
+**Decision, 2026-11-30: go for figures.** The owner accepts the reuse risk and approved the top-eight recap with rank movement and whole-point changes. No request to Valve.
 
 - **Data: yes.**
   - Valve publishes the global and three regional standings once a month (on the first Monday since December 2024),
@@ -65,13 +64,7 @@ Repository: <https://github.com/ValveSoftware/counter-strike_regional_standings>
 | Asking Valve | A developer asked on 2026-10-22 for "the applicable license and attribution requirements" before showing the standings in a free desktop app. On 2026-11-30 the issue is open with no reply. In 40 comments on the repository's issues, Valve's one reply (2025-07-15) says the tracker "isn't a good fit" for general feedback. I found no other licensing contact for this data | [R4, R5] |
 | Facts versus copies | My reading, not verified: a rank or a point total is a fact, and reporting a few facts in the site's own words is a different act from copying Valve's table or mirroring its files, which would be reproduction. Where the line sits for a database (the EU has a database right) is a legal question; this is not legal advice | - |
 
-**Verdict: unresolved.** Nothing grants reuse, nothing forbids linking. So:
-
-- **Link-only: go.** A plain link to Valve's public pages likely needs no permission (likely, not verified: that is the
-  usual reading of linking, and this is not legal advice). The names and their order must come from the site's own
-  data, not from Valve's ranks (section 5).
-- **Valve's ranks and points on the site: no-go** until Valve answers or the owner accepts the risk (section 6).
-- **A mirror or an automatic table of Valve's numbers: no-go.**
+**Verdict (2026-11-30): go for figures by the owner's decision.** The recap uses the figures cutoff in section 5.
 
 ## 3. The Cologne comparison
 
@@ -145,8 +138,7 @@ own data, not to the VRS.
 
 ## 5. Recommendation for production
 
-**V1: link-only (no Valve figures on the site).** If the owner later gets Valve's permission or rules for figures, the
-same rules apply and the rows add the rank and points.
+**Approved version: with figures.** Apply the top-eight cutoff below and omit an ambiguous team until an alias confirms its row.
 
 **Eligibility.**
 

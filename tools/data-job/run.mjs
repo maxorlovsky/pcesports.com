@@ -18,6 +18,7 @@ import { homedir } from 'node:os';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseEnv } from 'node:util';
+import { refreshRecaps } from '../../app/domains/recaps/index.ts';
 import { appendLog, runJob } from './job.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -144,6 +145,7 @@ try {
     push,
     deploy,
     redact,
+    recapRefresh: refreshRecaps,
   });
   if (errors.length) {
     console.error(redact(`Data job finished with ${errors.length} problem${errors.length === 1 ? '' : 's'} (${join(STATE_DIR, 'report.md')}):\n${errors.map((error) => `- ${error}`).join('\n')}`));

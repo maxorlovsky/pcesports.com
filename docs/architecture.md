@@ -13,6 +13,7 @@ enforces the rules below on every `npm test`, so in CI too.
 | `matches` | CS2 fixtures and results from PandaScore (free plan): fetching, normalising, which matches the site lists | `site` | exists |
 | `vods` | the organisers' official YouTube VOD and highlights channels: the whitelist, reading their uploads, matching a VOD or highlights to its match, the 30-day refresh | `site`, `matches` | exists |
 | `watch` | the "What should I watch?" after-match rating, the list the data job writes, the Watch page that shows it (`/watch` and `/`), each VOD as the site's own card, and the visitor's saved replays (`/watch/saved`) | `site`, `matches`, `vods` | exists |
+| `recaps` | Valve invitation releases, the VRS recap archive, its closed event pages and newest link | `site`, `matches`, `watch` | exists |
 | `guides` | the guides (one Markdown file each), the list at `/guides` and each guide's page, and the facts a guide takes from the code | `site`, `vods`, `watch` | exists |
 
 So the order is `site` <- `matches` <- `vods` <- `watch` <- `guides`: the rating guide reads the rating's numbers and

@@ -1,0 +1,5 @@
+{
+  "name": "recaps",
+  "owns": ["Valve release selection, roster comparisons, the daily recap archive and its spoiler disclosure"],
+  "allowedDomainDependencies": ["site", "matches", "watch"]
+}

@@ -12,6 +12,7 @@ import { pathToFileURL } from 'node:url';
 import { tokenizer } from 'acorn';
 import { decodeHTML } from 'entities';
 import { loadGuides, textOf } from '../app/domains/guides/index.ts';
+import { loadRecaps, recapPath } from '../app/domains/recaps/index.ts';
 import { crestOf } from '../app/domains/watch/index.ts';
 import { MATCHES_FILE, VODS_FILE, WATCH_FILE } from './data-job/job.mjs';
 
@@ -112,12 +113,21 @@ function crestsIn(text, crests) {
  * as the page's HTML does; a style block counts for crests, which a stylesheet can show. The build's CSS files are
  * read for crests too (`checkBuild`).
  */
-export function revealProblems(html, entries, crests = listedCrests(entries)) {
+export function revealProblems(html, entries, crests = listedCrests(entries), recap) {
   const names = [...new Set(entries.flatMap((entry) => entry.teams ?? []))];
   // A card links its full match, and its official highlights too when it offers both: either tells its match.
   const byVideo = new Map(entries.flatMap((entry) => [[entry.videoId, entry], ...(entry.highlightId ? [[entry.highlightId, entry]] : [])]));
   const page = html.replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ');
   const problems = [];
+  if (recap) {
+    const disclosures = [...page.matchAll(SIDE)].filter((m) => hasClass(m[1], 'recap-disclosure'));
+    if (disclosures.length !== 1 || isOpen(disclosures[0][1]) || !disclosures[0][2]) return ['recap needs one closed disclosure with a summary'];
+    const [full, attributes, summary] = disclosures[0];
+    const shown = page.replace(full, `<details${attributes}>${summary}</details>`);
+    for (const name of teamsIn(shown, [...new Set([...names, ...recap.event.teams])])) problems.push(`names ${name} outside the closed recap`);
+    if (/\/details\/\d{4}_\d{2}_\d{2}\//i.test(decodeHTML(shown))) problems.push('a Valve roster link is outside the closed recap');
+    return problems;
+  }
   if ([...page.matchAll(SIDE)].some((side) => hasClass(side[1], 'side') && isOpen(side[1]))) problems.push('a team\'s side is open before the click');
   const shown = page.replace(SIDE, (side, attributes, summary = '') => (hasClass(attributes, 'side') && !isOpen(attributes) ? `<details${attributes}>${summary}</details>` : side));
   for (const team of teamsIn(shown, names)) problems.push(`names ${team} before the click, outside its own closed side`);
@@ -261,7 +271,8 @@ export function buildData(root = ROOT) {
     return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8'))[key] ?? [] : [];
   };
   const replays = [...new Set([...read(VODS_FILE, 'vods'), ...read(VODS_FILE, 'highlights')].map((link) => link.matchId))].map((matchId) => ({ matchId }));
-  return { matches: read(MATCHES_FILE, 'matches'), entries: read(WATCH_FILE, 'entries'), replays };
+  const recaps = loadRecaps(root);
+  return { ...(recaps.length ? { recaps } : {}), matches: read(MATCHES_FILE, 'matches'), entries: read(WATCH_FILE, 'entries'), replays };
 }
 
 /**
@@ -320,7 +331,12 @@ export function checkBuild(dir, { data = buildData() } = {}) {
   const problem = (message) => problems.push(message);
   if (!existsSync(dir)) return [`${dir} does not exist: run npm run generate first`];
 
-  for (const { file, path, noindex, text } of PAGES) {
+  const recapPages = (data.recaps ?? []).map((recap) => {
+    const path = recapPath(recap.event.id);
+    return { path, file: path.slice(1) + '.html', recap, text: recap.rows.map((r) => r.movement) };
+  });
+  const pages = [...PAGES, ...recapPages];
+  for (const { file, path, noindex, text, recap } of pages) {
     const where = join(dir, file);
     if (!existsSync(where)) {
       problem(`${file} is missing`);
@@ -343,6 +359,7 @@ export function checkBuild(dir, { data = buildData() } = {}) {
       if (canonical !== expected) problem(`${file}: canonical is ${canonical ?? 'missing'}, expected ${expected}`);
       if (attr(html, /<meta property="og:url" content="([^"]+)"/) !== expected) problem(`${file}: og:url is not ${expected}`);
       if (/<meta name="robots" content="[^"]*noindex/.test(html)) problem(`${file}: noindex on an indexable page`);
+      if (recap) for (const message of revealProblems(html, data.entries, undefined, recap)) problem(`${file}: ${message}`);
       if (WATCH_PAGES.includes(file)) {
         for (const message of revealProblems(html, data.entries)) problem(`${file}: ${message}`);
       }
@@ -360,7 +377,7 @@ export function checkBuild(dir, { data = buildData() } = {}) {
   if (!existsSync(sitemapFile)) problem('sitemap.xml is missing');
   else {
     const listed = [...readFileSync(sitemapFile, 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]).sort();
-    const expected = [...new Set(PAGES.filter((page) => page.path && !page.noindex).map((page) => `${SITE_URL}${page.path}`))].sort();
+    const expected = [...new Set(pages.filter((page) => page.path && !page.noindex).map((page) => `${SITE_URL}${page.path}`))].sort();
     if (JSON.stringify(listed) !== JSON.stringify(expected)) problem(`sitemap.xml lists ${listed.join(', ') || 'nothing'}, expected ${expected.join(', ')}`);
   }
   const robotsFile = join(dir, 'robots.txt');
