@@ -6,7 +6,7 @@ I watch?" page for CS2 matches with links to the official full-match VODs, and s
 
 Where things are: `README.md` (run, checks, deploy, the server), `docs/architecture.md` (the domains and their rules),
 `docs/feasibility/cs2-data-and-vods.md` (the data and VOD report: sources, terms, the owner's decisions),
-`docs/old-urls.md` (the old site's redirects). `experiments/` holds the report's data experiments: not part of the
+`docs/old-urls.md` (the old site's redirects). `experiments/` holds the reports' data experiments: not part of the
 site, left as they are.
 
 ## Branches

@@ -49,7 +49,7 @@ Repository: <https://github.com/ValveSoftware/counter-strike_regional_standings>
 | **Unfinished events** | Valve's model drops every match of an event not finished at release time (`filterInProgressEvents`), and adds them in a later release. 9z's five matches of 1 to 5 July are missing from the 6 July release and in the 3 August one. Of the matches the 6 July release adds to rosters that kept their name and five players (and share it with no other row), 51 are dated 23 May to 1 June, missing from the 1 June release; 44 matches dated 27 June to 6 July are missing from the 6 July release and first appear on 3 August. So a release covers the events finished by its date, not every match up to its newest date | [V3] (`filterInProgressEvents`); `compare.mjs --all` |
 | **Time zone** | Valve writes match and prize dates as Pacific dates (America/Los_Angeles). PandaScore's times are UTC, so an Asian event's early matches fall on the day before in Valve's files: PGL Major Singapore's Stage 1 starts at 2026-11-24T04:00Z, which is 23 November in Pacific time. Cologne's dates are the same in both | [V3]; `model/main.js` (`timeZone: 'America/Los_Angeles'`) |
 | **Standings fields** | Rank ("Standing"), points (whole numbers), the team name, the roster (player nicknames) and a link to the details page. No team or player ids, no logos, no country, no change from the last release | `standings_global_2026_07_06.md` |
-| **Details fields** | Team name, roster, global and regional rank, region, the points with one decimal ("Final Rank Value") and how they were built (four factors and head-to-head adjustments). A table of every match counted: date, opponent's name, W/L, weights, the factor values, the head-to-head adjustment and the five players who played it. A table of the roster's top ten prizes of the past six months: the date of the event's last match (as HLTV divides events: at Cologne, Stage 2's prizes carry 9 June, Stage 3's and the playoffs' the final's 21 June) and the amount. **No event names, scores, maps or stages** | `details/2026_07_06/0005--furia--fallen-kscerato-molodoy-yekindar-yuurih.md` |
+| **Details fields** | Team name, roster, global and regional rank, region, the points with one decimal ("Final Rank Value") and how they were built (four factors and head-to-head adjustments). A table of every match counted: a match number (Valve's per release, not a stable id: Gaimin Gladiators' 22 May match against Inner Circle is 336 on 1 June and 997 on 6 July, so the comparison matches games by date, opponent and result), date, opponent's name, W/L, weights, the factor values, the head-to-head adjustment and the five players who played it. A table of the roster's top ten prizes of the past six months: the date of the event's last match (as HLTV divides events: at Cologne, Stage 2's prizes carry 9 June, Stage 3's and the playoffs' the final's 21 June) and the amount. **No event names, scores, maps or stages** | `details/2026_07_06/0005--furia--fallen-kscerato-molodoy-yekindar-yuurih.md` |
 | **Roster shown** | Valve's "active roster": the most recent players with at least 5 of the roster's last 10 matches. It can lag: Gaimin Gladiators played with fer from 2026-05-22, but the 1 June file still lists felps | Valve's `model/team.js` (`setActiveRoster`); the two Gaimin Gladiators pages |
 | **Same team over time** | Valve's model treats a lineup as the same team if it keeps 3 players (`TEAM_OVERLAP_TO_SHARE_ROSTER = 3`), by player id, and gives it its latest name. A lineup with three or more new players is a new roster. The files show nicknames only, so the comparison matches nicknames (ignoring case); a player who changes nickname between releases lowers the count, which fails safe (no movement shown) | `model/team.js`, `model/data_loader.js` (`insertTeam`) |
 | **Attribution** | The last line of every standings and details file: "Event data for Regional Standings provided by HLTV.org" [V1] | Every file read |
@@ -177,7 +177,7 @@ same rules apply and the rows add the rank and points.
        date rule keeps 16.
      - So the rule by matches gives the narrowest window that holds the whole event.
      - Its team matching is loose (case, punctuation and spaces, a leading "Team", a trailing "Esports", "Gaming",
-       "Team" or "Club"). At the pair's two releases it found every team of 12 events, and at worst 14 of 16 (XSE Pro
+       "Team" or "Club"). At the pair's two releases it found every team of 10 events, and at worst 14 of 16 (XSE Pro
        League's earlier release), 7 of 8 (Thunderpick) and 30 of 32 (BLAST Bounty Summer). An unfound team's early
        matches could hide in the earlier release.
 3. **Settled release:** each file of the pair unchanged for 3 days, then read at its newest commit, which the recap
@@ -210,7 +210,8 @@ same rules apply and the rows add the rank and points.
   whether a new release has settled.
 - **Recompute on change:** if a file of a shown recap changes after the commit it was read at, the job recomputes the
   recap and links the newer commit.
-- **Lifetime:** each event's recap page stays, as a static page in the sitemap; the Watch page links the newest one.
+- **Lifetime:** each event's recap page stays, as a static page in the sitemap (opening closed, below); the Watch page
+  links the newest one.
   A page is updated if Valve changes a file, and loses a link Valve removes. No YouTube data is involved, so the
   30-day rule doesn't apply.
 
@@ -220,8 +221,12 @@ same rules apply and the rows add the rank and points.
   page names a listed team anywhere but inside that team's own closed side, and the recap's teams often play in events
   still on the list. A recap page per event, linked from the Watch page by a link that names no team, keeps that
   invariant. Putting it on the Watch page needs an exception to it, which is the owner's call.
-- **Behind a click:** the recap reveals results, so it stays behind a click (a closed disclosure, or the link to its
-  page) whose wording names no team and no figure.
+- **Behind a click, on the page too:** the recap reveals results, so it stays behind a click whose wording names no
+  team and no figure. A page in the sitemap gets visitors who never clicked on the site (search results, shared links,
+  link previews), so the recap page itself opens closed: its title, meta description and Open Graph tags name the
+  event and the two releases only, and the team list and Valve's links (whose file names carry ranks) sit inside a
+  closed disclosure. This follows AGENTS.md's spoiler rule (no "later round's teams" before the click): the
+  last-stage list is exactly that.
 - **Other events' results:** the later release, its links and any movement also carry the results of every other
   event Valve counted in the window. So the closed summary says so ("results of every event Valve counted up to
   6 July 2026, not only the Cologne Major"), and the recap appears no sooner than `LIST_DAYS` (7) days after the later
@@ -272,7 +277,8 @@ from the details pages, no per-match or per-event split. The window label stays 
    - the cutoff with figures: the top 8 of either release, capped at 10 rows
    - automatic link-only recaps, manual only for an event the rules skip
    - the release pair chosen by the event's matches, with at most one release between and at most 10 weeks apart
-   - a recap page of its own, not the Watch page (the Watch page needs an exception to `revealProblems`)
+   - a recap page of its own, in the sitemap, that opens closed (title and meta tags name no team), not the Watch
+     page (which needs an exception to `revealProblems`)
    - links to `live/`, not `invitation/`
    - the 3-day settling wait
    - no recap until 7 days after the later release, and a closed summary that says it covers every event in the window
