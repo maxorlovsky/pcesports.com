@@ -283,3 +283,10 @@ test('a card offering both cuts is read by either link: its official highlights 
   // A highlights link the data doesn't hold ties the card to no match
   assert.ok(build({ 'index.html': listedPage('', both) }, LISTED).some((problem) => /2 of 2 team sides sit in no card/.test(problem)));
 });
+
+test('the generated recap page is checked for a team name outside its disclosure', () => {
+  const recap = { event: { id: 12, teams: ['FURIA'] }, rows: [] };
+  const body = '<details class="recap-disclosure" data-nosnippet><summary>Show</summary>FURIA</details>';
+  const problems = build({ 'recaps/12.html': page({ path: '/recaps/12', body: body + '<p>FURIA</p>' }) }, { matches: [], entries: [], recaps: [recap] });
+  assert.ok(problems.includes('recaps/12.html: names FURIA outside the closed recap'));
+});

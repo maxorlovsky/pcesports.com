@@ -7,7 +7,7 @@ if (import.meta.prerender) {
 const { data: latest } = await useAsyncData('latest-recap', async () => {
   if (import.meta.server) {
     const { loadRecaps } = await import('../archive.ts');
-    const recap = loadRecaps()[0];
+    const recap = loadRecaps().find((r) => r.rows.length);
     if (recap) return { path: recapPath(recap.event.id), name: recap.event.name };
   }
   return null;

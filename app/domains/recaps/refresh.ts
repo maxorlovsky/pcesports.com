@@ -23,7 +23,10 @@ export async function refreshRecaps(dir: string, token: string, now: Date, previ
     if (recap) recaps.push(recap);
     else {
       const old = previous.find((r) => r.event.id === event.id);
-      if (old) recaps.push({ ...old, rows: [] });
+      if (!old) continue;
+      const pair = releases.filter((r) => r.date === old.earlier || r.date === old.later);
+      const settling = pair.length === 2 && pair.some((r) => r.modified + 3 * DAY > now.getTime());
+      recaps.push(settling ? old : { ...old, rows: [] });
     }
   }
   return recaps.sort((a, b) => b.event.end.localeCompare(a.event.end) || b.event.id - a.event.id);

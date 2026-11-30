@@ -6,7 +6,8 @@ Research date: 2026-11-30. Experiment code: [`experiments/vrs-recaps/`](../../ex
 rosters with their global VRS rank and point movement, taken from Valve's published standings? What data is there, how
 often, may the site reuse it, and how is a roster followed from one snapshot to the next?
 
-**Decision, 2026-11-30: go for figures.** The owner accepts the reuse risk and approved the top-eight recap with rank movement and whole-point changes. No request to Valve.
+**Decision, 2026-11-30: go for figures.** The owner accepts the reuse risk and approved the top-eight recap
+with rank movement and whole-point changes. No request to Valve.
 
 - **Data: yes.**
   - Valve publishes the global and three regional standings once a month (on the first Monday since December 2024),
@@ -29,11 +30,6 @@ often, may the site reuse it, and how is a roster followed from one snapshot to 
   - Between the 1 June and 6 July releases, 167 of the 168 matched rosters that gained no match at all still moved, by
     a median of 40 points.
   - A recap must name the two releases, not credit the event (section 4).
-- **Fallback: link-only.** The recap names the event's last-stage teams (PandaScore's data, already credited on the
-  site), in alphabetical order of PandaScore's names, and links each one to its own page in Valve's two dated
-  releases. Valve's ranks neither choose nor order them, and the site shows no rank or point from Valve. Section 5 has
-  the rules, and section 6 the owner's choices.
-
 ## 1. What Valve publishes
 
 Repository: <https://github.com/ValveSoftware/counter-strike_regional_standings>, read through a clone at `f8c55f25`
@@ -254,7 +250,7 @@ own data, not to the VRS.
   lists 21 tier `s` and `a` events of 2026 finished by early November, and product direction asks to keep manual
   upkeep low [D1]. I didn't time a manual recap.
 - **Automatic:** the rules above, run by the data job. It reads Valve's files on the server (reading, not
-  republishing) and publishes only PandaScore's team names and Valve's links.
+  republishing) and publishes the selected teams, ranks, whole-point changes and links to Valve's releases.
 - **Owner decision: automatic with figures.** Skip events outside the eligibility rules.
 
 **Approved figures format.** The rows add "#11 -> #5, +81 points" in that exact form. The change is the difference
