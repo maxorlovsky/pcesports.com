@@ -6,9 +6,9 @@ depend on it, and it depends on none.
 - `index.ts` (plain TypeScript, for the app, the server and Node scripts): `SITE_URL` (the canonical
   `https://www.pcesports.com`), `SITE_NAME`, `CONTACT_EMAIL`, `absoluteUrl`, `SITEMAP_PATHS` (the Watch page's `/watch`
   and this domain's pages; a new page here adds its path; `/` shows the Watch page under that address, so it stays out)
-  and `sitemapXml(paths)`, which `server/routes/sitemap.xml.ts` gives these and the guides' (`guides` domain,
-  `guidePaths`), and `DATA_CREDITS`, the credits the footer shows (a domain whose pages show third-party data adds its
-  credit here: `Source: PandaScore` today).
+  and `sitemapXml(paths)`, which `server/routes/sitemap.xml.ts` gives these and the guide and recap paths,
+  and `DATA_CREDITS`, the credits the footer shows on every page (currently `Source: PandaScore`). A domain can also
+  show a source-specific credit on the pages that use it, as recaps does for Valve and HLTV.
   It also exports the consent rules (`analytics.ts`): `analyticsController`, which decides when the tag loads, stops
   and counts a page, the stored choice's parser, and which cookies a withdrawal deletes (`tests/site.test.mjs`).
 - `ui/index.ts` (the app only): `usePageSeo`, which every page's content calls once for its title, description,

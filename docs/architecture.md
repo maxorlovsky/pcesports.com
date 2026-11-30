@@ -13,9 +13,10 @@ enforces the rules below on every `npm test`, so in CI too.
 | `matches` | CS2 fixtures and results from PandaScore (free plan): fetching, normalising, which matches the site lists | `site` | exists |
 | `vods` | the organisers' official YouTube VOD and highlights channels: the whitelist, reading their uploads, matching a VOD or highlights to its match, the 30-day refresh | `site`, `matches` | exists |
 | `watch` | the "What should I watch?" after-match rating, the list the data job writes, the Watch page that shows it (`/watch` and `/`), each VOD as the site's own card, and the visitor's saved replays (`/watch/saved`) | `site`, `matches`, `vods` | exists |
+| `recaps` | Valve invitation releases, the VRS recap archive, its closed event pages and newest link | `site`, `matches`, `watch` | exists |
 | `guides` | the guides (one Markdown file each), the list at `/guides` and each guide's page, and the facts a guide takes from the code | `site`, `vods`, `watch` | exists |
 
-So the order is `site` <- `matches` <- `vods` <- `watch` <- `guides`: the rating guide reads the rating's numbers and
+Above `site` <- `matches` <- `vods` <- `watch` sit `recaps` and `guides`: the rating guide reads the rating's numbers and
 labels through `watch`'s entry, and the VOD guide its channel list through `vods`'s entry, both at build time. A domain
 depends only on the ones below it, as its `domain.json` allows. When a lower domain needs something from a higher one,
 the higher one passes it down, or the shell composes the two; the lower one never imports up. A planned domain gets its
@@ -28,13 +29,13 @@ folder with the card that gives it its first code: no empty domains.
 The data job (fetch matches and VODs, match them, rank, commit the data, and let the deploy publish it) runs on the
 factory machine, outside Nuxt (`tools/data-job/`, `README.md`, "Data job"). Its rules live in the domains that own them,
 in their plain parts: the PandaScore client and normalising in `matches`, the whitelist, matcher and refresh in `vods`,
-the ranking in `watch`. The job itself is a thin script under `tools/` (as `tools/deploy/` is) that calls those domains'
+the ranking in `watch`, and Valve release selection and comparisons in `recaps`. The job itself is a thin script under `tools/` (as `tools/deploy/` is) that calls those domains'
 `index.ts` and writes their data. Node runs it directly: Node 24 strips TypeScript types on its own, but only erasable
 syntax (no `enum`, `namespace` or constructor parameter properties), and resolves only paths written out in full. That
 is why a plain part imports by relative path with the `.ts` or `.json` extension (`../site/index.ts`,
 `./data/matches.json` with `with { type: 'json' }`), never reaches Vue or Nuxt, and why `npm test` loads every domain's
 `index.ts` in Node. The data files it writes belong to the domain whose rules write them
-(`app/domains/matches/data/matches.json`, `app/domains/vods/data/vods.json`, `app/domains/watch/data/watch.json`), and
+(`app/domains/matches/data/matches.json`, `app/domains/vods/data/vods.json`, `app/domains/watch/data/watch.json`, `app/domains/recaps/data/recaps.json`), and
 the app reads them through that domain (at build time only: the Watch page `watch.json`, its Saved view the current
 links of `vods.json` by the start times of `matches.json`, through the paths those domains export). They live on the
 `data` branch, never in the code branches: the job publishes that branch, and a build gets the files from it

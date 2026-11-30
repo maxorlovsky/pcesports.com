@@ -1,7 +1,7 @@
 // One run of the data job: PandaScore's tier-1 CS2 matches and the whitelisted channels' full matches and highlights, linked, written
 // as the data branch's files. run.mjs is the command around it (lock, update, env file); the rules are the domains'.
 // What it keeps on the machine (never committed) is in the state folder: state.json (uploads with their titles, kept
-// KEEP_UPLOADS_DAYS; when each linked video was last refreshed; when each channel was last read), report.md and job.log.
+// KEEP_UPLOADS_DAYS; when each linked video was last refreshed; when each channel was last read), the latest recap archive and check time, report.md, job.log and Valve's vrs.git.
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { MATCHES_DATA, eventOf, fetchPandaScoreMatches, fetchPandaScoreTierResults, fetchWindow, mergeMatches, startOf, toMatch, TIER_ONE } from '../../app/domains/matches/index.ts';
@@ -9,6 +9,7 @@ import {
   CHANNELS_LIST, MISSING_AFTER_HOURS, POLLED_CHANNELS, PUBLISH_WINDOW_HOURS, REFRESH_DAYS, VOD_CHANNELS, applyRefresh, dueForRefresh, durationSeconds, linkHighlights,
   linkVods, missingVods, pruneUploads, unmatchedHighlights, unmatchedUploads, VODS_DATA, youtubeClient,
 } from '../../app/domains/vods/index.ts';
+import { RECAP_DATA, refreshDue, refreshRecaps } from '../../app/domains/recaps/index.ts';
 import { LABELS, LIST_DAYS, RESULTS_DAYS, WATCH_DATA, inList, mergeResults, watchEntries } from '../../app/domains/watch/index.ts';
 import { fetchData, forgetData, publishData, pruneData, readData } from './data-branch.mjs';
 
@@ -60,7 +61,7 @@ const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 function storedData(cwd, base) {
   const files = base ? readData(cwd, base) : new Map();
   const read = (path, key) => (files.has(path) ? JSON.parse(files.get(path))[key] ?? [] : []);
-  return { matches: read(MATCHES_FILE, 'matches'), vods: read(VODS_FILE, 'vods'), highlights: read(VODS_FILE, 'highlights'), watch: read(WATCH_FILE, 'entries') };
+  return { recaps: read(RECAP_DATA, 'recaps'), matches: read(MATCHES_FILE, 'matches'), vods: read(VODS_FILE, 'vods'), highlights: read(VODS_FILE, 'highlights'), watch: read(WATCH_FILE, 'entries') };
 }
 
 /** The daily whitelist check: each polled channel's uploads playlist is the listed one, and its parent still features it. */
@@ -134,7 +135,7 @@ async function pollUploads(youtube, state, channels, now, since, errors) {
  * commit on origin this state never saw, and again on later runs until it succeeds; without `push` the files go to the state folder's `out/` only. Returns what happened;
  * `errors` are problems the run carried on through.
  */
-export async function runJob({ cwd, stateDir, now = new Date(), secrets, fetch = globalThis.fetch, since, push = false, deploy, redact = (text) => text }) {
+export async function runJob({ cwd, stateDir, now = new Date(), secrets, fetch = globalThis.fetch, since, push = false, deploy, recapRefresh = refreshRecaps, redact = (text) => text }) {
   mkdirSync(stateDir, { recursive: true });
   const state = loadState(stateDir);
   const errors = [];
@@ -267,6 +268,21 @@ export async function runJob({ cwd, stateDir, now = new Date(), secrets, fetch =
     [WATCH_FILE, json({ source: 'PandaScore', entries })],
   ]);
 
+  let recaps = state.recapArchive ?? stored.recaps;
+  if (recapRefresh && refreshDue(state.recapCheckedAt, now)) {
+    try {
+      const refreshed = await recapRefresh(stateDir, secrets.pandascore, now, recaps, fetch);
+      recaps = refreshed.recaps;
+      pandascore.requests += refreshed.requests;
+      state.unresolvedRecapTeams = refreshed.unresolved;
+      state.recapArchive = recaps;
+      state.recapCheckedAt = now.toISOString();
+    } catch (error) {
+      errors.push(`VRS recaps: ${error.message}`);
+    }
+  }
+  if (recaps.length) files.set(RECAP_DATA, json({ recaps }));
+
   let published = { status: 'not pushed' };
   if (push) {
     // A failed push (an expired token, say) is one more problem: the run still keeps its state, report and log, and
@@ -388,6 +404,10 @@ function report({ now, summary, errors, matches, links, missing, unmatched, ambi
     `# Data job report, ${now.toISOString()}`,
     '',
     `Data: ${published.status}${published.commit ? ` (${published.commit.slice(0, 7)})` : ''}${published.lastAt ? `, last push ${published.lastAt.toISOString()}` : ''}. ${summary.matches} matches, ${summary.vods} with a VOD, ${summary.highlights} with official highlights. YouTube units: ${summary.units} this run, ${summary.unitsToday} today (UTC) ${JSON.stringify(summary.calls)}. PandaScore requests: ${summary.pandascoreRequests}.`,
+    '',
+    '## VRS participants needing a team alias',
+    '',
+    ...(state.unresolvedRecapTeams?.length ? state.unresolvedRecapTeams.map((team) => `- ${team}`) : ['None.']),
     '',
     `## Errors (${errors.length})`,
     '',

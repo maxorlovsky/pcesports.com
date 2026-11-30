@@ -1,0 +1,27 @@
+import { organizerOf, TIER_ONE } from '../matches/index.ts';
+import type { Event } from './compare.ts';
+
+export interface Stage {
+  serie_id: number
+  league: { name: string }
+  serie: { full_name: string, end_at: string | null }
+  tier: string
+  teams: { name: string }[]
+  matches: { status: string, begin_at: string | null, end_at: string | null }[]
+}
+const pacific = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
+export function finishedEvents(stages: Stage[], now: Date): Event[] {
+  const events: Event[] = [];
+  for (const group of Object.values(Object.groupBy(stages, (s) => s.serie_id))) {
+    if (!group?.length) continue;
+    const first = group[0]!;
+    if (!organizerOf(first.league.name) || !TIER_ONE.includes(first.tier) || !first.serie.end_at || Date.parse(first.serie.end_at) > now.getTime()) continue;
+    const matches = group.flatMap((stage) => stage.matches).filter((m) => m.status !== 'canceled');
+    if (!matches.length || matches.some((m) => m.status !== 'finished' || !m.begin_at || !m.end_at)) continue;
+    const end = matches.map((m) => m.end_at!).sort().at(-1)!;
+    const finalStage = group.find((s) => s.matches.some((m) => m.end_at === end))!;
+    events.push({ id: first.serie_id, name: `${first.league.name} ${first.serie.full_name}`, start: pacific(matches.map((m) => m.begin_at!).sort()[0]!),
+      end: pacific(end), lastStage: finalStage.teams.length, teams: [...new Set(group.flatMap((s) => s.teams.map((t) => t.name)))].sort() });
+  }
+  return events;
+}

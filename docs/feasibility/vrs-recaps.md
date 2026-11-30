@@ -6,8 +6,8 @@ Research date: 2026-11-30. Experiment code: [`experiments/vrs-recaps/`](../../ex
 rosters with their global VRS rank and point movement, taken from Valve's published standings? What data is there, how
 often, may the site reuse it, and how is a roster followed from one snapshot to the next?
 
-**Short answer: the data works, but the right to republish it is unresolved. No-go for Valve's ranks and points on the
-site for now; go for a link-only recap, which likely needs no permission.**
+**Decision, 2026-11-30: go for figures.** The owner accepts the reuse risk and approved the top-eight recap
+with rank movement and whole-point changes. No request to Valve.
 
 - **Data: yes.**
   - Valve publishes the global and three regional standings once a month (on the first Monday since December 2024),
@@ -30,10 +30,6 @@ site for now; go for a link-only recap, which likely needs no permission.**
   - Between the 1 June and 6 July releases, 167 of the 168 matched rosters that gained no match at all still moved, by
     a median of 40 points.
   - A recap must name the two releases, not credit the event (section 4).
-- **Fallback: link-only.** The recap names the event's last-stage teams (PandaScore's data, already credited on the
-  site), in alphabetical order of PandaScore's names, and links each one to its own page in Valve's two dated
-  releases. Valve's ranks neither choose nor order them, and the site shows no rank or point from Valve. Section 5 has
-  the rules, and section 6 the owner's choices.
 
 ## 1. What Valve publishes
 
@@ -65,13 +61,7 @@ Repository: <https://github.com/ValveSoftware/counter-strike_regional_standings>
 | Asking Valve | A developer asked on 2026-10-22 for "the applicable license and attribution requirements" before showing the standings in a free desktop app. On 2026-11-30 the issue is open with no reply. In 40 comments on the repository's issues, Valve's one reply (2025-07-15) says the tracker "isn't a good fit" for general feedback. I found no other licensing contact for this data | [R4, R5] |
 | Facts versus copies | My reading, not verified: a rank or a point total is a fact, and reporting a few facts in the site's own words is a different act from copying Valve's table or mirroring its files, which would be reproduction. Where the line sits for a database (the EU has a database right) is a legal question; this is not legal advice | - |
 
-**Verdict: unresolved.** Nothing grants reuse, nothing forbids linking. So:
-
-- **Link-only: go.** A plain link to Valve's public pages likely needs no permission (likely, not verified: that is the
-  usual reading of linking, and this is not legal advice). The names and their order must come from the site's own
-  data, not from Valve's ranks (section 5).
-- **Valve's ranks and points on the site: no-go** until Valve answers or the owner accepts the risk (section 6).
-- **A mirror or an automatic table of Valve's numbers: no-go.**
+**Verdict (2026-11-30): go for figures by the owner's decision.** The recap uses the figures cutoff in section 5. Mirroring Valve's files or publishing its full standings table remains a no-go.
 
 ## 3. The Cologne comparison
 
@@ -145,8 +135,7 @@ own data, not to the VRS.
 
 ## 5. Recommendation for production
 
-**V1: link-only (no Valve figures on the site).** If the owner later gets Valve's permission or rules for figures, the
-same rules apply and the rows add the rank and points.
+**Approved version: with figures.** Apply the top-eight cutoff below and omit an ambiguous team until an alias confirms its row.
 
 **Eligibility.**
 
@@ -187,8 +176,8 @@ same rules apply and the rows add the rank and points.
    - Its later row is found by its VRS name (ignoring case), and must have played another participant inside the
      event's dates.
    - Its earlier row is the one sharing 3 or more players, and no other later row may continue that same earlier row.
-   - Several later rows of that name in the event's dates: no row is the team's, so it is listed by name only, with
-     no link and no figure, until an alias settles which row it is.
+   - Several later rows of that name in the event's dates: no row is the team's, so omit it until an alias confirms a
+     qualifying row (owner decision for the figures version).
    - No earlier row, two equally close earlier rows, or a split: the team is listed with its later row only. Link-only,
      it gets its later link and "no earlier row"; with figures, its later rank and points, without movement. Nothing
      is compared with a split earlier row, which belongs to no single later row.
@@ -203,7 +192,7 @@ same rules apply and the rows add the rank and points.
 - **Link-only:** the teams of the event's last stage in PandaScore (Cologne: the 8 playoff teams), in alphabetical
   order of PandaScore's names. It uses the site's own data only, so Valve's ranks neither choose nor order the list. A
   last stage of more than 10 teams (Esports World Cup 2026's playoffs had 16) gets no automatic list, so no recap.
-- **With figures, once cleared:** participants in the global top 8 of either release, at most 10 rows, ordered by the
+- **With figures:** participants in the global top 8 of either release, at most 10 rows, ordered by the
   later rank. It's small, and keeps the teams that came into the event as favourites and the ones that rose. At
   Cologne it gives nine rows, the prototype's five included.
 
@@ -229,8 +218,8 @@ same rules apply and the rows add the rank and points.
   link previews), so the recap page itself opens closed: its title, meta description and Open Graph tags name the
   event and the two releases only, and the team list and Valve's links (whose file names carry ranks) sit inside a
   closed disclosure. This follows AGENTS.md's spoiler rule (no "later round's teams" before the click): the
-  last-stage list is exactly that. The build check runs `revealProblems` on the Watch pages only
-  (`tools/check-build.mjs`), so the code that adds recap pages also extends the build check to them. Search engines
+  last-stage list is exactly that. The build check runs `revealProblems` on the Watch pages and on every archived recap
+  (`tools/check-build.mjs`). Search engines
   may still index the text inside a closed disclosure and show it in a snippet (likely, not checked on this site);
   `data-nosnippet` on the disclosure is a further guard.
 - **Other events' results:** the later release, its links and any movement also carry the results of every other
@@ -262,23 +251,23 @@ same rules apply and the rows add the rank and points.
   lists 21 tier `s` and `a` events of 2026 finished by early November, and product direction asks to keep manual
   upkeep low [D1]. I didn't time a manual recap.
 - **Automatic:** the rules above, run by the data job. It reads Valve's files on the server (reading, not
-  republishing) and publishes only PandaScore's team names and Valve's links.
-- **Recommended: automatic link-only**, with a manual recap as the owner's option for an event the rules skip.
+  republishing) and publishes the selected teams, ranks, whole-point changes and links to Valve's releases.
+- **Owner decision: automatic with figures.** Skip events outside the eligibility rules.
 
-**If figures are cleared later.** The rows add "#11 -> #5, +81 points" in that exact form. The change is the difference
+**Approved figures format.** The rows add "#11 -> #5, +81 points" in that exact form. The change is the difference
 of the two whole-point figures in Valve's standings files, and it is the only figure the site computes: no decimals
 from the details pages, no per-match or per-event split. The window label stays the same.
 
-## 6. Decisions for the owner
+## 6. Original options considered before the 2026-11-30 decision
 
-1. **Valve's figures on the site.** Pick one; `link-only` is what this report recommends until Valve answers:
+1. **Valve's figures on the site.** These were the original options:
    - **`link-only`** (recommended): the site's own team list and links only, likely no permission needed.
    - **`own-words`**: a short recap in the site's own words quoting a few of Valve's ranks and points as facts, with
      the credit. This accepts a legal risk I can't size.
    - **`table`**: the prototype's table of Valve's ranks and points. This needs Valve's permission first.
 2. **Asking Valve.** A public request (a GitHub issue, like [R4]) is public text in the site's name, so it's the owner's
    call. The precedent is five weeks without an answer, and I found no other licensing channel for this data.
-3. **Defaults taken here** (each can be changed in this file before any code):
+3. **Defaults proposed during research:**
    - the link-only cutoff: the event's last-stage teams, alphabetical; no recap when that stage has more than 10
    - the cutoff with figures: the top 8 of either release, capped at 10 rows
    - automatic link-only recaps, manual only for an event the rules skip

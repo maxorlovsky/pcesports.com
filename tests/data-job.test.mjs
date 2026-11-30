@@ -8,13 +8,16 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { after, before, test } from 'node:test';
 import { fetchData, pruneData, publishData } from '../tools/data-job/data-branch.mjs';
-import { MATCHES_FILE, VODS_FILE, WATCH_FILE, runJob } from '../tools/data-job/job.mjs';
+import { RECAP_DATA, refreshRecaps } from '../app/domains/recaps/index.ts';
+import { MATCHES_FILE, VODS_FILE, WATCH_FILE, runJob as runDataJob } from '../tools/data-job/job.mjs';
 import { BLAST_VODS, ESL_ARCHIVES, ESL_HIGHLIGHTS, PGL_HIGHLIGHTS, PGL_VODS, fakeApis, rawMatch, upload } from './fixtures/cs2.mjs';
 
 const REPO = resolve(import.meta.dirname, '..');
 const START = '2026-11-02T02:00:00Z';
 const later = (hours) => new Date(Date.parse(START) + hours * 3600e3);
 const SECRETS = { pandascore: 'ps-secret', youtube: 'yt-secret' };
+// Most fixtures exercise the 15-minute job without a Valve remote. The VRS test supplies a local one.
+const runJob = (options) => runDataJob({ recapRefresh: null, ...options });
 let dir;
 
 function git(cwd, ...args) {
@@ -565,7 +568,7 @@ function command(name) {
   const root = join(dir, name);
   mkdirSync(join(root, 'repo', 'tools'), { recursive: true });
   cpSync(join(REPO, 'tools', 'data-job'), join(root, 'repo', 'tools', 'data-job'), { recursive: true });
-  for (const domain of ['site', 'matches', 'vods', 'watch']) cpSync(join(REPO, 'app', 'domains', domain), join(root, 'repo', 'app', 'domains', domain), { recursive: true });
+  for (const domain of ['site', 'matches', 'vods', 'watch', 'recaps']) cpSync(join(REPO, 'app', 'domains', domain), join(root, 'repo', 'app', 'domains', domain), { recursive: true });
   return { repo: join(root, 'repo'), state: join(root, 'state'), env: join(root, 'data-job.env') };
 }
 
@@ -743,4 +746,63 @@ test('pull.mjs builds without data when origin has no data branch yet, and stops
   const broken = pull(clone);
   assert.equal(broken.status, 1);
   assert.equal(existsSync(join(clone, VODS_FILE)), false, 'the last data is gone, so no build ships it');
+});
+
+test('daily VRS publication keeps the settled comparison until a corrected file settles', async () => {
+  const { clone, origin, state } = scratch('recap-site');
+  const { clone: valve } = scratch('recap-source');
+  const release = (day, points, match, committed, extraMatch) => {
+    const date = day.replaceAll('-', '_');
+    const path = `details/${date}/row.md`;
+    const folder = join(valve, 'invitation/2026');
+    mkdirSync(join(folder, 'details', date), { recursive: true });
+    writeFileSync(join(folder, path), [match, extraMatch].filter(Boolean).map((date, i) => `| ${i + 1} | x | ${date} | Bravo | W |\n`).join(''));
+    writeFileSync(join(folder, `standings_global_${date}.md`), `| 1 | ${points} | Alpha | a, b, c | [row](${path}) |\n`);
+    git(valve, 'add', '.');
+    const result = spawnSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-qm', day], {
+      cwd: valve, env: { ...process.env, GIT_AUTHOR_DATE: committed, GIT_COMMITTER_DATE: committed },
+    });
+    assert.equal(result.status, 0);
+    git(valve, 'push', '-q', 'origin', 'master');
+    return git(valve, 'rev-parse', 'HEAD');
+  };
+  const stage = { serie_id: 1, tier: 's', league: { name: 'IEM' }, serie: { full_name: 'Test', end_at: '2026-06-22T02:00:00Z' },
+    teams: [{ name: 'Alpha' }, { name: 'Bravo' }], matches: [{ status: 'finished', begin_at: '2026-06-02T17:00:00Z', end_at: '2026-06-22T02:00:00Z' }] };
+  let reads = 0;
+  const options = {
+    cwd: clone, stateDir: state, secrets: SECRETS, fetch: fakeApis(world()).fetch, push: true, deploy: async () => {},
+    recapRefresh: (dir, token, now, previous) => refreshRecaps(dir, token, now, previous, async () => {
+      reads++;
+      const oversized = { ...stage, serie_id: 2, teams: Array.from({ length: 16 }, (_, i) => ({ name: i < 2 ? stage.teams[i].name : `Club ${i}` })) };
+      const unfinished = { ...stage, serie_id: 3, matches: [...stage.matches, { ...stage.matches[0], status: 'running' }] };
+      return Response.json([stage, oversized, unfinished]);
+    }, git(valve, 'remote', 'get-url', 'origin')),
+  };
+  const run = async (date) => assert.deepEqual((await runJob({ ...options, now: new Date(date) })).errors, []);
+  const page = () => dataFile(origin, RECAP_DATA).recaps[0];
+  release('2026-06-01', 100, '2026-05-31', '2026-06-01T12:00:00Z');
+  await run('2026-07-12');
+  assert.ok(!dataFiles(origin).includes(RECAP_DATA));
+  // A future-dated match anywhere in the file invalidates a release, even when another match confirms the final day.
+  release('2026-07-06', 123, '2026-06-21', '2026-07-06T12:00:00Z', '2026-07-07');
+  await run('2026-07-13');
+  assert.ok(!dataFiles(origin).includes(RECAP_DATA));
+  const first = release('2026-07-06', 123, '2026-06-21', '2026-07-07T12:00:00Z');
+  await run('2026-07-14');
+  assert.deepEqual(dataFile(origin, RECAP_DATA).recaps.map((r) => r.event.id), [1]);
+  assert.equal(page().event.end, '2026-06-21');
+  const report = readFileSync(join(state, 'report.md'), 'utf8');
+  assert.match(report, /no Valve row by name for Bravo/);
+  assert.doesNotMatch(report, /Bravo \(0 matching Valve rows\)/);
+  assert.equal(page().rows[0].movement, '#1 -> #1, +23 points');
+  const fixed = release('2026-07-06', 132, '2026-06-21', '2026-07-14T06:00:00Z');
+  await run('2026-07-14T09:00:00Z');
+  assert.equal(reads, 3);
+  await run('2026-07-15');
+  assert.equal(reads, 4);
+  assert.equal(page().rows[0].movement, '#1 -> #1, +23 points');
+  assert.ok(page().rows[0].after.includes(first));
+  await run('2026-07-18');
+  assert.equal(page().rows[0].movement, '#1 -> #1, +32 points');
+  assert.ok(page().rows[0].after.includes(fixed));
 });
