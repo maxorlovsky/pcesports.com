@@ -118,7 +118,7 @@ names: 9z, Aurora Gaming, BetBoom Team, FURIA, G2, Spirit, Team Falcons and Vita
 |---|---|---|
 | **Changed roster** | BetBoom kept 4 players: S1ren on 1 June, d1Ledez in every one of its 13 event matches. Gaimin Gladiators: felps on 1 June, fer since 2026-05-22 (the lag above) | Same team when 3 or more players are shared (Valve's rule). The row is kept, with a note of who left and who joined |
 | **Renamed roster** | No Cologne participant. Across all 378 rosters of 6 July, 9 kept 3 or more players under a new name (e.g. "Tricked" -> "Echo", "mouse" -> "Villainous") | The earlier row is found by players, never by name, and the row notes the old name |
-| **Split roster** | No Cologne participant. 5 rows of 1 June continue as two rows each on 6 July (10 rows), e.g. "brazylijski luz" (4 players) and "Mai Tai" (3 players of the same five) | Flagged: the earlier row can only belong to one of them, so a participant whose earlier row is split gets no change |
+| **Split roster** | No Cologne participant. 5 rows of 1 June continue as two rows each on 6 July (10 rows), e.g. "brazylijski luz" (4 players) and "Mai Tai" (3 players of the same five) | Flagged: the earlier row belongs to no single later row, so nothing is compared with it. A participant whose earlier row is split shows its later rank and points only (the script's output for a probe with "Mai Tai": `#166`, `811`, no change) |
 | **Same name, other roster** | Similar names: "FURIA" and "FURIA fe", "MOUZ" and "MOUZ NXT". Identical names: 33 names are held by two or more rows of 6 July, e.g. "ENCE" #152 and #169, "HOTU" #34 and #181 | The same name only (ignoring case), and the row must have played other participants inside the event's dates; two such rows means no match |
 | **No earlier row** | No Cologne participant. 26 rosters of 6 July shared fewer than 3 players with every 1 June row (new or newly ranked), and 4 matched two 1 June rows equally | Not matched, so no movement. The team can still be named, as "new lineup" or "not ranked on <date>" |
 | **Unrelated events in the window** | The 6 July release adds other events' matches for 2 participants: GamerLegion 2 (2026-06-23 and 24) with a $2,000 prize dated 2026-06-28, Sharks 5 (2026-06-23 to 28) with a $7,500 prize. 10 participants also played from 1 to 5 July (3 to 5 matches each: 9z, B8, BetBoom, BIG, Lynn Vision, MIBR, Monte, PARIVISION, SINNERS, TYLOO), and those count only from 3 August | Compared as sets: what the later release adds to each roster, never a date range. Counted, never subtracted: the label names the two releases, and a row can say "also played 2 other matches" |
@@ -187,9 +187,11 @@ same rules apply and the rows add the rank and points.
    - Its later row is found by its VRS name (ignoring case), and must have played another participant inside the
      event's dates.
    - Its earlier row is the one sharing 3 or more players, and no other later row may continue that same earlier row.
-   - Several later rows of that name in the event's dates, no earlier row, two equally close earlier rows, or a split:
-     the team is still listed. Link-only, it gets only the links found, and "no earlier row" where there is none;
-     with figures, its later rank only, without movement.
+   - Several later rows of that name in the event's dates: no row is the team's, so it is listed by name only, with
+     no link and no figure, until an alias settles which row it is.
+   - No earlier row, two equally close earlier rows, or a split: the team is listed with its later row only. Link-only,
+     it gets its later link and "no earlier row"; with figures, its later rank and points, without movement. Nothing
+     is compared with a split earlier row, which belongs to no single later row.
    - The job reads, counts and links releases in `invitation/`: the folder Valve's rules name [V4], one release a
      month since August 2024. `live/` had weekly releases in late 2024 and January 2025, which would break "at most
      one release between". The experiment reads `invitation/` too; in 2026 the two folders are the same.

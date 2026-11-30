@@ -20,7 +20,8 @@ a date range.
    (`TEAM_OVERLAP_TO_SHARE_ROSTER` in Valve's `model/team.js`), whatever its name. Valve compares player ids; the files
    only show nicknames, so this compares nicknames, ignoring case. The most shared players wins; a tie is reported as
    ambiguous and not matched. A different name is reported as a rename, fewer than 5 shared players as a roster change
-   (who left, who joined), and an earlier row that two later rows continue as a split.
+   (who left, who joined), and an earlier row that two later rows continue as a split: nothing is compared with a split
+   row, and the participant shows its later rank and points only.
 5. It checks that at most one release lies between the two and that they are at most 10 weeks apart, that the
    earlier one holds none of the event's matches, that the later one adds a participant's match on the event's last
    day, and, with a `next` release, that none of the event's matches waits for that one. It also checks that each paid

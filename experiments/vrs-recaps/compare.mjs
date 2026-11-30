@@ -164,18 +164,24 @@ const results = event.participants.map((p) => {
   if (eventRosters.length > 1) r.notes.push(`${eventRosters.length} lineups in its event matches`);
   if (earlier.problem) return { ...r, problem: earlier.problem, eventMatches: now.matches.filter(isEventMatch) };
   r.then = earlier.team;
-  const fresh = newMatches(now.matches, r.then.matches);
+  // A split earlier row belongs to no single later row: nothing is compared with it (no earlier rank, points or
+  // matches), and the participant shows its later release's figures only.
+  r.split = splitOf(now);
+  const fresh = newMatches(now.matches, r.split.length ? [] : r.then.matches);
   r.eventMatches = fresh.filter(isEventMatch);
   r.eventMatchesBefore = r.then.matches.filter(isEventMatch);
   r.otherMatches = fresh.filter((m) => !isEventMatch(m));
-  const prizes = newPrizes(now.prizes, r.then.prizes);
+  const prizes = newPrizes(now.prizes, r.split.length ? [] : r.then.prizes);
   // Valve dates a prize at the last match of the HLTV event it came from (Cologne's Stage 2 on 9 June, Stage 3 and the
   // playoffs on 21 June), so sum every prize dated inside the event's dates.
   r.prizeInEvent = prizes.filter((x) => inEvent(x.date)).reduce((sum, x) => sum + x.prize, 0);
   r.otherPrizes = prizes.filter((x) => !inEvent(x.date));
+  if (r.split.length) {
+    r.notes.push(`split: "${r.then.name}" of ${before.date} also continues as ${r.split.map((t) => `"${t.name}" #${t.rank}`).join(', ')}; nothing compared`);
+    r.notable = now.rank <= NOTABLE_TOP;
+    return r;
+  }
   if (key(r.then.name) !== key(now.name)) r.notes.push(`renamed: "${r.then.name}" on ${before.date}`);
-  const split = splitOf(now);
-  if (split.length) r.notes.push(`split: "${r.then.name}" of ${before.date} also continues as ${split.map((t) => `"${t.name}" #${t.rank}`).join(', ')}`);
   if (earlier.shared < 5 || now.roster.length < 5 || r.then.roster.length < 5) {
     const out = r.then.roster.filter((x) => !shared([x], now.roster).length);
     const inn = now.roster.filter((x) => !shared([x], r.then.roster).length);
@@ -215,9 +221,10 @@ for (const r of ok) {
   const d = r.now.points - r.then.points;
   const other = span(r.otherMatches) + r.otherPrizes.map((x) => `, prize $${x.prize} dated ${x.date}`).join('');
   const notes = [r.notable ? `notable (top ${NOTABLE_TOP})` : '', ...r.notes].filter(Boolean).join('; ');
-  // A split earlier row can belong to only one of its later rows, so its movement isn't shown.
-  const change = splitOf(r.now).length ? '-' : `${d > 0 ? '+' : ''}${d}`;
-  console.log(`| ${r.p.esl} | ${r.now.name} | #${r.then.rank} -> #${r.now.rank} | ${r.then.points} -> ${r.now.points} | ${change} | ${r.eventMatches.length} | ${other} |${next ? ` ${span(r.heldBack)} |` : ''} ${notes} |`);
+  const [rank, points, change] = r.split.length
+    ? [`#${r.now.rank}`, `${r.now.points}`, '-']
+    : [`#${r.then.rank} -> #${r.now.rank}`, `${r.then.points} -> ${r.now.points}`, `${d > 0 ? '+' : ''}${d}`];
+  console.log(`| ${r.p.esl} | ${r.now.name} | ${rank} | ${points} | ${change} | ${r.eventMatches.length} | ${r.split.length ? '-' : other} |${next ? ` ${span(r.heldBack)} |` : ''} ${notes} |`);
 }
 for (const r of results.filter((x) => x.problem)) console.log(`| ${r.p.esl} | ${r.p.vrs} | - | - | - | ${r.eventMatches?.length ?? '-'} | - |${next ? ' - |' : ''} not matched: ${r.problem} |`);
 
