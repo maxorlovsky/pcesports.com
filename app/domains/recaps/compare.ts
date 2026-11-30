@@ -82,7 +82,7 @@ export function compare(event: Event, releases: Release[], now: Date, names = al
     const candidates = later.teams.filter((t) => t.name.toLowerCase() === name && played(t, event.start) && (!player || t.players.includes(player)));
     const after = candidates[0];
     if (!after || candidates.length !== 1) {
-      unresolved?.push(`${event.name}: ${team} (${candidates.length} matching Valve rows)`);
+      if (standingsNames.has(name)) unresolved?.push(`${event.name}: ${team} (${candidates.length} matching Valve rows)`);
       return [];
     }
     const old = prior.get(after);

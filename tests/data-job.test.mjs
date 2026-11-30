@@ -791,7 +791,9 @@ test('daily VRS publication keeps the settled comparison until a corrected file 
   await run('2026-07-14');
   assert.deepEqual(dataFile(origin, RECAP_DATA).recaps.map((r) => r.event.id), [1]);
   assert.equal(page().event.end, '2026-06-21');
-  assert.match(readFileSync(join(state, 'report.md'), 'utf8'), /Bravo \(0 matching Valve rows\)/);
+  const report = readFileSync(join(state, 'report.md'), 'utf8');
+  assert.match(report, /no Valve row by name for Bravo/);
+  assert.doesNotMatch(report, /Bravo \(0 matching Valve rows\)/);
   assert.equal(page().rows[0].movement, '#1 -> #1, +23 points');
   const fixed = release('2026-07-06', 132, '2026-06-21', '2026-07-14T06:00:00Z');
   await run('2026-07-14T09:00:00Z');

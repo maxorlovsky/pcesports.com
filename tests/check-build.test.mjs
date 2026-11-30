@@ -285,8 +285,12 @@ test('a card offering both cuts is read by either link: its official highlights 
 });
 
 test('the generated recap page is checked for a team name outside its disclosure', () => {
-  const recap = { event: { id: 12, teams: ['FURIA'] }, rows: [] };
+  const recap = { event: { id: 12, teams: ['FURIA'] }, rows: [{ movement: '#11 -> #5, +81 points' }] };
   const body = '<details class="recap-disclosure" data-nosnippet><summary>Show</summary>FURIA</details>';
   const problems = build({ 'recaps/12.html': page({ path: '/recaps/12', body: body + '<p>FURIA</p>' }) }, { matches: [], entries: [], recaps: [recap] });
   assert.ok(problems.includes('recaps/12.html: names FURIA outside the closed recap'));
+  assert.ok(problems.includes('watch.html: missing link to newest recap /recaps/12'));
+  assert.ok(problems.includes('index.html: missing link to newest recap /recaps/12'));
+  assert.ok(problems.includes('recaps/12.html: "Valve Regional Standings (event data: HLTV.org)" is not in its HTML'));
+  assert.ok(problems.includes('recaps/12.html: "Global VRS change of" is not in its HTML'));
 });
