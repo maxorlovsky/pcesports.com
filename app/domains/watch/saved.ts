@@ -86,8 +86,8 @@ export function savedOf({ matchId, event, stage, date, teams }: CardEntry): Save
 
 /**
  * The Saved view's cards, newest saved first: each as storage keeps it, with the videos the build has for its match
- * now. A match the build has none for (its video removed, past the days its link is kept, its channel no longer
- * verified) is a card with neither: its replay is unavailable, and the visitor can still remove it.
+ * now. A match the build has none for (its video removed, past the days its link is kept, its channel taken off the
+ * whitelist) is a card with neither: its replay is unavailable, and the visitor can still remove it.
  */
 export function savedCards(saved: readonly SavedReplay[], links: readonly ReplayLinks[]): CardEntry[] {
   const byId = new Map(links.map((link) => [link.matchId, link]));

@@ -95,12 +95,14 @@ a YouTube id, and nothing leaves the browser.
 - **Saving is not watching.** It marks nothing watched and opens no team.
 - **What plays comes from the build only.** The Saved view's payload holds the current links of `vods.json` (full
   matches and highlights, nothing else of a match) of the matches that began in the last `SAVED_DAYS` (the matches
-  data's `KEEP_DAYS`, 30) before the build (`replayLinks`); the browser picks the saved ones. So a saved match plays
-  for as long as the `vods` domain keeps its link (refreshed every 7 days, dropped when deleted, private, moved, its
-  channel no longer verified, or 30 days unread), and every link it ships was read from YouTube after its match began,
-  inside YouTube's 30 days even when the build's data is old. A card with both cuts gets the "Watch VOD" menu, with the
-  full match only the direct link, with highlights only "Official highlights ↗" (see "Two cuts"), and with neither
-  "Replay unavailable": the card stays, with its teams on tap and "Mark watched", until the visitor removes it.
+  data's `KEEP_DAYS`, 30) before the build (`replayLinks`); the browser picks the saved ones. So a saved match plays for
+  as long as the `vods` domain keeps its link, by that domain's rules ("Stored links", "YouTube's 30-day rule"):
+  refreshed every 7 days, dropped when deleted, private, moved to another channel, its channel taken off the whitelist
+  (`channels.json`), or 30 days unread. A channel the daily whitelist check stops keeps its stored links, here as on the
+  shortlist. Every link it ships was read from YouTube after its match began, inside YouTube's 30 days even when the
+  build's data is old. A card with both cuts gets the "Watch VOD" menu, with the full match only the direct link, with
+  highlights only "Official highlights ↗" (see "Two cuts"), and with neither "Replay unavailable": the card stays, with
+  its teams on tap and "Mark watched", until the visitor removes it.
 - **The same rules as the shortlist.** Each card is `ui/MatchCard.vue` with its event named above its stage: the
   teams one tap at a time, "Mark watched" opening both (the marks are the same storage), "Hide teams" or the hint.
   The order is the visitor's: newest saved first, which says nothing of a result. Removing a card moves the focus to

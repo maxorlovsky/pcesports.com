@@ -60,7 +60,8 @@ const onSaved = async (entry: CardEntry, value: boolean, card: HTMLElement) => {
     <p class="saved-intro">
       Replays you save on the shortlist stay here, in this browser, after they leave its {{ LIST_DAYS }} days. Each
       plays the organiser's official video for as long as the site keeps its link: up to {{ SAVED_DAYS }} days after the
-      match, while the video is up and its channel verified. After that it shows as unavailable until you remove it.
+      match, while the video is still up on the organiser's channel. After that it shows as unavailable until you remove
+      it.
     </p>
 
     <noscript>
