@@ -12,7 +12,7 @@ export async function refreshRecaps(dir: string, token: string, now: Date, previ
   const { items, requests } = await fetchRecapStages<Stage>({ token, from: start, to: now, fetch: request });
   const events = new Map(previous.map((r) => [r.event.id, r.event]));
   const notices: Notice[] = [];
-  for (const event of finishedEvents(items, now, notices)) if (event.start >= '2026-06-02') events.set(event.id, event);
+  for (const event of finishedEvents(items, now, notices)) events.set(event.id, event);
   const repo = join(dir, 'vrs.git');
   if (!existsSync(repo)) execFileSync('git', ['init', '--bare', '--quiet', repo]);
   execFileSync('git', ['-C', repo, 'fetch', '--quiet', '--no-tags', source, '+HEAD:refs/heads/releases'], { timeout: 120_000 });
@@ -32,7 +32,6 @@ export async function refreshRecaps(dir: string, token: string, now: Date, previ
       if (window[0]?.date === old.earlier && window.at(-1)?.date === old.later &&
           window.some((r) => r.modified + 3 * DAY > now.getTime())) {
         recaps.push(old);
-        notices.push({ id: event.id, name: event.name, reason: 'delayed' });
         continue;
       }
     }
@@ -43,6 +42,7 @@ export async function refreshRecaps(dir: string, token: string, now: Date, previ
     } else recaps.push(recap);
   }
   recaps.sort((a, b) => b.event.end.localeCompare(a.event.end) || b.event.id - a.event.id);
+  notices.sort((a, b) => Number(b.reason === 'open') - Number(a.reason === 'open') || b.id - a.id);
   return { recaps, notices, requests, unresolved };
 }
 

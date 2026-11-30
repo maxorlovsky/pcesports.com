@@ -1,7 +1,9 @@
 import { organizerOf, TIER_ONE } from '../matches/index.ts';
 import type { Event, Notice } from './compare.ts';
 
+export const FIRST_EVENT = '2026-06-02';
 export interface Stage {
+  begin_at?: string
   serie_id: number
   league: { name: string }
   serie: { full_name: string, end_at: string | null }
@@ -18,6 +20,9 @@ export function finishedEvents(stages: Stage[], now: Date, notices: Notice[]): E
     if (!organizerOf(first.league.name) || !TIER_ONE.includes(first.tier)) continue;
     const matches = group.flatMap((stage) => stage.matches).filter((m) => m.status !== 'canceled');
     if (!matches.length) continue;
+    const start = matches.map((m) => m.begin_at).filter((d): d is string => !!d).sort()[0] ??
+      group.map((s) => s.begin_at).filter((d): d is string => !!d).sort()[0];
+    if (!start || pacific(start) < FIRST_EVENT) continue;
     const name = `${first.league.name} ${first.serie.full_name}`;
     if (!first.serie.end_at || Date.parse(first.serie.end_at) > now.getTime() ||
         matches.some((m) => m.status !== 'finished' || !m.begin_at || !m.end_at)) {

@@ -787,7 +787,7 @@ test('daily VRS publication keeps the settled comparison until a corrected file 
   // A future-dated match anywhere in the file invalidates a release, even when another match confirms the final day.
   release('2026-07-06', 123, '2026-06-21', '2026-07-06T12:00:00Z', '2026-07-07');
   await run('2026-07-13');
-  assert.equal(dataFile(origin, RECAP_DATA).notices.find((n) => n.id === 1).reason, 'missing');
+  assert.equal(dataFile(origin, RECAP_DATA).notices.find((n) => n.id === 1).reason, 'waiting');
   const first = release('2026-07-06', 123, '2026-06-21', '2026-07-07T12:00:00Z');
   await run('2026-07-14');
   assert.deepEqual(dataFile(origin, RECAP_DATA).recaps.map((r) => r.event.id), [1]);
@@ -804,6 +804,7 @@ test('daily VRS publication keeps the settled comparison until a corrected file 
   assert.equal(reads, 4);
   assert.equal(page().rows[0].movement, '#1 -> #1, +23 points');
   assert.ok(page().rows[0].after.includes(first));
+  assert.ok(!dataFile(origin, RECAP_DATA).notices.some((n) => n.id === 1));
   await run('2026-07-18');
   assert.equal(page().rows[0].movement, '#1 -> #1, +32 points');
   assert.ok(page().rows[0].after.includes(fixed));

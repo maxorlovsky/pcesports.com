@@ -15,7 +15,7 @@ const later = date(recap.value.later, true);
 const rows = recap.value.rows.map((row) => ({ ...row, crest: crestOf(row.team) }));
 const title = `${recap.value.event.name} VRS recap`;
 const eventName = recap.value.event.name.match(/^IEM (.+ Major) \d{4}$/)?.[1] ?? recap.value.event.name;
-const description = `Global VRS change of ${eventName} teams between Valve's ${earlier} and ${later} releases.`;
+const description = rows.length ? `Global VRS change of ${eventName} teams between Valve's ${earlier} and ${later} releases.` : availability[recap.value.unavailable ?? 'missing'];
 usePageSeo({ title, description, path: recapPath(id) });
 </script>
 
@@ -23,10 +23,11 @@ usePageSeo({ title, description, path: recapPath(id) });
   <article v-if="recap" class="container recap">
     <NuxtLink to="/watch">Watch</NuxtLink>
     <h1>{{ title }}</h1>
-    <p>{{ description }}</p>
+    <p v-if="rows.length">{{ description }}</p>
     <details class="recap-disclosure" data-nosnippet>
-      <summary>Show results of every event Valve counted up to {{ later }}, not only the {{ eventName }}</summary>
-      <p>Valve adds an event once it has finished, so any change between the two comes from every event added in that time, not only the {{ eventName.endsWith(' Major') ? 'Major' : eventName }}, and from older results losing weight. <a :href="REPOSITORY">Figures on Valve's GitHub.</a></p>
+      <summary v-if="rows.length">Show results of every event Valve counted up to {{ later }}, not only the {{ eventName }}</summary>
+      <summary v-else>Recap availability</summary>
+      <p v-if="rows.length">Valve adds an event once it has finished, so any change between the two comes from every event added in that time, not only the {{ eventName.endsWith(' Major') ? 'Major' : eventName }}, and from older results losing weight. <a :href="REPOSITORY">Figures on Valve's GitHub.</a></p>
       <ul v-if="rows.length">
         <li v-for="row in rows" :key="row.team">
           <strong class="team">
@@ -39,7 +40,7 @@ usePageSeo({ title, description, path: recapPath(id) });
         </li>
       </ul>
       <p v-else>{{ availability[recap.unavailable ?? 'missing'] }}</p>
-      <p v-if="rows.length && recap.incompleteIdentities">Some participants could not be matched to a Valve roster and are omitted.</p>
+      <p v-if="rows.length && recap.incompleteIdentities">Only confirmed rosters are shown. Some participants could not be matched.</p>
     </details>
     <p><a :href="REPOSITORY">Valve Regional Standings (event data: HLTV.org)</a></p>
   </article>

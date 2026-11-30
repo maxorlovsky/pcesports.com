@@ -35,7 +35,7 @@ export const availability = {
   open: 'Event completion has not been confirmed.',
   missing: 'No usable pair of Valve releases covers this event.',
   waiting: 'Waiting for a Valve release that includes the final day.',
-  delayed: 'The release pair is within the settling or publication wait.',
+  delayed: 'Valve has published the releases. Check back in a few days for the comparison.',
   unresolved: 'Roster identities could not be confirmed for a top-eight comparison.',
   outside: 'No confirmed participant ranked in the global top eight on either date.',
   ineligible: 'The final stage does not qualify for an automatic recap.',
@@ -77,7 +77,10 @@ export function assess(event: Event, releases: Release[], now: Date, names = ali
   const played = (row: Standing, start: string) => row.matches.some((m) => m.date >= start && m.date <= event.end && opponents.has(m.opponent));
   const contains = (r: Release, start: string) => r.teams.some((t) => opponents.has(t.name.toLowerCase()) && played(t, start));
   const at = releases.findIndex((r) => r.valid && contains(r, event.end));
-  if (at < 0) return releases.some((r) => r.date >= event.end) || !releases.length ? 'missing' : 'waiting';
+  if (at < 0) {
+    // Even a release after the final can lack its games until a later release or correction.
+    return releases.length && now.getTime() <= Date.parse(event.end) + 70 * DAY ? 'waiting' : 'missing';
+  }
   if (at === 0) return 'missing';
   const later = releases[at]!;
   const earlier = releases.slice(Math.max(0, at - 2), at).findLast((r) => r.valid && !contains(r, event.start));

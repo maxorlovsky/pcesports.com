@@ -339,7 +339,7 @@ export function checkBuild(dir, { data = buildData() } = {}) {
 
   const recapPages = (data.recaps ?? []).map((recap) => {
     const path = recapPath(recap.event.id);
-    return { path, file: path.slice(1) + '.html', recap, text: ['Global VRS change of', 'Valve Regional Standings (event data: HLTV.org)', ...recap.rows.map((r) => r.movement)] };
+    return { path, file: path.slice(1) + '.html', recap, text: [recap.rows.length ? 'Global VRS change of' : 'Recap availability', 'Valve Regional Standings (event data: HLTV.org)', ...recap.rows.map((r) => r.movement)] };
   });
   const latestRecap = recapPages.find((p) => p.recap.rows.length);
   const pages = [...PAGES, ...recapPages];
