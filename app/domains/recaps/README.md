@@ -7,3 +7,5 @@ The release and disclosure rules are in section 5 of `docs/feasibility/vrs-recap
 Watch has no dependency on recaps. The shell composes the latest link with Watch, registers recap paths for generation and the sitemap, and exposes the recap route. Remove those bindings and the data-job and build-check calls when retiring the domain.
 
 To retire recaps, first remove the refresh call and the `job.mjs` write of `RECAP_DATA` from `state.recapArchive`, then let the next data publish omit `recaps.json`. The data pull requires a domain manifest for every file it receives. Once the data branch has dropped the file, remove the shell bindings, checks and domain, then the unused `fetchRecapStages` export and implementation in `matches`.
+
+Static archives need two separate checks: the sitemap lists every published URL, and the build contains an HTML file for each one. Only the newest recap is reachable by crawling Watch links. The latest-link view registers the archive with Nuxt's `prerenderRoutes` in its setup context during generation. A check with at least two archived events exercises both the linked page and an older one.
