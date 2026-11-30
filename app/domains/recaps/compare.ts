@@ -2,6 +2,7 @@ import ALIASES from './aliases.json' with { type: 'json' };
 import { LIST_DAYS } from '../watch/index.ts';
 
 export const DAY = 86400000;
+export const MAX_WINDOW = 70 * DAY;
 export interface Event {
   id: number
   name: string
@@ -29,6 +30,7 @@ export interface Row {
   team: string
   before: string | null
   after: string | null
+  earlierUnconfirmed?: boolean
   movement: string
 }
 export const availability = {
@@ -79,12 +81,12 @@ export function assess(event: Event, releases: Release[], now: Date, names = ali
   const at = releases.findIndex((r) => r.valid && contains(r, event.end));
   if (at < 0) {
     // Even a release after the final can lack its games until a later release or correction.
-    return releases.length && now.getTime() <= Date.parse(event.end) + 70 * DAY ? 'waiting' : 'missing';
+    return releases.length && now.getTime() <= Date.parse(event.end) + MAX_WINDOW ? 'waiting' : 'missing';
   }
   if (at === 0) return 'missing';
   const later = releases[at]!;
   const earlier = releases.slice(Math.max(0, at - 2), at).findLast((r) => r.valid && !contains(r, event.start));
-  if (!earlier || Date.parse(later.date) - Date.parse(earlier.date) > 70 * DAY) return 'missing';
+  if (!earlier || Date.parse(later.date) - Date.parse(earlier.date) > MAX_WINDOW) return 'missing';
   if (now.getTime() < Math.max(later.modified, earlier.modified) + 3 * DAY ||
     now.getTime() < Date.parse(later.date) + LIST_DAYS * DAY) return 'delayed';
 
@@ -109,7 +111,7 @@ export function assess(event: Event, releases: Release[], now: Date, names = ali
     if (after.rank > 8 && (!before || before.rank > 8)) return [];
     const diff = before ? after.points - before.points : 0;
     const movement = before ? `#${before.rank} -> #${after.rank}, ${diff >= 0 ? '+' : ''}${diff} points` : `#${after.rank}, ${after.points} points`;
-    return [{ rank: after.rank, row: { team, movement, before: before ? link(earlier, before) : null, after: link(later, after) } }];
+    return [{ rank: after.rank, row: { team, movement, earlierUnconfirmed: !before, before: before ? link(earlier, before) : null, after: link(later, after) } }];
   }).sort((a, b) => a.rank - b.rank).slice(0, 10).map(({ row }) => row);
   return rows.length ? { event, earlier: earlier.date, later: later.date, commits: [earlier.commit, later.commit], rows, incompleteIdentities } : incompleteIdentities ? 'unresolved' : 'outside';
 }

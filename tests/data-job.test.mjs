@@ -775,7 +775,8 @@ test('daily VRS publication keeps the settled comparison until a corrected file 
       reads++;
       const oversized = { ...stage, serie_id: 2, teams: Array.from({ length: 16 }, (_, i) => ({ name: i < 2 ? stage.teams[i].name : `Club ${i}` })) };
       const unfinished = { ...stage, serie_id: 3, matches: [...stage.matches, { ...stage.matches[0], status: 'running' }] };
-      return Response.json([stage, oversized, unfinished]);
+      const oldMissing = { ...stage, serie_id: 4, matches: [{ ...stage.matches[0], end_at: '2026-06-03T02:00:00Z' }] };
+      return Response.json([reads > 4 ? { ...unfinished, serie_id: 1 } : stage, oversized, unfinished, oldMissing]);
     }, git(valve, 'remote', 'get-url', 'origin')),
   };
   const run = async (date) => assert.deepEqual((await runJob({ ...options, now: new Date(date) })).errors, []);
@@ -783,7 +784,7 @@ test('daily VRS publication keeps the settled comparison until a corrected file 
   release('2026-06-01', 100, '2026-05-31', '2026-06-01T12:00:00Z');
   await run('2026-07-12');
   assert.deepEqual(dataFile(origin, RECAP_DATA).recaps, []);
-  assert.deepEqual(dataFile(origin, RECAP_DATA).notices.map((n) => [n.id, n.reason]), [[3, 'open'], [1, 'waiting']]);
+  assert.deepEqual(dataFile(origin, RECAP_DATA).notices.map((n) => [n.id, n.reason]), [[3, 'open'], [4, 'waiting'], [1, 'waiting']]);
   // A future-dated match anywhere in the file invalidates a release, even when another match confirms the final day.
   release('2026-07-06', 123, '2026-06-21', '2026-07-06T12:00:00Z', '2026-07-07');
   await run('2026-07-13');
@@ -808,4 +809,7 @@ test('daily VRS publication keeps the settled comparison until a corrected file 
   await run('2026-07-18');
   assert.equal(page().rows[0].movement, '#1 -> #1, +32 points');
   assert.ok(page().rows[0].after.includes(fixed));
+  assert.ok(!dataFile(origin, RECAP_DATA).notices.some((n) => n.id === 1));
+  await run('2026-09-01');
+  assert.ok(!dataFile(origin, RECAP_DATA).notices.some((n) => n.id === 4));
 });

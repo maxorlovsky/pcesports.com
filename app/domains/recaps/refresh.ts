@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fetchRecapStages } from '../matches/index.ts';
-import { assess, DAY, REPOSITORY, type Notice, type Recap } from './compare.ts';
+import { assess, DAY, MAX_WINDOW, REPOSITORY, type Notice, type Recap } from './compare.ts';
 import { finishedEvents, type Stage } from './events.ts';
 import { invitationReleases } from './releases.ts';
 
@@ -22,11 +22,9 @@ export async function refreshRecaps(dir: string, token: string, now: Date, previ
   const unresolved: string[] = [];
   for (const event of events.values()) {
     const old = previous.find((r) => r.event.id === event.id);
-    const open = notices.some((n) => n.id === event.id);
-    if (open && old) {
-      recaps.push({ ...old, rows: [], unavailable: 'open' });
-      continue;
-    }
+    const open = notices.findIndex((n) => n.id === event.id);
+    // A partial stage response cannot revoke a previously confirmed finish.
+    if (open !== -1 && old) notices.splice(open, 1);
     if (old?.rows.length) {
       const window = releases.filter((r) => r.date >= old.earlier && r.date <= old.later);
       if (window[0]?.date === old.earlier && window.at(-1)?.date === old.later &&
@@ -37,7 +35,7 @@ export async function refreshRecaps(dir: string, token: string, now: Date, previ
     }
     const recap = assess(event, releases, now, undefined, unresolved);
     if (typeof recap === 'string') {
-      if (recap !== 'ineligible' || old) notices.push({ id: event.id, name: event.name, reason: recap });
+      if (recap !== 'ineligible' && now.getTime() <= Date.parse(event.end) + MAX_WINDOW) notices.push({ id: event.id, name: event.name, reason: recap });
       if (old) recaps.push({ ...old, rows: [], unavailable: recap });
     } else recaps.push(recap);
   }

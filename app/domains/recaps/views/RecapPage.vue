@@ -35,7 +35,7 @@ usePageSeo({ title, description, path: recapPath(id) });
             <span v-else class="crest initials" aria-hidden="true">{{ initialsOf(row.team) }}</span>
             {{ row.team }}
           </strong>
-          <div>{{ row.movement }}<small v-if="!row.movement.includes(' -> ')">Earlier roster unconfirmed.</small></div>
+          <div>{{ row.movement }}<small v-if="row.earlierUnconfirmed ?? !row.movement.includes(' -> ')">Earlier roster unconfirmed.</small></div>
           <small><a v-if="row.before" :href="row.before" :aria-label="`${row.team} standings on ${earlier}`">{{ earlier }}</a> <a v-if="row.after" :href="row.after" :aria-label="`${row.team} standings on ${later}`">{{ later }}</a></small>
         </li>
       </ul>
