@@ -294,3 +294,16 @@ test('the generated recap page is checked for a team name outside its disclosure
   assert.ok(problems.includes('recaps/12.html: "Valve Regional Standings (event data: HLTV.org)" is not in its HTML'));
   assert.ok(problems.includes('recaps/12.html: "Global VRS change of" is not in its HTML'));
 });
+
+test('Watch renders each event with its availability inside a closed disclosure', () => {
+  const notices = [{ id: 12, name: 'Cologne', reason: 'open' }];
+  const summary = '<summary>Event recap availability</summary>';
+  const list = '<ul><li><strong>Cologne</strong> · Event completion has not been confirmed.</li></ul>';
+  const watch = (details) => page({ path: '/watch', body: '<h2>What should I watch?</h2>' + details });
+  const errors = build({
+    'index.html': watch('<details open>' + summary + list + '</details>'),
+    'watch.html': watch('<details>' + summary + list.replace('Event completion has not been confirmed.', 'open') + '</details>'),
+  }, { matches: [], entries: [], notices });
+  assert.ok(errors.includes('index.html: missing closed event availability disclosure'));
+  assert.ok(errors.includes('watch.html: missing availability for Cologne'));
+});

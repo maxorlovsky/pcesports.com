@@ -133,7 +133,7 @@ build without it.
 match, YouTube's video and channel ids (of its full match, and of its highlights where linked), and the Watch page's
 list (`watch.json`: what the page shows, with the video ids and no result), and `recaps.json` (event participants,
 selected ranks and changes, and links to the two Valve releases). The job's state directory holds the bare Valve
-repository, `vrs.git`. In `state.json` it keeps the last comparison archive (`recapArchive`), daily check time
+repository, `vrs.git`. In `state.json` it keeps the last comparison archive (`recapArchive`), availability notices (`recapNotices`), daily check time
 (`recapCheckedAt`) and unresolved participants for the report, plus each upload's title, publish time and length, kept 14 days after
 they were last read, when each linked video was last refreshed, and a year of tier s and a results for the team
 ratings. `report.md` gives the list's count per label, and lists the finished matches with no VOD 12 hours after their

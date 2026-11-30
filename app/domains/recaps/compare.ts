@@ -34,7 +34,7 @@ export interface Row {
 export const availability = {
   open: 'Event completion has not been confirmed.',
   missing: 'No usable pair of Valve releases covers this event.',
-  waiting: 'Waiting for a Valve release that includes the final day.',
+  waiting: 'Waiting for a usable Valve release that includes the final day.',
   delayed: 'Valve has published the releases. Check back in a few days for the comparison.',
   unresolved: 'Roster identities could not be confirmed for a top-eight comparison.',
   outside: 'No confirmed participant ranked in the global top eight on either date.',
