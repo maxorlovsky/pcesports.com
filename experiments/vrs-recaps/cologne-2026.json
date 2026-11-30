@@ -2,6 +2,7 @@
   "event": "IEM Cologne Major 2026",
   "start": "2026-06-02",
   "end": "2026-06-21",
+  "dates": "Pacific (America/Los_Angeles) dates, as Valve writes them; PandaScore's UTC times give the same dates for this event",
   "sources": {
     "participants": "https://pro.eslgaming.com/tour/cs/cologne2026/ (the 'Placements' and 'Prize Money' list, read 2026-11-30)",
     "checkedAgainst": "PandaScore, serie 10488 'Cologne Major 2026' (tournaments 20708, 20709, 21115, 20710: Stage 1 from 2026-06-02T10:30Z to the playoffs' end at 2026-06-21T18:06Z), the same 32 teams"
