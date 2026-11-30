@@ -565,7 +565,7 @@ function command(name) {
   const root = join(dir, name);
   mkdirSync(join(root, 'repo', 'tools'), { recursive: true });
   cpSync(join(REPO, 'tools', 'data-job'), join(root, 'repo', 'tools', 'data-job'), { recursive: true });
-  for (const domain of ['site', 'matches', 'vods', 'watch']) cpSync(join(REPO, 'app', 'domains', domain), join(root, 'repo', 'app', 'domains', domain), { recursive: true });
+  for (const domain of ['site', 'matches', 'vods', 'watch', 'recaps']) cpSync(join(REPO, 'app', 'domains', domain), join(root, 'repo', 'app', 'domains', domain), { recursive: true });
   return { repo: join(root, 'repo'), state: join(root, 'state'), env: join(root, 'data-job.env') };
 }
 

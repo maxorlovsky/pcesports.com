@@ -1,4 +1,4 @@
-import { existsSync, lstatSync, readFileSync } from 'node:fs';
+import { lstatSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -10,10 +10,6 @@ import { fileURLToPath } from 'node:url';
 const nodeModules = join(dirname(fileURLToPath(import.meta.url)), 'node_modules');
 const nodeModulesLinked = lstatSync(nodeModules, { throwIfNoEntry: false })?.isSymbolicLink() ?? false;
 if (nodeModulesLinked) process.env.NUXT_IGNORE_LOCK ??= '1';
-
-// Archived recaps have no index: only the newest is linked from Watch.
-const recapFile = join(dirname(fileURLToPath(import.meta.url)), 'app/domains/recaps/data/recaps.json');
-const recapRoutes = existsSync(recapFile) ? JSON.parse(readFileSync(recapFile, 'utf8')).recaps.map((r: { event: { id: number } }) => `/recaps/${r.event.id}`) : [];
 
 // A static site: `nuxt generate` prerenders every page into .output/public, and nginx serves those files
 // (tools/nginx/nginx.prod.conf). No server runtime runs in production.
@@ -41,7 +37,7 @@ export default defineNuxtConfig({
   features: { inlineStyles: true },
   nitro: {
     prerender: {
-      routes: ['/', '/watch', '/watch/saved', '/privacy', '/guides', '/sitemap.xml', ...recapRoutes],
+      routes: ['/', '/watch', '/watch/saved', '/privacy', '/guides', '/sitemap.xml'],
       crawlLinks: true,
       failOnError: true,
       // `privacy.html`, not `privacy/index.html`: nginx serves `/privacy` without a trailing-slash redirect.
