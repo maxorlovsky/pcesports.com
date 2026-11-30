@@ -10,9 +10,9 @@ often, may the site reuse it, and how is a roster followed from one snapshot to 
 site for now; go for a link-only recap, which likely needs no permission.**
 
 - **Data: yes.**
-  - Valve publishes the global and three regional standings once a month, on the first Monday, as Markdown files in a
-    public GitHub repository, with a details page per roster that lists every ranked match of its past six months
-    (dated) [V2, V3, V4].
+  - Valve publishes the global and three regional standings once a month (on the first Monday since December 2024),
+    as Markdown files in a public GitHub repository, with a details page per roster that lists every ranked match of
+    its past six months (dated) [V2, V3, V4].
   - The Cologne Major's 32 participants are all in both the 1 June and 6 July files, matched with Valve's own "3 shared
     players" rule.
   - The comparison reproduces the prototype's five rows exactly (section 3).
@@ -25,7 +25,7 @@ site for now; go for a link-only recap, which likely needs no permission.**
     [R4]. Valve has commented once on that tracker, to say it isn't the place for general feedback [R5].
 - **Attribution: snapshot movement only, never the event.**
   - Valve counts an event's matches only once the event has finished [V3]. So the difference between two releases is
-    every event Valve added in between (about five weeks), plus the ageing of older results. It isn't a date range:
+    every event Valve added in between (four or five weeks), plus the ageing of older results. It isn't a date range:
     10 Cologne participants' matches of 1 to 5 July are missing from the 6 July release and first appear on 3 August.
   - Between the 1 June and 6 July releases, 167 of the 168 matched rosters that gained no match at all still moved, by
     a median of 40 points.
@@ -44,9 +44,9 @@ Repository: <https://github.com/ValveSoftware/counter-strike_regional_standings>
 |---|---|---|
 | **Format** | Markdown only. One standings file per list and release (`standings_global_2026_07_06.md`, and `_europe_`, `_americas_`, `_asia_`), and one details page per ranked roster in `details/<date>/`. No JSON or other machine-readable output: a request for it has been open, unanswered, since 2024-06-20 [V5]. A one-year match sample (`data/matchdata_sample_20230829.json`) is never updated | The repository's tree |
 | **Two folders** | `invitation/` holds one release a month since 2024-08-06, and Valve's tournament rules name it as the only version that counts for invites [V4]. `live/` held more: about weekly from 2024-08-06 to 2025-01-27 (19 releases in 2024, 18 in 2025, against 5 and 12 in `invitation/`), and an extra one on 2025-02-24. In 2026 both hold the same 11 releases, and the 1 June, 6 July and 3 August releases (files and roster pages) are byte-identical in both | `ls` and `diff -r` of the two folders; [V4] |
-| **Cadence** | Monthly, on the first Monday, in `invitation/` (the row above for `live/`'s weekly period). All 11 releases of 2026 are dated on a Monday from 01-05 to 11-02 [V3, V4]. One release came late and changed: the 2026-09-07 files were committed on 2026-09-08 and replaced about 20 hours later, on 2026-09-09 (745 changed lines in the global file). The withdrawn version held matches of 2026-09-08, after its own date; the replacement ends on 2026-09-06. It is the only 2026 release changed after its release commit (all four lists, in both folders). The repository's own readme only says "periodically" [V2] | `git log` per file |
+| **Cadence** | Monthly in `invitation/` (the row above for `live/`'s weekly period), on the first Monday since 2024-12-02; the 2024 releases before it fell on a Tuesday or a Wednesday. All 11 releases of 2026 are dated on a Monday from 01-05 to 11-02 [V3, V4]. One release came late and changed: the 2026-09-07 files were committed on 2026-09-08 and replaced about 20 hours later, on 2026-09-09 (745 changed lines in the global file). The withdrawn version held matches of 2026-09-08, after its own date; the replacement ends on 2026-09-06. It is the only 2026 release changed after its release commit (all four lists, in both folders). The repository's own readme only says "periodically" [V2] | `git log` per file |
 | **Data cutoff** | The newest match in a release is usually the day before its date: 2026-05-31 for the 1 June release, 2026-07-05 for the 6 July release. The 2026-01-05 release holds matches of 2026-01-05 itself, and the withdrawn September version included events not yet finished [V6]. The newest date is not a cutoff for everything, though (next row) | `compare.mjs` |
-| **Unfinished events** | Valve's model drops every match of an event not finished at release time (`filterInProgressEvents`), and adds them in a later release. 9z's five matches of 1 to 5 July are missing from the 6 July release and in the 3 August one. Of the matches the 6 July release adds to rosters that kept their name and five players (and share it with no other row), 51 are dated 23 May to 1 June, missing from the 1 June release; 44 matches dated 27 June to 6 July are missing from the 6 July release and first appear on 3 August. So a release covers the events finished by its date, not every match up to its newest date | [V3] (`filterInProgressEvents`); `compare.mjs --all` |
+| **Unfinished events** | Valve's model drops every match of an event not finished at release time (`filterInProgressEvents`), and adds them in a later release. 9z's five matches of 1 to 5 July are missing from the 6 July release and in the 3 August one. Of the matches the 6 July release adds to rosters that kept their name and five players (and share it with no other row), 36 matches dated 23 to 31 May are missing from the 1 June release, and 34 dated 27 June to 5 July are missing from the 6 July release and first appear on 3 August (each match counted once). So a release covers the events finished by its date, not every match up to its newest date | [V3] (`filterInProgressEvents`); `compare.mjs --all` |
 | **Time zone** | Valve writes match and prize dates as Pacific dates (America/Los_Angeles). PandaScore's times are UTC, so an Asian event's early matches fall on the day before in Valve's files: PGL Major Singapore's Stage 1 starts at 2026-11-24T04:00Z, which is 23 November in Pacific time. Cologne's dates are the same in both | [V3]; `model/main.js` (`timeZone: 'America/Los_Angeles'`) |
 | **Standings fields** | Rank ("Standing"), points (whole numbers), the team name, the roster (player nicknames) and a link to the details page. No team or player ids, no logos, no country, no change from the last release | `standings_global_2026_07_06.md` |
 | **Details fields** | Team name, roster, global and regional rank, region, the points with one decimal ("Final Rank Value") and how they were built (four factors and head-to-head adjustments). A table of every match counted: a match number (Valve's per release, not a stable id: Gaimin Gladiators' 22 May match against Inner Circle is 336 on 1 June and 997 on 6 July, so the comparison matches games by date, opponent and result), date, opponent's name, W/L, weights, the factor values, the head-to-head adjustment and the five players who played it. A table of the roster's top ten prizes of the past six months: the date of the event's last match (as HLTV divides events: at Cologne, Stage 2's prizes carry 9 June, Stage 3's and the playoffs' the final's 21 June) and the amount. **No event names, scores, maps or stages** | `details/2026_07_06/0005--furia--fallen-kscerato-molodoy-yekindar-yuurih.md` |
@@ -82,7 +82,8 @@ Repository: <https://github.com/ValveSoftware/counter-strike_regional_standings>
   2026" serie (Stage 1, Stage 2, Stage 3, Playoffs) has the same 32 teams and the same dates, from Stage 1's start on
   2026-06-02 to the grand final on 2026-06-21.
 - Snapshots: Valve's 1 June and 6 July global files in `invitation/` and their roster pages, both unchanged since
-  their release commits, `510968f5` and `050a38d7`. The 3 August release (`467b9d2e`) shows what the 6 July one held back.
+  their release commits, `510968f5` and `050a38d7`. The 3 August release (`467b9d2e`) shows what the 6 July one held
+  back.
 - Run: `node experiments/vrs-recaps/compare.mjs --repo <clone> --all`.
 
 **Checks (all pass).**
@@ -117,7 +118,7 @@ names: 9z, Aurora Gaming, BetBoom Team, FURIA, G2, Spirit, Team Falcons and Vita
 |---|---|---|
 | **Changed roster** | BetBoom kept 4 players: S1ren on 1 June, d1Ledez in every one of its 13 event matches. Gaimin Gladiators: felps on 1 June, fer since 2026-05-22 (the lag above) | Same team when 3 or more players are shared (Valve's rule). The row is kept, with a note of who left and who joined |
 | **Renamed roster** | No Cologne participant. Across all 378 rosters of 6 July, 9 kept 3 or more players under a new name (e.g. "Tricked" -> "Echo", "mouse" -> "Villainous") | The earlier row is found by players, never by name, and the row notes the old name |
-| **Split roster** | No Cologne participant. 5 rows of 1 June continue as two rows each on 6 July (10 rows), e.g. "brazylijski luz" (4 players) and "Mai Tai" (3 players of the same five) | Flagged: the earlier row can only belong to one of them. A participant whose earlier row is split is shown without movement |
+| **Split roster** | No Cologne participant. 5 rows of 1 June continue as two rows each on 6 July (10 rows), e.g. "brazylijski luz" (4 players) and "Mai Tai" (3 players of the same five) | Flagged: the earlier row can only belong to one of them, so a participant whose earlier row is split gets no change |
 | **Same name, other roster** | Similar names: "FURIA" and "FURIA fe", "MOUZ" and "MOUZ NXT". Identical names: 33 names are held by two or more rows of 6 July, e.g. "ENCE" #152 and #169, "HOTU" #34 and #181 | The same name only (ignoring case), and the row must have played other participants inside the event's dates; two such rows means no match |
 | **No earlier row** | No Cologne participant. 26 rosters of 6 July shared fewer than 3 players with every 1 June row (new or newly ranked), and 4 matched two 1 June rows equally | Not matched, so no movement. The team can still be named, as "new lineup" or "not ranked on <date>" |
 | **Unrelated events in the window** | The 6 July release adds other events' matches for 2 participants: GamerLegion 2 (2026-06-23 and 24) with a $2,000 prize dated 2026-06-28, Sharks 5 (2026-06-23 to 28) with a $7,500 prize. 10 participants also played from 1 to 5 July (3 to 5 matches each: 9z, B8, BetBoom, BIG, Lynn Vision, MIBR, Monte, PARIVISION, SINNERS, TYLOO), and those count only from 3 August | Compared as sets: what the later release adds to each roster, never a date range. Counted, never subtracted: the label names the two releases, and a row can say "also played 2 other matches" |
@@ -227,7 +228,9 @@ same rules apply and the rows add the rank and points.
   event and the two releases only, and the team list and Valve's links (whose file names carry ranks) sit inside a
   closed disclosure. This follows AGENTS.md's spoiler rule (no "later round's teams" before the click): the
   last-stage list is exactly that. The build check runs `revealProblems` on the Watch pages only
-  (`tools/check-build.mjs`), so the code that adds recap pages also extends the build check to them.
+  (`tools/check-build.mjs`), so the code that adds recap pages also extends the build check to them. Search engines
+  may still index the text inside a closed disclosure and show it in a snippet (likely, not checked on this site);
+  `data-nosnippet` on the disclosure is a further guard.
 - **Other events' results:** the later release, its links and any movement also carry the results of every other
   event Valve counted in the window. So the closed summary says so ("results of every event Valve counted up to
   6 July 2026, not only the Cologne Major"), and the recap appears no sooner than `LIST_DAYS` (7) days after the later
@@ -290,7 +293,7 @@ Read on 2026-11-30 unless noted.
 
 Valve
 - [V1] "Event data for Regional Standings provided by HLTV.org": the last line of every standings and details file, e.g.
-  [`live/2026/standings_global_2026_07_06.md`](https://github.com/ValveSoftware/counter-strike_regional_standings/blob/050a38d71d4f5f07d2618bb8bedd54268b93bddf/live/2026/standings_global_2026_07_06.md)
+  [`invitation/2026/standings_global_2026_07_06.md`](https://github.com/ValveSoftware/counter-strike_regional_standings/blob/050a38d71d4f5f07d2618bb8bedd54268b93bddf/invitation/2026/standings_global_2026_07_06.md)
   (also [V1] in `cs2-data-and-vods.md`)
 - [V2] The repository's [readme](https://github.com/ValveSoftware/counter-strike_regional_standings/blob/main/readme.md):
   "We will update the standings periodically up until the open qualifiers." and "After we ship the code and data in

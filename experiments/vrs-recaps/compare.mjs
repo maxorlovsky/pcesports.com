@@ -215,7 +215,9 @@ for (const r of ok) {
   const d = r.now.points - r.then.points;
   const other = span(r.otherMatches) + r.otherPrizes.map((x) => `, prize $${x.prize} dated ${x.date}`).join('');
   const notes = [r.notable ? `notable (top ${NOTABLE_TOP})` : '', ...r.notes].filter(Boolean).join('; ');
-  console.log(`| ${r.p.esl} | ${r.now.name} | #${r.then.rank} -> #${r.now.rank} | ${r.then.points} -> ${r.now.points} | ${d > 0 ? '+' : ''}${d} | ${r.eventMatches.length} | ${other} |${next ? ` ${span(r.heldBack)} |` : ''} ${notes} |`);
+  // A split earlier row can belong to only one of its later rows, so its movement isn't shown.
+  const change = splitOf(r.now).length ? '-' : `${d > 0 ? '+' : ''}${d}`;
+  console.log(`| ${r.p.esl} | ${r.now.name} | #${r.then.rank} -> #${r.now.rank} | ${r.then.points} -> ${r.now.points} | ${change} | ${r.eventMatches.length} | ${other} |${next ? ` ${span(r.heldBack)} |` : ''} ${notes} |`);
 }
 for (const r of results.filter((x) => x.problem)) console.log(`| ${r.p.esl} | ${r.p.vrs} | - | - | - | ${r.eventMatches?.length ?? '-'} | - |${next ? ' - |' : ''} not matched: ${r.problem} |`);
 
@@ -231,10 +233,10 @@ if (args.all) {
     counts.every((c) => (c.get(key(team.name)) ?? 0) <= 1);
   for (const team of after.teams) {
     const e = earlierOf.get(team);
-    if (next && clean(findRow(next, team), team)) tally.held.push(...heldBack(team));
+    if (next && clean(findRow(next, team), team)) tally.held.push(...heldBack(team).filter((m) => m.date < after.date).map((m) => ({ ...m, team: team.name })));
     if (e.problem) { e.problem.startsWith('no row') ? tally.none++ : tally.ambiguous++; continue; }
     const fresh = newMatches(team.matches, e.team.matches);
-    if (clean(e, team) && !splitOf(team).length) tally.late.push(...fresh.filter((m) => m.date <= before.date));
+    if (clean(e, team) && !splitOf(team).length) tally.late.push(...fresh.filter((m) => m.date < before.date).map((m) => ({ ...m, team: team.name })));
     if (fresh.length === 0) tally.idle.push(team.points - e.team.points);
     if (splitOf(team).length) tally.split.push(`${e.team.name} -> ${team.name} (${e.shared} shared)`);
     else if (key(e.team.name) !== key(team.name)) tally.renamed.push(`${e.team.name} -> ${team.name}`);
@@ -252,8 +254,10 @@ if (args.all) {
   console.log(`- Names held by more than one row: ${twins.length}${twins.length ? `: ${twins.map((l) => `"${l[0].name}" ${l.map((t) => `#${t.rank}`).join(' and ')}`).join('; ')}` : ''}`);
   console.log(`- No row on ${before.date} with 3 shared players (new or newly ranked): ${tally.none}`);
   console.log(`- Several equally close rows on ${before.date}: ${tally.ambiguous}`);
-  console.log(`- Matches the ${after.date} release adds, dated up to ${before.date} (left out of that release), on clean pairs: ${span(tally.late)}`);
-  if (next) console.log(`- Matches dated up to ${after.date} that only the ${next.date} release holds, on clean pairs: ${span(tally.held)}`);
+  // A match between two clean rosters shows on both their pages: count it once, by date and the pair of names.
+  const distinct = (list) => [...new Map(list.map((m) => [`${m.date}|${[key(m.team), key(m.opponent)].sort().join('|')}`, m])).values()];
+  console.log(`- Matches the ${after.date} release adds, dated before ${before.date} (left out of that release), on clean pairs: ${span(distinct(tally.late))}`);
+  if (next) console.log(`- Matches dated before ${after.date} that only the ${next.date} release holds, on clean pairs: ${span(distinct(tally.held))}`);
   const moved = tally.idle.filter((d) => d !== 0).map(Math.abs).sort((a, b) => a - b);
   const median = moved.length % 2 ? moved[(moved.length - 1) / 2] : (moved[moved.length / 2 - 1] + moved[moved.length / 2]) / 2;
   console.log(`- Matched rosters the ${after.date} release adds no match to: ${tally.idle.length}; their points still changed for ${moved.length}` +
