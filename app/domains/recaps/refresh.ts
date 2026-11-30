@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fetchRecapStages } from '../matches/index.ts';
-import { compare, DAY, REPOSITORY, type Recap } from './compare.ts';
+import { assess, DAY, MAX_WINDOW, REPOSITORY, type Notice, type Recap } from './compare.ts';
 import { finishedEvents, type Stage } from './events.ts';
 import { invitationReleases } from './releases.ts';
 
@@ -11,7 +11,8 @@ export async function refreshRecaps(dir: string, token: string, now: Date, previ
   const start = new Date('2026-06-01T00:00:00Z');
   const { items, requests } = await fetchRecapStages<Stage>({ token, from: start, to: now, fetch: request });
   const events = new Map(previous.map((r) => [r.event.id, r.event]));
-  for (const event of finishedEvents(items, now)) if (event.start >= '2026-06-02') events.set(event.id, event);
+  const notices: Notice[] = [];
+  for (const event of finishedEvents(items, now, notices)) events.set(event.id, event);
   const repo = join(dir, 'vrs.git');
   if (!existsSync(repo)) execFileSync('git', ['init', '--bare', '--quiet', repo]);
   execFileSync('git', ['-C', repo, 'fetch', '--quiet', '--no-tags', source, '+HEAD:refs/heads/releases'], { timeout: 120_000 });
@@ -21,7 +22,10 @@ export async function refreshRecaps(dir: string, token: string, now: Date, previ
   const unresolved: string[] = [];
   for (const event of events.values()) {
     const old = previous.find((r) => r.event.id === event.id);
-    if (old) {
+    const open = notices.findIndex((n) => n.id === event.id);
+    // A partial stage response cannot revoke a previously confirmed finish.
+    if (open !== -1 && old) notices.splice(open, 1);
+    if (old?.rows.length) {
       const window = releases.filter((r) => r.date >= old.earlier && r.date <= old.later);
       if (window[0]?.date === old.earlier && window.at(-1)?.date === old.later &&
           window.some((r) => r.modified + 3 * DAY > now.getTime())) {
@@ -29,12 +33,15 @@ export async function refreshRecaps(dir: string, token: string, now: Date, previ
         continue;
       }
     }
-    const recap = compare(event, releases, now, undefined, unresolved);
-    if (recap) recaps.push(recap);
-    else if (old) recaps.push({ ...old, rows: [] });
+    const recap = assess(event, releases, now, undefined, unresolved);
+    if (typeof recap === 'string') {
+      if (recap !== 'ineligible' && now.getTime() <= Date.parse(event.end) + MAX_WINDOW) notices.push({ id: event.id, name: event.name, reason: recap });
+      if (old) recaps.push({ ...old, rows: [], unavailable: recap });
+    } else recaps.push(recap);
   }
   recaps.sort((a, b) => b.event.end.localeCompare(a.event.end) || b.event.id - a.event.id);
-  return { recaps, requests, unresolved };
+  notices.sort((a, b) => Number(b.reason === 'open') - Number(a.reason === 'open') || b.id - a.id);
+  return { recaps, notices, requests, unresolved };
 }
 
 export const refreshDue = (last: string | null, now: Date) => !last || now.getTime() - Date.parse(last) >= DAY;

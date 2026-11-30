@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { compare } from '../app/domains/recaps/index.ts';
+import { assess, compare } from '../app/domains/recaps/index.ts';
 import { revealProblems } from '../tools/check-build.mjs';
 
 const event = { id: 10488, name: 'Cologne Major', start: '2026-06-02', end: '2026-06-21', lastStage: 8, teams: ['FURIA', 'Spirit'] };
@@ -18,6 +18,18 @@ test('cutoff, releases, settling and publication delay', () => {
   assert.equal(run({}, [earlier, { ...later, valid: false }]), null);
   assert.equal(run({}, [earlier, later], new Date('2026-07-12')), null);
   assert.equal(run({}, [earlier, { ...later, modified: now.getTime() - 86400000 }]), null);
+  const reason = (releases, at = now) => assess(event, releases, at);
+  assert.equal(assess({ ...event, lastStage: 11 }, [earlier, later], now), 'ineligible');
+  assert.equal(reason([]), 'missing');
+  assert.equal(reason([earlier]), 'waiting');
+  assert.equal(reason([earlier], new Date('2026-10-01')), 'missing');
+  assert.equal(reason([earlier, { ...later, teams: [] }]), 'waiting');
+  assert.equal(reason([earlier, later], new Date('2026-07-12')), 'delayed');
+  assert.equal(reason([earlier, { ...later, modified: now.getTime() }]), 'delayed');
+  assert.equal(reason([earlier, { ...later, teams: [final, final] }]), 'unresolved');
+  const low = { ...final, rank: 20 };
+  const opponent = { ...low, name: 'Spirit', rank: 21, matches: [{ date: event.end, opponent: 'furia' }] };
+  assert.equal(reason([earlier, { ...later, teams: [low, opponent] }]), 'outside');
   const partial = { ...later, date: '2026-06-12', teams: [{ ...final, matches: [{ date: event.start, opponent: 'spirit' }] }] };
   assert.ok(run({}, [earlier, partial, later]));
   assert.equal(run({}, [earlier, partial, { ...partial, date: '2026-06-19' }, later]), null);

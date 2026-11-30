@@ -12,7 +12,7 @@ import { pathToFileURL } from 'node:url';
 import { tokenizer } from 'acorn';
 import { decodeHTML } from 'entities';
 import { loadGuides, textOf } from '../app/domains/guides/index.ts';
-import { loadRecaps, recapPath, valveName } from '../app/domains/recaps/index.ts';
+import { availability, loadArchive, recapPath, valveName } from '../app/domains/recaps/index.ts';
 import { crestOf } from '../app/domains/watch/index.ts';
 import { MATCHES_FILE, VODS_FILE, WATCH_FILE } from './data-job/job.mjs';
 
@@ -277,8 +277,8 @@ export function buildData(root = ROOT) {
     return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8'))[key] ?? [] : [];
   };
   const replays = [...new Set([...read(VODS_FILE, 'vods'), ...read(VODS_FILE, 'highlights')].map((link) => link.matchId))].map((matchId) => ({ matchId }));
-  const recaps = loadRecaps(root);
-  return { ...(recaps.length ? { recaps } : {}), matches: read(MATCHES_FILE, 'matches'), entries: read(WATCH_FILE, 'entries'), replays };
+  const { recaps, notices = [] } = loadArchive(root);
+  return { ...(notices.length ? { notices } : {}), ...(recaps.length ? { recaps } : {}), matches: read(MATCHES_FILE, 'matches'), entries: read(WATCH_FILE, 'entries'), replays };
 }
 
 /**
@@ -332,6 +332,10 @@ function spoilers({ matches, entries, replays = [] }) {
   return { leaks, missing };
 }
 
+function plainText(html) {
+  return decodeHTML(html.replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
+}
+
 export function checkBuild(dir, { data = buildData() } = {}) {
   const problems = [];
   const problem = (message) => problems.push(message);
@@ -339,7 +343,7 @@ export function checkBuild(dir, { data = buildData() } = {}) {
 
   const recapPages = (data.recaps ?? []).map((recap) => {
     const path = recapPath(recap.event.id);
-    return { path, file: path.slice(1) + '.html', recap, text: ['Global VRS change of', 'Valve Regional Standings (event data: HLTV.org)', ...recap.rows.map((r) => r.movement)] };
+    return { path, file: path.slice(1) + '.html', recap, text: [...(recap.rows.length ? ['Global VRS change of'] : ['Recap availability', availability[recap.unavailable ?? 'missing']]), 'Valve Regional Standings (event data: HLTV.org)', ...recap.rows.map((r) => r.movement)] };
   });
   const latestRecap = recapPages.find((p) => p.recap.rows.length);
   const pages = [...PAGES, ...recapPages];
@@ -352,6 +356,17 @@ export function checkBuild(dir, { data = buildData() } = {}) {
     const html = readFileSync(where, 'utf8');
     if (path === '/watch' && latestRecap && ![...html.matchAll(/<a\b[^>]*\shref="([^"]+)"/gi)].some((m) => m[1] === latestRecap.path)) {
       problem(`${file}: missing link to newest recap ${latestRecap.path}`);
+    }
+    if (path === '/watch' && data.notices?.length) {
+      const body = html.replace(/<(script|style)[\s\S]*?<\/\1>/gi, '');
+      const disclosure = [...body.matchAll(SIDE)].find((m) => plainText(m[2] ?? '') === 'Event recap availability');
+      if (!disclosure || isOpen(disclosure[1])) problem(`${file}: missing closed event availability disclosure`);
+      else {
+        const items = [...disclosure[3].matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map((m) => plainText(m[1]));
+        for (const { name, reason } of data.notices) {
+          if (!items.includes(`${name} · ${availability[reason]}`)) problem(`${file}: missing availability for ${name}`);
+        }
+      }
     }
     const title = attr(html, /<title>([^<]+)<\/title>/);
     if (!title) problem(`${file}: no <title>`);

@@ -61,7 +61,7 @@ const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 function storedData(cwd, base) {
   const files = base ? readData(cwd, base) : new Map();
   const read = (path, key) => (files.has(path) ? JSON.parse(files.get(path))[key] ?? [] : []);
-  return { recaps: read(RECAP_DATA, 'recaps'), matches: read(MATCHES_FILE, 'matches'), vods: read(VODS_FILE, 'vods'), highlights: read(VODS_FILE, 'highlights'), watch: read(WATCH_FILE, 'entries') };
+  return { notices: read(RECAP_DATA, 'notices'), recaps: read(RECAP_DATA, 'recaps'), matches: read(MATCHES_FILE, 'matches'), vods: read(VODS_FILE, 'vods'), highlights: read(VODS_FILE, 'highlights'), watch: read(WATCH_FILE, 'entries') };
 }
 
 /** The daily whitelist check: each polled channel's uploads playlist is the listed one, and its parent still features it. */
@@ -269,19 +269,22 @@ export async function runJob({ cwd, stateDir, now = new Date(), secrets, fetch =
   ]);
 
   let recaps = state.recapArchive ?? stored.recaps;
+  let notices = state.recapNotices ?? stored.notices;
   if (recapRefresh && refreshDue(state.recapCheckedAt, now)) {
     try {
       const refreshed = await recapRefresh(stateDir, secrets.pandascore, now, recaps, fetch);
       recaps = refreshed.recaps;
       pandascore.requests += refreshed.requests;
       state.unresolvedRecapTeams = refreshed.unresolved;
+      notices = refreshed.notices ?? [];
+      state.recapNotices = notices;
       state.recapArchive = recaps;
       state.recapCheckedAt = now.toISOString();
     } catch (error) {
       errors.push(`VRS recaps: ${error.message}`);
     }
   }
-  if (recaps.length) files.set(RECAP_DATA, json({ recaps }));
+  if (recaps.length || notices.length) files.set(RECAP_DATA, json({ recaps, notices }));
 
   let published = { status: 'not pushed' };
   if (push) {
