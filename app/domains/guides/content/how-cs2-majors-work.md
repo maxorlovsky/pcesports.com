@@ -1,6 +1,7 @@
 ---
 title: CS2 Majors explained: format, invitations and stages
 description: How CS2 Majors work: two events a year, Swiss stages, playoffs and team invitations, plus what makes them different. As of November 2026.
+category: Competition
 order: 2
 ---
 **The short answer:** a Major is a Counter-Strike tournament run under rules set by Valve, the game's developer. As of November 2026, there are two Majors each year. Each takes 32 teams through three Swiss stages to an eight-team playoff bracket. Invitations come from Valve's ranking, the Valve Regional Standings. A qualifier fills a place only when no ranked roster remains to invite.

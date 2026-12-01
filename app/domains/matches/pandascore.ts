@@ -70,3 +70,10 @@ export async function fetchPandaScoreTierResults(options: PandaScoreOptions & { 
   }
   return { matches, requests };
 }
+
+/** Tier s and a tournaments whose stage begins in the requested date range. */
+export function fetchRecapStages<T>(options: PandaScoreOptions) {
+  return list<T>(options, '/csgo/tournaments', {
+    'filter[tier]': 's,a', 'range[begin_at]': range(options.from, options.to), sort: 'begin_at,id',
+  });
+}

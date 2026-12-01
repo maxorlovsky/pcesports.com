@@ -5,7 +5,8 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { GUIDES_DIR, GUIDE_FACTS, RATING_FACTS, WORDS_PER_MINUTE, loadGuides, parseGuide, parseInline, parseMarkdown, textOf, vodChannelList, wordsOf } from '../app/domains/guides/index.ts';
+import { CATEGORIES, GUIDES_DIR, GUIDE_FACTS, RATING_FACTS, WORDS_PER_MINUTE, loadGuides, parseGuide, parseInline, parseMarkdown, textOf, vodChannelList, wordsOf } from '../app/domains/guides/index.ts';
+import { KEEP_DAYS } from '../app/domains/matches/index.ts';
 import { CHANNELS_LIST, VOD_CHANNELS } from '../app/domains/vods/index.ts';
 import { CLOSE_MINUTES, LABELS, LIST_DAYS, MUST_WATCH, OVERTIME_MINUTES, RESULTS_DAYS, UPSET_CHANCE, WORTH_A_WATCH, closeness, eventPoints, labelOf, stagePoints, strengthPoints } from '../app/domains/watch/index.ts';
 import { checkBuild } from '../tools/check-build.mjs';
@@ -58,14 +59,15 @@ for (const [name, source] of unsupported) {
 
 const header = (fields) => `---\n${fields}\n---\nA body.\n`;
 const badGuides = [
-  ['a slug with capitals', 'Bad-Slug', header('title: T\ndescription: D\norder: 1'), /the file name is the slug/],
+  ['a slug with capitals', 'Bad-Slug', header('title: T\ndescription: D\ncategory: Rankings\norder: 1'), /the file name is the slug/],
   ['no header', 'x', 'A body.\n', /header starts with ---/],
   ['an unclosed header', 'x', '---\ntitle: T\n', /header ends with ---/],
   ['a missing field', 'x', header('title: T\norder: 1'), /no description/],
-  ['an unknown field', 'x', header('title: T\ndescription: D\norder: 1\ndate: today'), /line 5: the header holds/],
-  ['an order that is no number', 'x', header('title: T\ndescription: D\norder: first'), /order is a whole number/],
-  ['an unknown fact', 'x', header('title: T\ndescription: D\norder: 1').replace('A body.', 'Labels from {{nope}}.'), /\{\{nope\}\} is not a fact/],
-  ['no body', 'x', header('title: T\ndescription: D\norder: 1').replace('A body.\n', ''), /no body/],
+  ['an unknown field', 'x', header('title: T\ndescription: D\ncategory: Rankings\norder: 1\ndate: today'), /line 6: the header holds/],
+  ['a category the list has no column for', 'x', header('title: T\ndescription: D\ncategory: News\norder: 1'), /category is one of Competition, Rankings, Watching CS2/],
+  ['an order that is no number', 'x', header('title: T\ndescription: D\ncategory: Rankings\norder: first'), /order is a whole number/],
+  ['an unknown fact', 'x', header('title: T\ndescription: D\ncategory: Rankings\norder: 1').replace('A body.', 'Labels from {{nope}}.'), /\{\{nope\}\} is not a fact/],
+  ['no body', 'x', header('title: T\ndescription: D\ncategory: Rankings\norder: 1').replace('A body.\n', ''), /no body/],
 ];
 for (const [name, slug, source, error] of badGuides) {
   test(`a guide file with ${name} fails, naming its file`, () => {
@@ -74,16 +76,17 @@ for (const [name, slug, source, error] of badGuides) {
 }
 
 test('facts fill the title, the description and the body; the body\'s errors keep their file line', () => {
-  const guide = parseGuide('x', '---\ntitle: About {{a}}\ndescription: D {{a}}\norder: 2\n---\n## {{a}} here\n', { a: 'B' });
+  const guide = parseGuide('x', '---\ntitle: About {{a}}\ndescription: D {{a}}\ncategory: Rankings\norder: 2\n---\n## {{a}} here\n', { a: 'B' });
   assert.equal(guide.title, 'About B');
   assert.equal(guide.description, 'D B');
   assert.deepEqual(guide.blocks, [{ kind: 'h2', inlines: [{ kind: 'text', text: 'B here' }] }]);
-  assert.throws(() => parseGuide('x', '---\ntitle: T\ndescription: D\norder: 1\n---\nFine.\n\n> no\n', {}), /line 8:/);
+  assert.throws(() => parseGuide('x', '---\ntitle: T\ndescription: D\ncategory: Rankings\norder: 1\n---\nFine.\n\n> no\n', {}), /line 9:/);
 });
 
-test('every guide file loads, in the list\'s order', () => {
+test('every guide file loads, in the list\'s order, and every column of the list has a guide', () => {
   assert.deepEqual(guides.map((guide) => guide.slug).sort(), Object.keys(sources).sort());
   assert.ok(guides.length >= 4);
+  assert.deepEqual(CATEGORIES.filter((category) => !guides.some((guide) => guide.category === category)), []);
   assert.deepEqual(guides.map((guide) => guide.order), guides.map((guide) => guide.order).toSorted((a, b) => a - b));
 });
 
@@ -101,7 +104,7 @@ for (const guide of guides) {
 
   test(`${guide.slug}: a description a search result shows whole, and links that go somewhere`, () => {
     assert.ok(guide.description.length >= 50 && guide.description.length <= 160, `${guide.description.length} characters`);
-    const pages = new Set(['/', '/privacy', '/guides', ...guides.map((other) => `/guides/${other.slug}`)]);
+    const pages = new Set(['/', '/watch', '/privacy', '/guides', ...guides.map((other) => `/guides/${other.slug}`)]);
     for (const block of guide.blocks) {
       for (const inline of ('items' in block ? block.items.flat() : block.inlines)) {
         if (inline.kind === 'link' && inline.href.startsWith('/')) assert.ok(pages.has(inline.href), `${inline.href} is no page of the site`);
@@ -173,6 +176,11 @@ test('the rating guide\'s facts are what the watch domain\'s code does, every on
   assert.equal(closeness({ bestOf: 1, maps: [{ seconds: CLOSE_MINUTES * 60 - 60 }], winnerChance: UPSET_CHANCE }), 0);
 });
 
+test('the spoilers guide\'s saved days are the days the matches data keeps a match, which the Saved view plays', () => {
+  const spoilers = loadGuides(ROOT).find((guide) => guide.slug === 'watch-cs2-without-spoilers');
+  assert.ok(textOfGuide(spoilers).includes(`up to ${KEEP_DAYS} days after the match`));
+});
+
 test('the rating guide puts each fact where it belongs: a wrong placeholder on a line fails', () => {
   // Each line (a list item or a paragraph) that states a number is matched to the first rule its words fit, and may
   // hold only that rule's facts, all of them, written as the rule says. A rewrite keeps the words a rule reads, or
@@ -219,6 +227,8 @@ test('the VOD guide lists every VOD channel of the whitelist, and a channel adde
   const guide = guides.find((each) => each.slug === VOD_GUIDE);
   assert.deepEqual(channelLinks(guide), VOD_CHANNELS.map((channel) => ({ kind: 'link', text: channel.name, href: `https://www.youtube.com/channel/${channel.id}` })));
   for (const channel of VOD_CHANNELS) assert.ok(textOfGuide(guide).includes(`${channel.organizers.join(' and ')}: ${channel.name}`), channel.name);
+  // StarLadder's VODs are on its main channel; its highlights channel beside it doesn't change that
+  assert.match(textOfGuide(guide), /^StarLadder: StarLadder CS2, its main channel$/m);
   // The source types no channel: every one comes from the whitelist (a main channel may share its organiser's name).
   for (const channel of CHANNELS_LIST) assert.ok(!sources[VOD_GUIDE].includes(channel.id), `${channel.id} is typed by hand`);
   for (const channel of VOD_CHANNELS) assert.ok(!sources[VOD_GUIDE].includes(channel.name), `${channel.name} is typed by hand`);

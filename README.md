@@ -24,8 +24,8 @@ request into dev or master (`.github/workflows/ci.yml`), except the nginx one.
 |---|---|
 | `npm run lint` | ESLint (TypeScript, Vue) and Stylelint (CSS, Vue styles) |
 | `npm run typecheck` | `vue-tsc` through `nuxt typecheck` |
-| `npm test` | `tests/`, with Node's test runner: the architecture rules (`docs/architecture.md`), AGENTS.md's size, the build check, the deploy script, the `site` domain's consent rules, the `matches`, `vods` and `watch` rules, the guides (their format, length, typography, the rating guide's facts, and no spoiler the build check reads), the data job (against fake APIs and a scratch origin) and the release (its version rules, and the CI workflow's release, merge-back and deploy jobs, their steps run on a scratch origin) |
-| `npm run generate` then `npm run check:build` | each page's content is in its HTML (readable with JavaScript off; the guides' pages are read from `app/domains/guides/content/`), its title, description, canonical URL and Open Graph tags, the sitemap and robots.txt, nothing of the old site, no Google analytics tag in a page's HTML, and no result of a listed match (a result field, a winner's id or name, a map length, a score or map count in a page or a script's strings) (`tools/check-build.mjs`) |
+| `npm test` | `tests/`, with Node's test runner: the architecture rules (`docs/architecture.md`), AGENTS.md's size, the build folder in a scratch copy (`nuxt.config.ts`), the build check, the deploy script, the `site` domain's consent rules, the `matches`, `vods` and `watch` rules, the guides (their format, length, typography, the rating guide's facts, and no spoiler the build check reads), the data job (against fake APIs and a scratch origin) and the release (its version rules, and the CI workflow's release, merge-back and deploy jobs, their steps run on a scratch origin) |
+| `npm run generate` then `npm run check:build` | each page's content is in its HTML (readable with JavaScript off; the guides' pages are read from `app/domains/guides/content/`), its title, description, canonical URL and Open Graph tags, the sitemap and robots.txt, nothing of the old site, no Google analytics tag in a page's HTML, no result of a listed match (a result field, a winner's id or name, a map length, a score or map count in a page or a script's strings), and no listed team on the Watch page or its Saved view, by name or crest, shown before the click or in another team's side; the Saved view noindex and out of the sitemap (`tools/check-build.mjs`) |
 | `npm run nginx:test` | `tools/nginx/nginx.prod.conf` in a throwaway nginx: its TLS rules (see "On max-cloud"), `nginx -t`, then the answers of the pages, the redirects to www, the old URLs, Let's Encrypt's challenge and the three headers of every HTTPS 2xx and 3xx answer (`tools/nginx/test.sh`). Needs nginx, so it runs on the factory machine, not in CI |
 
 ## Where things are
@@ -38,22 +38,23 @@ request into dev or master (`.github/workflows/ci.yml`), except the nginx one.
     privacy and 404 pages' content.
   - `matches` and `vods`: the CS2 matches from PandaScore and their official VODs, which the data job keeps current
     (see "Data job").
-  - `watch`: the after-match rating and the "What should I watch?" list the data job writes, and the home page that
-    shows it (its `README.md` has the formula and the no-spoiler rules).
+  - `watch`: the after-match rating and the "What should I watch?" list the data job writes, the Watch page that
+    shows it, and its Saved view at `/watch/saved` (its `README.md` has the formula and the no-spoiler rules).
   - `guides`: the guides, one Markdown file each in `app/domains/guides/content/`, at `/guides` and `/guides/<slug>`
     (its `README.md`: adding a guide, the format, the rules every guide keeps). `docs/guides-sources.md` lists the
     primary source of every fact in them that can change.
 - `app/app.vue`, `app/pages/`, `app/layouts/`, `app/error.vue`, `server/routes/`: the thin shell Nuxt needs in fixed
   places; each file renders or serves one domain's view or function.
 - `app/assets/css/tokens.css`: the design tokens (colours, type, spacing, radii) as CSS variables, which components
-  take their colours, fonts and spacing from. The brand colours are `--color-main` `#5587e4` and `--color-secondary` `#e5dc2d`, on black.
+  take their colours, fonts and spacing from: the approved Watch design's orange, `--color-main` `#ffad57`, on navy
+  `#0b101a`, Inter for text and Barlow Condensed (SIL Open Font License, self-hosted) for headings.
 - `server/routes/sitemap.xml.ts`: prerendered into `sitemap.xml` at build time.
-- `public/`: copied as is: the logo, the favicon, `robots.txt` and `og.png`, the Open Graph image
-  (`tools/og-image.mjs` renders it).
+- `public/`: copied as is: the logo, the favicon, `robots.txt`, `og.png`, the Open Graph image
+  (`tools/og-image.mjs` renders it), and `art/crests/`, the teams' icons (the `watch` domain's README, "Artwork").
 - `tools/nginx/`: production's vhost and the old URLs' redirects (`docs/old-urls.md`).
 - `tools/deploy/`: the deploy and its SSH forced command. `tools/data-job/`: the data job, and `pull.mjs`, which puts
   the data branch's files in place for a build. `tools/release/`: the next release's version (see "Releasing").
-- `docs/`: the architecture, the feasibility report, the guides' sources and the old URLs. `experiments/`: the data
+- `docs/`: the architecture, the feasibility reports, the guides' sources and the old URLs. `experiments/`: the data
   experiments (not part of the site).
 - `AGENTS.md` (`CLAUDE.md` imports it): the rules coding agents work by.
 
@@ -96,17 +97,22 @@ Each run:
 2. pulls master (fast-forward only) and runs the job it pulled, as the deploy does;
 3. reads PandaScore's matches scheduled from 3 days ago to 14 days ahead, keeps the tier-1 ones (tier `s` or `a` from a
    league in `app/domains/matches/leagues.json`), and merges them into the stored list (30 days back);
-4. reads the new uploads of each whitelisted VOD channel through its uploads playlist, re-reads the uploads it first saw
-   live, re-checks the whitelist once a day, refreshes every linked video weekly, and links each match to its VOD
-   (`app/domains/vods/README.md`, "The matcher"; a run whose PandaScore read failed links nothing new);
-5. rates the finished matches of the last 7 days that have a VOD, for the home page's list
+4. reads the new uploads of each whitelisted VOD and highlights channel through its uploads playlist, re-reads the
+   uploads it first saw live, re-checks the whitelist once a day, refreshes every linked video weekly, and links each
+   match to its VOD and its official highlights (`app/domains/vods/README.md`, "The matcher"; a run whose PandaScore
+   read failed links nothing new);
+5. rates the finished matches of the last 7 days that have a VOD, for the Watch page's list
    (`app/domains/watch/README.md`): the team ratings are replayed from a year of PandaScore's tier s and a results,
    which the state folder keeps. The first run reads that year (about a dozen requests), and a run after the job was
    off longer than the 3 days each run reads catches up on the stretch it missed; until such a read succeeds the list
    keeps its entries. A stored match from before the record kept map lengths takes them from that year's read;
-6. publishes the data branch if the data changed and the last publish is 30 minutes old or more, then starts the deploy
+6. once a day reads tracked events from PandaScore and fetches Valve's invitation releases into `vrs.git` in the state
+   folder. After a failure it retries every three hours and reports the first error in each streak. Watch lists recent
+   availability notices and links the newest comparison since the Cologne Major 2026. Each archived event keeps its
+   page in the sitemap. See `app/domains/recaps/README.md` for the publication rules;
+7. publishes the data branch if the data changed and the last publish is 30 minutes old or more, then starts the deploy
    (`gh workflow run ci.yml --ref master`);
-7. writes `report.md`, `state.json` and a line in `job.log` in its state folder, `~/.local/state/pcesports-data-job/`.
+8. writes `report.md`, `state.json` and a line in `job.log` in its state folder, `~/.local/state/pcesports-data-job/`.
    With nothing wrong it prints nothing; a problem goes to stderr and the exit code is 1.
 
 **Batching:** at most one publish per 30 minutes (2 minutes' slack for how long a run takes, so it is the second run
@@ -125,20 +131,26 @@ them (no reflog holds them), so old YouTube ids don't linger in `.git`. Both dep
 build without it.
 
 **What it stores.** Committed: the matches (PandaScore's data, credited "Source: PandaScore" wherever shown), per
-match, YouTube's video and channel ids, and the home page's list (`watch.json`: what the page shows, with the video id
-and no result). On the machine only, in `state.json`: each upload's title, publish time and length, kept 14 days after
-they were last read, when each linked video was last refreshed, and a year of tier s and a results for the team
+match, YouTube's video and channel ids (of its full match, and of its highlights where linked), and the Watch page's
+list (`watch.json`: what the page shows, with the video ids and no result), and `recaps.json` (event participants,
+selected ranks and changes, and links to the two Valve releases). The job's state directory holds the bare Valve
+repository, `vrs.git`. In `state.json` it keeps the comparison archive (`recapArchive`), notices (`recapNotices`), last
+success (`recapCheckedAt`), latest failure in an active streak (`recapFailedAt`), and unresolved participants for the report.
+It also keeps each upload's title, publish time and length for 14 days after it was last read, the last refresh of
+each linked video, and a year of tier s and a results for the team
 ratings. `report.md` gives the list's count per label, and lists the finished matches with no VOD 12 hours after their
-start, the full-length uploads no match links, the dropped links, the tier-1 leagues left out, and every link, for
-hand checks.
+start, the full-length uploads no match links, the highlights no match links and the matches whose highlights had
+two candidates (so none was linked), the dropped links, the tier-1 leagues left out, and every link, for hand checks.
 
-**YouTube quota:** measured per run with the 4 VOD channels: 4 units (one `playlistItems.list` each), plus 1 when there
-are uploads to read (`videos.list`), plus 1 when linked videos fall due for their weekly refresh (per 50), plus 4 once a
-day for the whitelist check. A cold first run cost 9 and a 15-day backfill 10. A day of 15-minute runs is 96 x 4 = 384
-units when nothing is new, about 580 on a busy day: under 6% of the 10,000-unit daily quota (a failing whitelist check
-retries every run, up to 4 units more each, still under 10%). `job.log` gives each run's units and the day's total
+**YouTube quota:** per run with the 4 VOD and 4 highlights channels: 8 units (one `playlistItems.list` each), plus 1
+when there are uploads to read (`videos.list`, both kinds in one call), plus 1 when linked videos fall due for their
+weekly refresh (per 50), plus 5 once a day for the whitelist check (one `channels.list`, and one `channelSections.list`
+for each of the 4 parents). With the 4 VOD channels alone, measured, a cold first run cost 9 and a 15-day backfill 10;
+with the highlights channels, a cold first run costs 14 against the tests' fake API. A day of 15-minute runs is
+96 x 8 = 768 units when nothing is new, about 1,000 on a busy day: about 10% of the 10,000-unit daily quota (a failing
+whitelist check retries every run, up to 5 units more each, still under 15%). `job.log` gives each run's units and the day's total
 (`today=`). PandaScore: 5 requests per run, about 20 an hour of its 1,000, plus about 12 for a year of results on a
-first run.
+first run. The daily recap check also reads one page per 100 PandaScore tournaments, through the last page.
 
 **The env file**, `~/.config/pcesports/data-job.env` (or `--env <path>`, or `PCESPORTS_DATA_JOB_ENV`), outside the
 repository and `chmod 600` (the job refuses anything else):
@@ -166,7 +178,7 @@ data for a check). `PCESPORTS_DATA_JOB_STATE` points it at another state folder.
 
 **Stopping it:** remove the cron line. The site keeps the data of its last deploy, and later deploys pull the data
 branch as it was, so if the job stays off for good, within 30 days delete the branch (`git push origin --delete data`),
-the state folder (`state.json` holds titles and ids) and the job's clone, then deploy again (Actions → CI → Run
+the state folder (including `vrs.git` and `state.json`, which holds titles and ids) and the job's clone, then deploy again (Actions → CI → Run
 workflow, on master) so the site drops the ids too: their YouTube data is no longer refreshed.
 
 ## Releasing

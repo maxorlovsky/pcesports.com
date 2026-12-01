@@ -1,7 +1,11 @@
 <script setup lang="ts">
-import HomePage from '~/domains/watch/views/HomePage.vue';
+import LatestRecap from '~/domains/recaps/views/LatestRecap.vue';
+import WatchPage from '~/domains/watch/views/WatchPage.vue';
 </script>
 
 <template>
-  <HomePage />
+  <div>
+    <WatchPage />
+    <LatestRecap />
+  </div>
 </template>

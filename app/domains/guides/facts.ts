@@ -3,7 +3,7 @@
 // code").
 import { CHANNELS_LIST, VOD_CHANNELS } from '../vods/index.ts';
 import type { Channel } from '../vods/index.ts';
-import { CLOSE_MINUTES, LABELS, LIST_DAYS, MUST_WATCH, OVERTIME_MINUTES, RESULTS_DAYS, UPSET_CHANCE, WORTH_A_WATCH, closeness, eventPoints, stagePoints, strengthPoints } from '../watch/index.ts';
+import { CLOSE_MINUTES, LABELS, LIST_DAYS, MUST_WATCH, OVERTIME_MINUTES, RESULTS_DAYS, SAVED_DAYS, UPSET_CHANCE, WORTH_A_WATCH, closeness, eventPoints, stagePoints, strengthPoints } from '../watch/index.ts';
 
 /** What `stagePoints` gives a round of a stage, read from the function itself, so a change there reaches the guide. */
 const stage = (round: string, stageName: string) => stagePoints({ name: `${round}: A vs B`, stage: stageName, teams: [] });
@@ -40,15 +40,15 @@ export const RATING_FACTS: Record<string, string> = Object.fromEntries(Object.en
 
 /**
  * The whitelist's full-match VOD channels as a Markdown list, one item per channel in the whitelist's order: its
- * organisers, and its name linked by its channel id. A VOD channel whose organiser has no other channel in the
+ * organisers, and its name linked by its channel id. A VOD channel whose organiser has no main channel of its own (role `streams`) in the
  * whitelist is that organiser's main channel. Names and links only: nothing the YouTube API returns.
  */
 export function vodChannelList(vodChannels: Channel[] = VOD_CHANNELS, channels: Channel[] = CHANNELS_LIST): string {
   return vodChannels.map((channel) => {
-    const main = !channels.some((other) => other.role !== 'vods' && other.organizers.some((name) => channel.organizers.includes(name)));
+    const main = !channels.some((other) => other.role === 'streams' && other.organizers.some((name) => channel.organizers.includes(name)));
     return `- **${channel.organizers.join(' and ')}:** [${channel.name}](https://www.youtube.com/channel/${channel.id})${main ? ', its main channel' : ''}`;
   }).join('\n');
 }
 
 /** Every fact a guide may write as `{{name}}`. */
-export const GUIDE_FACTS: Record<string, string> = { ...RATING_FACTS, vodChannels: vodChannelList() };
+export const GUIDE_FACTS: Record<string, string> = { ...RATING_FACTS, savedDays: String(SAVED_DAYS), vodChannels: vodChannelList() };

@@ -1,6 +1,7 @@
 ---
 title: CS2 formats explained: best-of-3, Swiss and brackets
 description: Best-of-1, best-of-3 and best-of-5, Swiss stages, groups, single and double elimination, and the round names on match cards.
+category: Competition
 order: 3
 ---
 **The short answer:** a CS2 match is played over a set of maps. The team that wins more maps wins the match. Tournaments group matches into stages. An opening group or Swiss stage gives each team more than one chance. A final bracket decides the title, and losing there often means elimination.
@@ -68,6 +69,6 @@ On this site these rounds show as "Upper Bracket Quarterfinal", "Upper Bracket S
 
 Each match card shows the stage, then the round inside it where PandaScore names one, for example "Playoffs" and "Lower Bracket Final", or "Group Stage" and "Round 5". The site uses PandaScore's names for both. A stage name never tells you who won that match.
 
-Later rounds name teams that won earlier matches. The site therefore hides team names until you tap: knowing who plays in a semi-final tells you who won the quarter-finals. More on that in [Watch CS2 VODs without spoilers](/guides/watch-cs2-without-spoilers).
+Later rounds name teams that won earlier matches. The site therefore hides team names until you tap or mark the match watched: knowing who plays in a semi-final tells you who won the quarter-finals. More on that in [Watch CS2 VODs without spoilers](/guides/watch-cs2-without-spoilers).
 
 For the points each stage contributes to the site's rating, see [How PCesports rates CS2 matches to watch](/guides/how-the-watch-rating-works).

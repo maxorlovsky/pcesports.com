@@ -8,13 +8,16 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { after, before, test } from 'node:test';
 import { fetchData, pruneData, publishData } from '../tools/data-job/data-branch.mjs';
-import { MATCHES_FILE, VODS_FILE, WATCH_FILE, runJob } from '../tools/data-job/job.mjs';
-import { BLAST_VODS, ESL_ARCHIVES, PGL_VODS, fakeApis, rawMatch, upload } from './fixtures/cs2.mjs';
+import { RECAP_DATA, refreshRecaps } from '../app/domains/recaps/index.ts';
+import { MATCHES_FILE, VODS_FILE, WATCH_FILE, runJob as runDataJob } from '../tools/data-job/job.mjs';
+import { BLAST_VODS, ESL_ARCHIVES, ESL_HIGHLIGHTS, PGL_HIGHLIGHTS, PGL_VODS, fakeApis, rawMatch, upload } from './fixtures/cs2.mjs';
 
 const REPO = resolve(import.meta.dirname, '..');
 const START = '2026-11-02T02:00:00Z';
 const later = (hours) => new Date(Date.parse(START) + hours * 3600e3);
 const SECRETS = { pandascore: 'ps-secret', youtube: 'yt-secret' };
+// Most fixtures exercise the 15-minute job without a Valve remote. The VRS test supplies a local one.
+const runJob = (options) => runDataJob({ recapRefresh: null, ...options });
 let dir;
 
 function git(cwd, ...args) {
@@ -42,6 +45,7 @@ function world() {
     matches: [rawMatch({ id: 1, start: START }), rawMatch({ id: 2, start: later(5).toISOString(), teams: ['mouz', 'vitality'], status: 'running' })],
     uploads: {
       [ESL_ARCHIVES]: [upload({ id: 'vod1', title: 'NAVI vs. Falcons - IEM Beijing 2026 - Group A', publishedAt: later(3).toISOString() })],
+      [ESL_HIGHLIGHTS]: [upload({ id: 'hl1', channelId: ESL_HIGHLIGHTS, title: 'WIN OR GO HOME! NAVI vs Falcons - HIGHLIGHTS - IEM Beijing 2026 | CS2', publishedAt: later(4).toISOString(), duration: 'PT45M57S' })],
       [PGL_VODS]: [],
       [BLAST_VODS]: [],
     },
@@ -67,11 +71,15 @@ test('a run publishes the matches and YouTube ids only, as the data branch one c
   assert.equal(deploys, 1);
   assert.deepEqual(dataFiles(origin), [MATCHES_FILE, VODS_FILE, WATCH_FILE]);
   assert.equal(git(origin, 'rev-list', '--count', 'data'), '1');
-  assert.deepEqual(dataFile(origin, VODS_FILE), { vods: [{ matchId: 1, videoId: 'vod1', channelId: ESL_ARCHIVES }] });
+  assert.deepEqual(dataFile(origin, VODS_FILE), {
+    vods: [{ matchId: 1, videoId: 'vod1', channelId: ESL_ARCHIVES }],
+    highlights: [{ matchId: 1, videoId: 'hl1', channelId: ESL_HIGHLIGHTS }],
+  });
   assert.deepEqual(dataFile(origin, MATCHES_FILE).matches.map((match) => match.id), [1, 2]);
-  // The title, YouTube's publish time and length stay on the machine
-  const published = git(origin, 'show', `data:${VODS_FILE}`) + git(origin, 'show', `data:${MATCHES_FILE}`);
-  for (const local of ['IEM Beijing 2026 - Group A', 'PT1H45M', later(3).toISOString()]) assert.ok(!published.includes(local), local);
+  assert.deepEqual(dataFile(origin, WATCH_FILE).entries.map((entry) => [entry.videoId, entry.highlightId]), [['vod1', 'hl1']]);
+  // The titles, YouTube's publish times and lengths stay on the machine
+  const published = [VODS_FILE, MATCHES_FILE, WATCH_FILE].map((path) => git(origin, 'show', `data:${path}`)).join('');
+  for (const local of ['IEM Beijing 2026 - Group A', 'WIN OR GO HOME', 'HIGHLIGHTS', 'PT1H45M', 'PT45M57S', later(3).toISOString(), later(4).toISOString()]) assert.ok(!published.includes(local), local);
   assert.match(readFileSync(join(state, 'state.json'), 'utf8'), /IEM Beijing 2026 - Group A/);
   // No search.list, ever
   assert.ok(apis.calls.every((call) => call.endpoint !== 'search'));
@@ -276,10 +284,74 @@ test('a linked video is re-read within 7 days, and dropped from the data once Yo
   assert.equal(videoCalls().length, before, 'no refresh before 7 days');
   data.uploads[ESL_ARCHIVES] = [];
   const run = await runJob({ ...options, now: later(6 + 24 * 7) });
-  assert.ok(videoCalls().slice(before).some((ids) => ids.split(',').includes('vod1')));
+  assert.ok(videoCalls().slice(before).some((ids) => ids.split(',').includes('vod1') && ids.split(',').includes('hl1')));
   assert.deepEqual(run.errors, []);
-  assert.deepEqual(dataFile(origin, VODS_FILE), { vods: [] });
+  // The highlights are refreshed with it, and stay while YouTube returns them; the list needs the full match
+  assert.deepEqual(dataFile(origin, VODS_FILE), { vods: [], highlights: [{ matchId: 1, videoId: 'hl1', channelId: ESL_HIGHLIGHTS }] });
+  assert.deepEqual(dataFile(origin, WATCH_FILE).entries, []);
   assert.ok(!readFileSync(join(state, 'state.json'), 'utf8').includes('vod1'));
+});
+
+test('highlights YouTube no longer returns (deleted, private) leave the full match and its direct link', async () => {
+  const { clone, origin, state } = scratch('highlight-gone');
+  const data = world();
+  const apis = fakeApis(data);
+  const options = { cwd: clone, secrets: SECRETS, fetch: apis.fetch, push: true, deploy: async () => {} };
+  await runJob({ ...options, stateDir: state, now: later(6) });
+  assert.equal(dataFile(origin, WATCH_FILE).entries[0].highlightId, 'hl1');
+  // A new state folder refreshes every linked video at once: the highlights are gone, the full match stays
+  const fresh = (name) => join(dir, 'highlight-gone', name);
+  data.uploads[ESL_HIGHLIGHTS] = [];
+  const run = await runJob({ ...options, stateDir: fresh('state-2'), now: later(7) });
+  assert.deepEqual(run.errors, []);
+  assert.deepEqual(dataFile(origin, VODS_FILE), { vods: [{ matchId: 1, videoId: 'vod1', channelId: ESL_ARCHIVES }], highlights: [] });
+  assert.deepEqual(dataFile(origin, WATCH_FILE).entries.map((entry) => [entry.matchId, entry.videoId, 'highlightId' in entry]), [[1, 'vod1', false]]);
+  const kept = JSON.parse(readFileSync(join(fresh('state-2'), 'state.json'), 'utf8'));
+  assert.ok(!kept.uploads.hl1 && !kept.refreshed.hl1 && kept.refreshed.vod1);
+  // While the results leave a gap the list keeps its entries, and an entry has highlights only while they are linked
+  data.uploads[ESL_HIGHLIGHTS] = [upload({ id: 'hl2', channelId: ESL_HIGHLIGHTS, title: 'NAVI vs Falcons - HIGHLIGHTS - IEM Beijing 2026 | CS2', publishedAt: later(5).toISOString(), duration: 'PT20M' })];
+  data.fail = ['tournaments'];
+  await runJob({ ...options, stateDir: fresh('state-3'), now: later(8) });
+  assert.deepEqual(dataFile(origin, WATCH_FILE).entries.map((entry) => [entry.videoId, entry.highlightId]), [['vod1', 'hl2']]);
+  data.uploads[ESL_HIGHLIGHTS] = [];
+  const gap = await runJob({ ...options, stateDir: fresh('state-4'), now: later(9) });
+  assert.match(gap.errors.join('\n'), /results for the team ratings/);
+  assert.deepEqual(dataFile(origin, VODS_FILE).highlights, []);
+  assert.deepEqual(dataFile(origin, WATCH_FILE).entries.map((entry) => [entry.videoId, 'highlightId' in entry]), [['vod1', false]]);
+});
+
+test('linked highlights that a second candidate makes doubtful leave the next run\'s data, and its report says so', async () => {
+  const { clone, origin, state } = scratch('highlight-doubtful');
+  const data = world();
+  const apis = fakeApis(data);
+  const options = { cwd: clone, stateDir: state, secrets: SECRETS, fetch: apis.fetch, push: true, deploy: async () => {} };
+  await runJob({ ...options, now: later(6) });
+  assert.equal(dataFile(origin, WATCH_FILE).entries[0].highlightId, 'hl1');
+  data.uploads[ESL_HIGHLIGHTS].unshift(upload({ id: 'hl1b', channelId: ESL_HIGHLIGHTS, title: 'NAVI vs Falcons - HIGHLIGHTS - IEM Beijing 2026 | CS2', publishedAt: later(6.2).toISOString(), duration: 'PT20M' }));
+  const run = await runJob({ ...options, now: later(7) });
+  assert.deepEqual(run.errors, []);
+  assert.deepEqual(dataFile(origin, VODS_FILE).highlights, []);
+  assert.deepEqual(dataFile(origin, WATCH_FILE).entries.map((entry) => [entry.videoId, 'highlightId' in entry]), [['vod1', false]]);
+  assert.match(readFileSync(join(state, 'report.md'), 'utf8'), /none was linked \(1\)\n\n- Natus Vincere vs Team Falcons \(1\): hl1, hl1b/);
+});
+
+test('data from before highlights reads as none: its full matches stay, listed and playable', async () => {
+  const { clone, origin, state } = scratch('old-data');
+  const data = world();
+  data.uploads[ESL_HIGHLIGHTS] = [];
+  const apis = fakeApis(data);
+  const options = { cwd: clone, stateDir: state, secrets: SECRETS, fetch: apis.fetch, push: true, deploy: async () => {} };
+  await runJob({ ...options, now: later(6) });
+  // The data branch as an older job wrote it: no highlights list, no highlights on an entry
+  const old = new Map([MATCHES_FILE, WATCH_FILE].map((path) => [path, git(origin, 'show', `data:${path}`)]));
+  old.set(VODS_FILE, JSON.stringify({ vods: [{ matchId: 1, videoId: 'vod1', channelId: ESL_ARCHIVES }] }));
+  publishData(clone, old, { base: git(origin, 'rev-parse', 'data'), now: later(7), minGapMs: 0 });
+  // Its highlights go up after that run
+  data.uploads[ESL_HIGHLIGHTS] = [{ ...world().uploads[ESL_HIGHLIGHTS][0], publishedAt: later(7.5).toISOString() }];
+  const run = await runJob({ ...options, now: later(8) });
+  assert.deepEqual(run.errors, []);
+  assert.deepEqual(dataFile(origin, VODS_FILE).vods.map((link) => link.videoId), ['vod1']);
+  assert.deepEqual(dataFile(origin, WATCH_FILE).entries.map((entry) => [entry.videoId, entry.highlightId]), [['vod1', 'hl1']]);
 });
 
 test('a whitelisted channel its parent no longer features is not read, and the run says so', async () => {
@@ -288,11 +360,12 @@ test('a whitelisted channel its parent no longer features is not read, and the r
   const apis = fakeApis(data);
   const run = await runJob({ cwd: clone, stateDir: state, now: later(6), secrets: SECRETS, fetch: apis.fetch, push: false });
   assert.match(run.errors.join('\n'), /ESL Archives .* is no longer read: ESL Counter-Strike no longer features it/);
+  assert.match(run.errors.join('\n'), /PGL Counter-Strike Highlights .* is no longer read: PGL no longer features it/);
   const read = apis.calls.filter((call) => call.endpoint === 'playlistItems').map((call) => call.params.playlistId);
-  assert.ok(!read.includes(`UU${ESL_ARCHIVES.slice(2)}`) && !read.includes(`UU${PGL_VODS.slice(2)}`));
+  assert.ok(![ESL_ARCHIVES, PGL_VODS, ESL_HIGHLIGHTS, PGL_HIGHLIGHTS].some((id) => read.includes(`UU${id.slice(2)}`)));
   // StarLadder's VODs are on its main channel, which no other channel has to vouch for
   assert.ok(read.includes('UUx1kGL8Qox1jEiHRMsnn9Ag'));
-  assert.deepEqual(JSON.parse(readFileSync(join(state, 'out', 'vods.json'), 'utf8')), { vods: [] });
+  assert.deepEqual(JSON.parse(readFileSync(join(state, 'out', 'vods.json'), 'utf8')), { vods: [], highlights: [] });
 });
 
 test('the watch list: rated from a year of results read once, with no result in what it publishes', async () => {
@@ -495,7 +568,7 @@ function command(name) {
   const root = join(dir, name);
   mkdirSync(join(root, 'repo', 'tools'), { recursive: true });
   cpSync(join(REPO, 'tools', 'data-job'), join(root, 'repo', 'tools', 'data-job'), { recursive: true });
-  for (const domain of ['site', 'matches', 'vods', 'watch']) cpSync(join(REPO, 'app', 'domains', domain), join(root, 'repo', 'app', 'domains', domain), { recursive: true });
+  for (const domain of ['site', 'matches', 'vods', 'watch', 'recaps']) cpSync(join(REPO, 'app', 'domains', domain), join(root, 'repo', 'app', 'domains', domain), { recursive: true });
   return { repo: join(root, 'repo'), state: join(root, 'state'), env: join(root, 'data-job.env') };
 }
 
@@ -673,4 +746,115 @@ test('pull.mjs builds without data when origin has no data branch yet, and stops
   const broken = pull(clone);
   assert.equal(broken.status, 1);
   assert.equal(existsSync(join(clone, VODS_FILE)), false, 'the last data is gone, so no build ships it');
+});
+
+test('recap failures preserve published data, retry every three hours and report once per streak', async () => {
+  const { clone, origin, state } = scratch('recap-backoff');
+  const data = world();
+  const recaps = [{ event: { id: 1, name: 'IEM Test' }, rows: [] }];
+  const notices = [{ id: 2, name: 'Another event', reason: 'open' }];
+  const attempts = [];
+  let fails = false;
+  const options = {
+    cwd: clone, stateDir: state, secrets: SECRETS, fetch: fakeApis(data).fetch, push: true, deploy: async () => {},
+    recapRefresh: async (_dir, _token, now) => {
+      attempts.push(now.toISOString());
+      if (fails) throw new Error('test outage');
+      return { recaps, notices, requests: 1, unresolved: [] };
+    },
+  };
+  const run = (hours) => runJob({ ...options, now: later(hours) });
+  const stored = () => JSON.parse(readFileSync(join(state, 'state.json'), 'utf8'));
+  await run(6);
+  fails = true;
+  assert.deepEqual((await run(30)).errors, ['VRS recaps: test outage']);
+  assert.equal(stored().recapCheckedAt, later(6).toISOString());
+  assert.equal(stored().recapFailedAt, later(30).toISOString());
+
+  data.matches[1] = rawMatch({ id: 2, start: later(5).toISOString(), teams: ['mouz', 'vitality'] });
+  const skipped = await run(30.25);
+  assert.deepEqual(skipped.errors, []);
+  assert.equal(skipped.published.status, 'pushed');
+  assert.equal(dataFile(origin, MATCHES_FILE).matches[1].status, 'finished');
+  assert.deepEqual(dataFile(origin, RECAP_DATA), { recaps, notices });
+  assert.deepEqual((await run(32.75)).errors, []);
+  assert.deepEqual(attempts, [later(6), later(30)].map((t) => t.toISOString()));
+
+  assert.deepEqual((await run(33)).errors, []);
+  assert.equal(stored().recapFailedAt, later(33).toISOString());
+  fails = false;
+  assert.deepEqual((await run(35.75)).errors, []);
+  assert.deepEqual(attempts, [later(6), later(30), later(33)].map((t) => t.toISOString()));
+  assert.deepEqual((await run(36)).errors, []);
+  assert.equal(stored().recapFailedAt, undefined);
+  assert.equal(stored().recapCheckedAt, later(36).toISOString());
+  fails = true;
+  assert.deepEqual((await run(59.75)).errors, []);
+  assert.deepEqual((await run(60)).errors, ['VRS recaps: test outage']);
+});
+
+test('daily VRS publication keeps the settled comparison until a corrected file settles', async () => {
+  const { clone, origin, state } = scratch('recap-site');
+  const { clone: valve } = scratch('recap-source');
+  const release = (day, points, match, committed, extraMatch) => {
+    const date = day.replaceAll('-', '_');
+    const path = `details/${date}/row.md`;
+    const folder = join(valve, 'invitation/2026');
+    mkdirSync(join(folder, 'details', date), { recursive: true });
+    writeFileSync(join(folder, path), [match, extraMatch].filter(Boolean).map((date, i) => `| ${i + 1} | x | ${date} | Bravo | W |\n`).join(''));
+    writeFileSync(join(folder, `standings_global_${date}.md`), `| 1 | ${points} | Alpha | a, b, c | [row](${path}) |\n`);
+    git(valve, 'add', '.');
+    const result = spawnSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-qm', day], {
+      cwd: valve, env: { ...process.env, GIT_AUTHOR_DATE: committed, GIT_COMMITTER_DATE: committed },
+    });
+    assert.equal(result.status, 0);
+    git(valve, 'push', '-q', 'origin', 'master');
+    return git(valve, 'rev-parse', 'HEAD');
+  };
+  const stage = { serie_id: 1, tier: 's', league: { name: 'IEM' }, serie: { full_name: 'Test', end_at: '2026-06-22T02:00:00Z' },
+    teams: [{ name: 'Alpha' }, { name: 'Bravo' }], matches: [{ status: 'finished', begin_at: '2026-06-02T17:00:00Z', end_at: '2026-06-22T02:00:00Z' }] };
+  let reads = 0;
+  const options = {
+    cwd: clone, stateDir: state, secrets: SECRETS, fetch: fakeApis(world()).fetch, push: true, deploy: async () => {},
+    recapRefresh: (dir, token, now, previous) => refreshRecaps(dir, token, now, previous, async () => {
+      reads++;
+      const oversized = { ...stage, serie_id: 2, teams: Array.from({ length: 16 }, (_, i) => ({ name: i < 2 ? stage.teams[i].name : `Club ${i}` })) };
+      const unfinished = { ...stage, serie_id: 3, matches: [...stage.matches, { ...stage.matches[0], status: 'running' }] };
+      const oldMissing = { ...stage, serie_id: 4, matches: [{ ...stage.matches[0], end_at: '2026-06-03T02:00:00Z' }] };
+      return Response.json([reads > 4 ? { ...unfinished, serie_id: 1 } : stage, oversized, unfinished, oldMissing, { ...unfinished, serie_id: 5, serie: { ...unfinished.serie, end_at: null } }]);
+    }, git(valve, 'remote', 'get-url', 'origin')),
+  };
+  const run = async (date) => assert.deepEqual((await runJob({ ...options, now: new Date(date) })).errors, []);
+  const page = () => dataFile(origin, RECAP_DATA).recaps[0];
+  release('2026-06-01', 100, '2026-05-31', '2026-06-01T12:00:00Z');
+  await run('2026-07-12');
+  assert.deepEqual(dataFile(origin, RECAP_DATA).recaps, []);
+  assert.deepEqual(dataFile(origin, RECAP_DATA).notices.map((n) => [n.id, n.reason]), [[5, 'open'], [3, 'open'], [4, 'waiting'], [1, 'waiting']]);
+  // A future-dated match anywhere in the file invalidates a release, even when another match confirms the final day.
+  release('2026-07-06', 123, '2026-06-21', '2026-07-06T12:00:00Z', '2026-07-07');
+  await run('2026-07-13');
+  assert.equal(dataFile(origin, RECAP_DATA).notices.find((n) => n.id === 1).reason, 'waiting');
+  const first = release('2026-07-06', 123, '2026-06-21', '2026-07-07T12:00:00Z');
+  await run('2026-07-14');
+  assert.deepEqual(dataFile(origin, RECAP_DATA).recaps.map((r) => r.event.id), [1]);
+  assert.equal(page().incompleteIdentities, true);
+  assert.equal(page().event.end, '2026-06-21');
+  const report = readFileSync(join(state, 'report.md'), 'utf8');
+  assert.match(report, /no Valve row by name for Bravo/);
+  assert.doesNotMatch(report, /Bravo \(0 matching Valve rows\)/);
+  assert.equal(page().rows[0].movement, '#1 -> #1, +23 points');
+  const fixed = release('2026-07-06', 132, '2026-06-21', '2026-07-14T06:00:00Z');
+  await run('2026-07-14T09:00:00Z');
+  assert.equal(reads, 3);
+  await run('2026-07-15');
+  assert.equal(reads, 4);
+  assert.equal(page().rows[0].movement, '#1 -> #1, +23 points');
+  assert.ok(page().rows[0].after.includes(first));
+  assert.ok(!dataFile(origin, RECAP_DATA).notices.some((n) => n.id === 1));
+  await run('2026-07-18');
+  assert.equal(page().rows[0].movement, '#1 -> #1, +32 points');
+  assert.ok(page().rows[0].after.includes(fixed));
+  assert.ok(!dataFile(origin, RECAP_DATA).notices.some((n) => n.id === 1));
+  await run('2026-09-01');
+  assert.deepEqual(dataFile(origin, RECAP_DATA).notices, []);
 });

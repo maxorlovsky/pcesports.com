@@ -7,6 +7,11 @@ export const PGL_VODS = 'UC5nM2vKeikf6_gk45gyM87g';
 export const PGL_MAIN = 'UC5jpxDZx4yoBo324pMQ91Ww';
 export const BLAST_VODS = 'UC9O88aQhTVtoxVrCVQalTLQ';
 export const BLAST_MAIN = 'UC9k--dE_UE0Faxzgb_DDkYQ';
+export const STARLADDER = 'UCx1kGL8Qox1jEiHRMsnn9Ag';
+export const ESL_HIGHLIGHTS = 'UCDQZcZZwv-RhxHxJpHCdmbQ';
+export const PGL_HIGHLIGHTS = 'UC3y-TwdfrUfm7Iindvvxsjg';
+export const BLAST_HIGHLIGHTS = 'UCbWA4nLSXvfWnOS2Q4yP48A';
+export const STARLADDER_HIGHLIGHTS = 'UCBXeecyxQv7GblaybCxQgRA';
 
 const TEAMS = {
   navi: { id: 3216, slug: 'natus-vincere-cs-go', name: 'Natus Vincere', acronym: 'NAVI' },
@@ -14,6 +19,8 @@ const TEAMS = {
   mouz: { id: 3240, slug: 'mousesports-cs-go', name: 'MOUZ', acronym: 'MOUZ' },
   parivision: { id: 133719, slug: 'parivision', name: 'PARIVISION', acronym: 'PRV' },
   vitality: { id: 3455, slug: 'vitality-cs-go', name: 'Vitality', acronym: 'VIT' },
+  m80: { id: 133435, slug: 'm80-cs-go', name: 'M80', acronym: 'M80' },
+  thieves: { id: 126452, slug: '100-thieves-cs-go', name: '100 Thieves', acronym: '100T' },
 };
 
 /**
@@ -59,7 +66,9 @@ export function upload({ id, channelId = ESL_ARCHIVES, title, publishedAt, durat
  */
 export function fakeApis(world) {
   const calls = [];
-  const featured = world.featured ?? { [ESL_MAIN]: [ESL_ARCHIVES], [PGL_MAIN]: [PGL_VODS], [BLAST_MAIN]: [BLAST_VODS] };
+  const featured = world.featured ?? {
+    [ESL_MAIN]: [ESL_ARCHIVES, ESL_HIGHLIGHTS], [PGL_MAIN]: [PGL_VODS, PGL_HIGHLIGHTS], [BLAST_MAIN]: [BLAST_VODS, BLAST_HIGHLIGHTS], [STARLADDER]: [STARLADDER_HIGHLIGHTS],
+  };
   const answer = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
   async function fetch(url) {
     const { hostname, pathname, searchParams } = new URL(url);

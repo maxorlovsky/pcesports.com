@@ -1,6 +1,7 @@
 ---
 title: Watch CS2 VODs without spoilers
 description: Avoid CS2 spoilers in lengths, chapters, thumbnails, titles, recommendations, comments, feeds and search. A routine for full-match VODs on YouTube.
+category: Watching CS2
 order: 1
 ---
 **The short answer:** choose your match before browsing elsewhere. Follow a direct link to the full-match VOD. Avoid social feeds, search results and the organiser's short clips until you have finished watching.
@@ -59,12 +60,14 @@ Searching for a team or an event can show news headlines and video titles that c
 
 ## How PCesports keeps results hidden
 
-The home page lists the finished matches of PandaScore's top two tiers from the last {{listDays}} days that have an official full-match VOD. The list is designed to keep results hidden:
+The Watch page lists the finished matches of PandaScore's top two tiers from the last {{listDays}} days that have an official full-match VOD. The list is designed to keep results hidden:
 
-- **Its own card for each match.** A card shows the event, the stage, the date and a label. There is no YouTube thumbnail, no video length, no chapters and no video title.
-- **Hidden team names.** The teams stay hidden until you tap "Show teams". A later round's teams would tell you who won the earlier ones.
+- **Its own card for each match.** A card shows the stage and the date, under its event and its label. There is no YouTube thumbnail, no video length, no chapters and no video title.
+- **Hidden team names.** Each team stays hidden until you tap its crest, one team at a time. A later round's teams would tell you who won the earlier ones. The one exception is a match you mark watched.
 - **Labels that keep results hidden.** The site assigns the label after the match. It never reveals the winner, the score or the number of maps played. Matches with the same label are ordered by what was at stake, which is known before the match, so the order gives nothing away either.
-- **The organiser's own full-match VOD.** "Watch the VOD" opens the organiser's full-match VOD on YouTube.
+- **The organiser's own full-match VOD.** "Watch VOD" opens the organiser's full-match VOD on YouTube. When the site has also found the organiser's official highlights of the match, "Watch VOD" opens a menu with two choices: "Official highlights" and "Full match".
+- **Your watched replays.** "Mark watched" on a card shows both of its teams and adds the match to the shortlist's progress. Your browser remembers it on this device, so the card shows its teams on your next visit too, until you undo it. "Hide watched" leaves only the replays you haven't seen. Opening a VOD doesn't mark it.
+- **Saved for later.** The bookmark on a card saves its replay in your browser, on this device. Saving doesn't mark the match watched or show a team. "Saved", next to the shortlist's progress, keeps the replay after it leaves the {{listDays}}-day list, with the same hidden teams, "Mark watched" and "Watch VOD". It plays for as long as the site still links the organiser's video, up to {{savedDays}} days after the match. After that, or once the video is taken down, its card says the replay is unavailable until you remove it.
 
 After the link opens YouTube, you are on YouTube's own page. Video length, chapters, comments and suggestions are still there, so the precautions above apply.
 
@@ -72,8 +75,8 @@ For an explanation of the labels, read [How PCesports rates CS2 matches to watch
 
 ## A routine that works
 
-1. Choose your matches on the [home page](/) before you open anything else.
-2. Open each one with "Watch the VOD" and press F for full screen (YouTube's shortcut, as of November 2026), rather than clicking the control bar.
+1. Choose your matches on the [Watch page](/watch) before you open anything else.
+2. Open each one with "Watch VOD" and press F for full screen (YouTube's shortcut, as of November 2026), rather than clicking the control bar.
 3. The controls can appear when playback starts or pauses, showing the time and progress bar. Look away from the bottom of the screen until they disappear, and keep the mouse away. On a phone, tapping the video can reveal the same controls, so avoid tapping during playback.
 4. Watch the matches of an event in the order they were played.
 5. Check feeds, search and results only once you are done.

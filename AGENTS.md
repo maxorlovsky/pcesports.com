@@ -6,7 +6,7 @@ I watch?" page for CS2 matches with links to the official full-match VODs, and s
 
 Where things are: `README.md` (run, checks, deploy, the server), `docs/architecture.md` (the domains and their rules),
 `docs/feasibility/cs2-data-and-vods.md` (the data and VOD report: sources, terms, the owner's decisions),
-`docs/old-urls.md` (the old site's redirects). `experiments/` holds the report's data experiments: not part of the
+`docs/old-urls.md` (the old site's redirects). `experiments/` holds the reports' data experiments: not part of the
 site, left as they are.
 
 ## Branches
@@ -27,9 +27,8 @@ data job goes, and every rule.
 
 `npm test` (`tests/architecture.test.mjs`) enforces the rest:
 
-- From outside a domain, import only its `index.ts` (plain TypeScript), its `ui/index.ts`, or, from a page, layout or
-  `error.vue`, one of its `views/*.vue`. A domain imports another only if its `domain.json` allows it, and only a lower
-  one, and it imports no project file outside `app/domains/`.
+- Use only the domain entries in `docs/architecture.md`. A domain imports only lower domains named in `domain.json`,
+  and no project file outside `app/domains/`.
 - A domain's plain part (everything but `ui/` and `views/`) never touches Vue or Nuxt, and imports by relative path
   with the `.ts` or `.json` extension: Node runs it as it is, for the data job.
 - Project code is never auto-imported (`nuxt.config.ts`): import every component and function you use, written out.
@@ -60,6 +59,8 @@ runs the same, except nginx, on every pull request into `dev` or `master`.
 
 Build and look: `npm run generate`, then `npm run preview` serves `.output/public` as nginx would (`PORT=<port>`; pick
 a free one and stop it afterwards).
+A scratch copy (`git archive` plus a symlinked `node_modules`) runs the checks and `npm run generate` as they are, and
+they write nothing into the linked checkout (`nuxt.config.ts`); `npm run dev` there still writes the dev caches into it.
 
 ## Never
 

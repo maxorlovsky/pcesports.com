@@ -1,6 +1,7 @@
 ---
 title: How PCesports rates CS2 matches to watch
 description: How PCesports combines stakes and closeness to label finished CS2 matches, what each label means, and how the rating avoids revealing results.
+category: Watching CS2
 order: 4
 ---
 **The short answer:** each finished CS2 match in PandaScore's top two tiers gets a label if it has an official full-match VOD: {{labelMustWatch}}, {{labelWorthAWatch}} or {{labelForFans}}. The rating combines stakes and closeness. Stakes describe what the match would decide, which was known before it began. Closeness describes how close it was, which is known only afterwards. The label never reveals the winner, the score or the number of maps played.
@@ -48,7 +49,7 @@ Adding stakes and closeness gives the final rating:
 - **{{labelWorthAWatch}}:** a rating of {{worthAWatch}} or more. A good match to choose when you have an evening free.
 - **{{labelForFans}}:** a rating below {{worthAWatch}}. Mainly for viewers who closely follow the teams or the event.
 
-On the home page, matches appear in groups by label, with the highest label first. Within each group, stakes determine the order, followed by date, newest first.
+The list puts matches in order by label, highest first. Within each label, stakes determine the order, followed by date, newest first. On the Watch page, matches appear under their event, starting with the event of the first match in that list. Within each event, they keep the list's order, in groups by label.
 
 ## Why it only rates after the match
 
@@ -59,7 +60,7 @@ A label calculated after the match uses information about the result. The rating
 - **No map count.** Closeness ignores the number of maps played and whether the match used every possible map.
 - **No single reason.** Closeness takes only the strongest signal, so a label never says "it was an upset" or "it went to overtime".
 - **Ordering keeps results hidden.** Matches with the same label are ordered by stakes, which were known beforehand. A match's position reveals nothing more about its result.
-- **Hidden team names.** The teams stay hidden until you tap, because a later round's teams tell you who won the earlier ones.
+- **Hidden team names.** The teams stay hidden until you tap, or until you mark the match watched, because a later round's teams tell you who won the earlier ones.
 
 ## What it doesn't use
 
