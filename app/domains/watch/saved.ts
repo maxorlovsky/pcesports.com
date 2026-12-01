@@ -1,6 +1,6 @@
 // The replays a visitor saved for later, as the Watch page keeps them in the browser's local storage: each match by
 // PandaScore's id, with what its card showed (event, stage, day, teams), so the Saved view can still name a match whose
-// video has gone. Never a YouTube id: what plays comes from the build's current links only (`data.ts`, `replayLinks`).
+// video has gone. Never a YouTube id: what plays comes from the build's current links only (`replayLinks`).
 // Plain, so the tests read the rules in Node; `ui/useSaved.ts` does the reading and writing in the browser.
 import { KEEP_DAYS } from '../matches/index.ts';
 import type { CardEntry } from './list.ts';

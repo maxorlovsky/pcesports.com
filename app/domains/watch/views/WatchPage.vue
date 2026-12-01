@@ -25,7 +25,7 @@ usePageSeo({
 // else, and the data file never reaches the browser.
 const { data: entries } = await useAsyncData('watch-list', async (): Promise<ShownEntry[]> => {
   if (!import.meta.server) return [];
-  const { shownEntries } = await import('../data.ts');
+  const { shownEntries } = await import('../server/index.ts');
   return shownEntries(new Date());
 }, { default: () => [] });
 

@@ -46,7 +46,8 @@ put there. Code that reads them handles a build with none (a pull request's, or 
 
 | Path | What | Imports |
 |---|---|---|
-| `app/domains/<domain>/index.ts` | the domain's **plain entry**, TypeScript with no Vue or Nuxt: the app, the server, tools and tests import it | its own plain files |
+| `app/domains/<domain>/index.ts` | the domain's **plain entry**, TypeScript with no Vue or Nuxt | its own plain files |
+| `app/domains/<domain>/server/index.ts` | optional **server entry** for Node-only code such as filesystem readers | same as the plain part |
 | `app/domains/<domain>/*.ts` (and subfolders other than `ui/` and `views/`) | the domain's **plain part**: rules, data, types | by relative `.ts`/`.json` path: its own files, other domains' plain entries; Node built-ins; packages in `PLAIN_PACKAGES` (`tests/architecture/check.mjs`; none yet) |
 | `app/domains/<domain>/ui/index.ts` | the domain's **UI entry**: components and composables other domains' UI may use | its `ui/` files |
 | `app/domains/<domain>/ui/` | its components and composables | Vue, Nuxt, its plain part, other domains' entries |
@@ -54,10 +55,10 @@ put there. Code that reads them handles a build with none (a pull request's, or 
 | `app/domains/<domain>/domain.json` | `name` (its folder), `owns`, `allowedDomainDependencies` | |
 | `app/domains/<domain>/README.md` | what it owns, its entries and its invariants | |
 | `app/pages/`, `app/layouts/`, `app/app.vue`, `app/error.vue` | the shell: Nuxt's routes and layouts, each importing one domain view and holding no logic | domain views and entries, `app/assets/` |
-| `server/routes/` | prerendered files such as `sitemap.xml`, each a few lines over a domain's plain entry | domain plain entries |
+| `server/routes/` | prerendered files such as `sitemap.xml`, each a few lines over a domain | domain plain and server entries |
 | `app/assets/css/` | the global stylesheet (`nuxt.config.ts`'s `css`): the design tokens and base styles, which every domain's components read as CSS variables. It stays in the shell because no single domain owns it | other stylesheets in `app/assets/`, packages |
 | `public/` | files copied as they are | |
-| `tools/`, `tests/`, any other script | Node scripts and tests | domain plain entries |
+| `tools/`, `tests/`, any other script | Node scripts and tests | domain plain and server entries |
 
 A source file anywhere else under `app/`, `server/`, `shared/`, `layers/` or `modules/` (the folders Nuxt reads by
 itself) fails the test. A new kind of place (a Nuxt plugin, middleware, a server API) is added to the test and to this
@@ -68,20 +69,21 @@ a barrel that re-exported every view put the views and the shared code in one mo
 
 ## Rules (`tests/architecture/check.mjs`)
 
-- **public-entry:** from outside a domain, import only its `index.ts`, its `ui/index.ts`, or (the shell only) one of
-  its `views/*.vue`. Never a file behind them (code, data, a stylesheet, an image), by any path (`~/`, `~~/`, `../`)
+- **public-entry:** from outside a domain, import only the entries in the table. The shell alone renders its
+  `views/*.vue`. Never import a file behind an entry (code, data, a stylesheet, an image), by any path (`~/`, `~~/`, `../`)
   or any form (`import`, `import()`, `require()`, `new URL(…, import.meta.url)`, `<script src>`, `<style src>`, a
   template's asset URLs as Vue's compiler reads them (`<img src>`, `srcset`, `poster`), `@import`, `url()`). Every source, style, HTML and JSON file in the repository is read, but for
   dependencies, build output, the old apps and `experiments/`.
+- **server-entry:** only Node scripts, server routes and the entry's own views can import `server/index.ts`. Views
+  import it dynamically on the server (`import.meta.server`). A plain entry cannot re-export it.
 - **reach:** outside the domains, the import column above is the whole list: a domain imports no file outside
   `app/domains/` (so no tool, page or helper can carry it up the stack or bring it Vue), the app imports no Node
-  script, and Node scripts import no app code but the domains' plain entries.
+  script, and Node scripts import only the domains' plain and server entries from the app.
 - **domain-dependency:** a domain imports another only if its `domain.json` lists it in `allowedDomainDependencies`,
   and those lists never form a cycle.
 - **plain:** a domain's plain part imports only what the table allows, by relative path with its extension, and uses
   none of the names Nuxt auto-imports (`useHead`, `computed`, `defineEventHandler`) without declaring them, nor Nuxt's
-  `$fetch`, nor `import.meta` but for the fields Node has (`url`, `dirname`, `filename`, `resolve`). The server, tools
-  and tests import plain entries only.
+  `$fetch`, nor `import.meta` but for the fields Node has (`url`, `dirname`, `filename`, `resolve`).
 - **own-entry:** a domain never imports its own `index.ts` or `ui/index.ts`; it imports the file itself.
 - **resolve:** every import names a file, a Node built-in, a package in `package.json`, or (app code only) one of
   Nuxt's `#app`, `#imports`, `#components`. No absolute paths, no `import.meta.glob`, no `<template src>` (a

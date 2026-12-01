@@ -40,6 +40,7 @@ export function areaOf(path) {
   if (domain) {
     const [, name, rest] = domain;
     if (rest === 'index.ts') return { kind: 'domain', domain: name, part: 'entry' };
+    if (rest === 'server/index.ts') return { kind: 'domain', domain: name, part: 'server-entry' };
     if (rest === 'ui/index.ts') return { kind: 'domain', domain: name, part: 'ui-entry' };
     if (/^views\/[^/]+\.vue$/.test(rest)) return { kind: 'domain', domain: name, part: 'view' };
     if (rest.startsWith('views/')) return { kind: 'domain', domain: name, part: 'misplaced' };
@@ -72,7 +73,7 @@ const REACH = {
 };
 
 const isUiPart = (area) => area.kind === 'domain' && ['ui-entry', 'ui', 'view'].includes(area.part);
-const isPlainPart = (area) => area.kind === 'domain' && ['entry', 'plain'].includes(area.part);
+const isPlainPart = (area) => area.kind === 'domain' && ['entry', 'server-entry', 'plain'].includes(area.part);
 
 /** A single-file component's blocks, as Vue's own parser reads them (an attribute holding `>`, a block in a comment). */
 function sfcOf(path, text) {
@@ -135,12 +136,12 @@ const packageName = (spec) => spec.split('/').slice(0, spec.startsWith('@') ? 2 
  *  the asset URLs of its template, and `@import` and `url()` in its styles. A `<template src>` is opaque. A `require` or `createRequire` passed around is opaque. */
 function importsOf(path, text, files) {
   const found = [];
-  const add = (spec) => found.push({ spec, target: resolve(path, spec, files) });
+  const add = (spec, dynamic = false) => found.push({ spec, target: resolve(path, spec, files), dynamic });
   const opaque = (why) => found.push({ spec: why, target: 'opaque', opaque: why });
   const literalCall = (node, isCallee) => {
     if (!isCallee) return false;
     const [first] = node.arguments;
-    if (first && ts.isStringLiteralLike(first)) add(first.text);
+    if (first && ts.isStringLiteralLike(first)) add(first.text, node.expression.kind === ts.SyntaxKind.ImportKeyword);
     else opaque(`a computed ${node.expression.getText()}() path`);
     return true;
   };
@@ -414,6 +415,14 @@ export function checkArchitecture(files, generated) {
         violations.push({ rule: 'reach', file: path, detail: `imports ${spec}: ${area.kind} code imports no ${to.kind} file (docs/architecture.md, "Where code goes")` });
       }
       if (to.kind !== 'domain') continue;
+
+      if (to.part === 'server-entry') {
+        const ownView = area.domain === to.domain && area.part === 'view';
+        if (area.kind !== 'node' && area.kind !== 'server' && !(ownView && imp.dynamic)) {
+          violations.push({ rule: 'server-entry', file: path, detail: `imports ${spec}: use this entry in Node, a server route, or a server-only dynamic import from its own view` });
+        }
+        continue;
+      }
 
       if (area.kind === 'domain' && area.domain === to.domain) {
         if (to.part === 'entry' || to.part === 'ui-entry') {

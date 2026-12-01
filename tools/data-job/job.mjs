@@ -10,7 +10,8 @@ import {
   linkVods, missingVods, pruneUploads, unmatchedHighlights, unmatchedUploads, VODS_DATA, youtubeClient,
 } from '../../app/domains/vods/index.ts';
 import { RECAP_DATA, refreshDue, refreshRecaps } from '../../app/domains/recaps/index.ts';
-import { LABELS, LIST_DAYS, RESULTS_DAYS, WATCH_DATA, inList, mergeResults, watchEntries } from '../../app/domains/watch/index.ts';
+import { LABELS, LIST_DAYS, RESULTS_DAYS, inList, mergeResults, watchEntries } from '../../app/domains/watch/index.ts';
+import { WATCH_DATA } from '../../app/domains/watch/server/index.ts';
 import { fetchData, forgetData, publishData, pruneData, readData } from './data-branch.mjs';
 
 const HOUR = 3600 * 1000;
@@ -271,7 +272,9 @@ export async function runJob({ cwd, stateDir, now = new Date(), secrets, fetch =
 
   let recaps = state.recapArchive ?? stored.recaps;
   let notices = state.recapNotices ?? stored.notices;
-  const recapRetryDue = !state.recapFailedAt || now.getTime() - Date.parse(state.recapFailedAt) >= RECAP_RETRY_HOURS * HOUR;
+  const lastRecapFailure = Date.parse(state.recapFailedAt);
+  const recapFailureKnown = Number.isFinite(lastRecapFailure);
+  const recapRetryDue = !recapFailureKnown || now.getTime() - lastRecapFailure >= RECAP_RETRY_HOURS * HOUR;
   if (recapRefresh && recapRetryDue && refreshDue(state.recapCheckedAt, now)) {
     try {
       const refreshed = await recapRefresh(stateDir, secrets.pandascore, now, recaps, fetch);
@@ -284,7 +287,7 @@ export async function runJob({ cwd, stateDir, now = new Date(), secrets, fetch =
       state.recapCheckedAt = now.toISOString();
       delete state.recapFailedAt;
     } catch (error) {
-      if (!state.recapFailedAt) errors.push(`VRS recaps: ${error.message}`);
+      if (!recapFailureKnown) errors.push(`VRS recaps: ${error.message}`);
       state.recapFailedAt = now.toISOString();
     }
   }

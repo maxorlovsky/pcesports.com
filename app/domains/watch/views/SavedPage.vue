@@ -22,7 +22,7 @@ usePageSeo({
 // the page carries the current links of every match the data keeps, and the browser picks the saved ones.
 const { data: links } = await useAsyncData('saved-links', async (): Promise<ReplayLinks[]> => {
   if (!import.meta.server) return [];
-  const { replayLinks } = await import('../data.ts');
+  const { replayLinks } = await import('../server/index.ts');
   return replayLinks(new Date());
 }, { default: () => [] });
 

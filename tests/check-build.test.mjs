@@ -96,7 +96,7 @@ const card = (first = 'M MOUZ', second = 'NV Natus Vincere', open = '') => '<ol>
   + '<a aria-label="Watch VOD: IEM Beijing 2026, Playoffs · Semifinal 1, on YouTube" href="https://www.youtube.com/watch?v=v7">Watch VOD ↗</a></li></ol>';
 const listedPage = (body, cards = card()) => page({
   path: '/watch',
-  body: `<h1>What should I watch?</h1><h2>IEM Beijing 2026</h2><p>1 Nov–2 Nov 2026</p><h3>Must watch · official full-match replays</h3>${cards}${body}`,
+  body: `<h1>What should I watch?</h1><h2>IEM Beijing 2026</h2><p>1 Nov - 2 Nov 2026</p><h3>Must watch · official full-match replays</h3>${cards}${body}`,
 }).replace('</head>', '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"></head>');
 
 // A bundle's own code: the router's score field, digits around a minus, `.map(` with a number, and the page's strings
@@ -105,7 +105,7 @@ const BUNDLE = 'return{re:o,score:r};const n=e.length-2-1;t.map(e=>e*3);x(`How i
 test('a build that lists a match without its result passes, years, sizes and the router\'s own score field and all', () => {
   // A time and a decimal around the score's digits are neither a score nor a spoiler. A loser named as one is no
   // spoiler either, on a page that may name the teams (the Watch page may not, before the tap).
-  const index = listedPage('<p>Kick-off 10:2-1 slot, 1.2-1 odds, 2-1:30 runtime</p><p>© 2014-2026</p><p>3125 fans</p><p>The result: a list of matches.</p><svg><path d="M3 0-3 4 2-1z"/></svg>'
+  const index = listedPage('<p>Kick-off 10:2-1 slot, 1.2-1 odds, 2-1:30 runtime</p><p>© 2014-2026</p><p>30 Dec 2026 - 2 Jan 2027</p><p>3125 fans</p><p>The result: a list of matches.</p><svg><path d="M3 0-3 4 2-1z"/></svg>'
     + '<script>window.__NUXT__={};window.__NUXT__.config={public:{},app:{baseURL:"/"}}</script>');
   const privacy = page({ path: '/privacy', body: '<h2>What we collect</h2><p>Natus Vincere won their quarterfinal; winners of the week: none</p>' });
   // Map lengths that are also the event's year and the Open Graph image's width
@@ -311,13 +311,14 @@ const numberedRecap = (name, previewName, leaked = '') => {
   }, { matches: [], entries: [], recaps: [recap] });
 };
 
-test('a recap can show an event number in the title, heading, summary and metadata', () => {
-  assert.deepEqual(numberedRecap('FISSURE PLAYGROUND #2 2026', 'FISSURE PLAYGROUND #2 2026'), []);
-});
-
-test('a recap can show points in the full and shortened versions of an event name', () => {
-  assert.deepEqual(numberedRecap('IEM A & B 81 points Major 2026', 'A &amp; B 81 points Major'), []);
-});
+for (const [name, preview] of [
+  ['FISSURE PLAYGROUND #2 2026', 'FISSURE PLAYGROUND #2 2026'],
+  ['IEM A & B 81 points Major 2026', 'A &amp; B 81 points Major'],
+]) {
+  test(`a recap can show ${name} in the title, heading, summary and metadata`, () => {
+    assert.deepEqual(numberedRecap(name, preview), []);
+  });
+}
 
 for (const leak of ['<p>Rank #2</p>', '<div aria-label="+81 points"></div>']) {
   test(`a numbered recap still rejects a leaked figure in ${leak}`, () => {

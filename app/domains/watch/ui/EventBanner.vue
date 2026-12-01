@@ -4,7 +4,7 @@ defineProps<{
   title: string;
   /** Its id, for the section the banner heads. */
   titleId: string;
-  /** The listed matches' days, already written out ("2 Nov–8 Nov 2026"). */
+  /** The listed matches' days, already written out ("2 Nov - 8 Nov 2026"). */
   dates?: string;
   /** The event's banner art (`bannerOf`), or null for the page's own. */
   art?: string | null;
