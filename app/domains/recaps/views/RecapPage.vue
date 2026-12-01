@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { usePageSeo } from '../../site/ui/index.ts';
 import { crestOf, initialsOf } from '../../watch/index.ts';
-import { availability, recapPath, REPOSITORY } from '../compare.ts';
+import { availability, recapEventName, recapPath, REPOSITORY } from '../compare.ts';
 const id = Number(useRoute().params.id);
 const { data: recap } = await useAsyncData(`vrs-${id}`, async () => {
   if (!import.meta.server) return null;
@@ -14,7 +14,7 @@ const earlier = date(recap.value.earlier, recap.value.earlier.slice(0, 4) !== re
 const later = date(recap.value.later, true);
 const rows = recap.value.rows.map((row) => ({ ...row, crest: crestOf(row.team) }));
 const title = `${recap.value.event.name} VRS recap`;
-const eventName = recap.value.event.name.match(/^IEM (.+ Major) \d{4}$/)?.[1] ?? recap.value.event.name;
+const eventName = recapEventName(recap.value.event.name);
 const description = rows.length ? `Global VRS change of ${eventName} teams between Valve's ${earlier} and ${later} releases.` : availability[recap.value.unavailable ?? 'missing'];
 usePageSeo({ title, description, path: recapPath(id) });
 </script>

@@ -14,9 +14,9 @@ export async function refreshRecaps(dir: string, token: string, now: Date, previ
   const notices: Notice[] = [];
   for (const event of finishedEvents(items, now, notices)) events.set(event.id, event);
   const repo = join(dir, 'vrs.git');
-  if (!existsSync(repo)) execFileSync('git', ['init', '--bare', '--quiet', repo]);
-  execFileSync('git', ['-C', repo, 'fetch', '--quiet', '--no-tags', source, '+HEAD:refs/heads/releases'], { timeout: 120_000 });
-  execFileSync('git', ['-C', repo, 'symbolic-ref', 'HEAD', 'refs/heads/releases']);
+  if (!existsSync(repo)) execFileSync('git', ['init', '--bare', '--quiet', repo], { stdio: 'pipe' });
+  execFileSync('git', ['-C', repo, 'fetch', '--quiet', '--no-tags', source, '+HEAD:refs/heads/releases'], { stdio: 'pipe', timeout: 120_000 });
+  execFileSync('git', ['-C', repo, 'symbolic-ref', 'HEAD', 'refs/heads/releases'], { stdio: 'pipe' });
   const releases = invitationReleases(repo, '2026-04-01');
   const recaps: Recap[] = [];
   const unresolved: string[] = [];

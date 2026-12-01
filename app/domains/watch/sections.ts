@@ -43,7 +43,7 @@ const YEAR = new Intl.DateTimeFormat('en-GB', { year: 'numeric', timeZone: 'UTC'
 const at = (day: string) => new Date(`${day}T00:00:00Z`);
 
 /**
- * "2 Nov 2026", "2 Nov–8 Nov 2026", "30 Dec 2026–2 Jan 2027". The month is written on both days: "1–2 Nov" would
+ * "2 Nov 2026", "2 Nov - 8 Nov 2026", "30 Dec 2026 - 2 Jan 2027". Both days name the month: "1 - 2 Nov" would
  * read as a score, and the build check (tools/check-build.mjs) would stop it.
  */
 export function dayRange(from: string, to: string): string {
@@ -51,5 +51,5 @@ export function dayRange(from: string, to: string): string {
   const year = YEAR.format(end);
   if (from === to) return `${DAY_MONTH.format(end)} ${year}`;
   const startYear = YEAR.format(start) === year ? '' : ` ${YEAR.format(start)}`;
-  return `${DAY_MONTH.format(start)}${startYear}–${DAY_MONTH.format(end)} ${year}`;
+  return `${DAY_MONTH.format(start)}${startYear} - ${DAY_MONTH.format(end)} ${year}`;
 }

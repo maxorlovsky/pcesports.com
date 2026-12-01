@@ -3,14 +3,14 @@
 // nothing.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { MATCHES_DATA, startOf } from '../matches/index.ts';
-import type { Match } from '../matches/index.ts';
-import { VODS_DATA } from '../vods/index.ts';
-import type { HighlightLink, VodLink } from '../vods/index.ts';
-import { recentEntries } from './list.ts';
-import type { ShownEntry, WatchData } from './list.ts';
-import { SAVED_DAYS } from './saved.ts';
-import type { ReplayLinks } from './saved.ts';
+import { MATCHES_DATA, startOf } from '../../matches/index.ts';
+import type { Match } from '../../matches/index.ts';
+import { VODS_DATA } from '../../vods/index.ts';
+import type { HighlightLink, VodLink } from '../../vods/index.ts';
+import { recentEntries } from '../list.ts';
+import type { ShownEntry, WatchData } from '../list.ts';
+import { SAVED_DAYS } from '../saved.ts';
+import type { ReplayLinks } from '../saved.ts';
 
 const DAY = 24 * 3600 * 1000;
 

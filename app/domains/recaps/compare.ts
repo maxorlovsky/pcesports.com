@@ -55,6 +55,7 @@ export interface Recap {
 }
 export const REPOSITORY = 'https://github.com/ValveSoftware/counter-strike_regional_standings';
 export const recapPath = (id: number) => `/recaps/${id}`;
+export const recapEventName = (name: string) => name.match(/^IEM (.+ Major) \d{4}$/)?.[1] ?? name;
 type Alias = { name: string, player: string };
 const aliases: Record<string, string | Alias> = ALIASES;
 

@@ -107,8 +107,9 @@ Each run:
    off longer than the 3 days each run reads catches up on the stretch it missed; until such a read succeeds the list
    keeps its entries. A stored match from before the record kept map lengths takes them from that year's read;
 6. once a day reads tracked events from PandaScore and fetches Valve's invitation releases into `vrs.git` in the state
-   folder. From the Cologne Major 2026 onward, Watch lists recent availability notices and links the newest comparison.
-   Each archived event keeps its page in the sitemap. See `app/domains/recaps/README.md` for the publication rules;
+   folder. After a failure it retries every three hours and reports the first error in each streak. Watch lists recent
+   availability notices and links the newest comparison since the Cologne Major 2026. Each archived event keeps its
+   page in the sitemap. See `app/domains/recaps/README.md` for the publication rules;
 7. publishes the data branch if the data changed and the last publish is 30 minutes old or more, then starts the deploy
    (`gh workflow run ci.yml --ref master`);
 8. writes `report.md`, `state.json` and a line in `job.log` in its state folder, `~/.local/state/pcesports-data-job/`.
@@ -133,9 +134,10 @@ build without it.
 match, YouTube's video and channel ids (of its full match, and of its highlights where linked), and the Watch page's
 list (`watch.json`: what the page shows, with the video ids and no result), and `recaps.json` (event participants,
 selected ranks and changes, and links to the two Valve releases). The job's state directory holds the bare Valve
-repository, `vrs.git`. In `state.json` it keeps the last comparison archive (`recapArchive`), availability notices (`recapNotices`),
-daily check time (`recapCheckedAt`) and unresolved participants for the report, plus each upload's title, publish time and length, kept 14 days after
-they were last read, when each linked video was last refreshed, and a year of tier s and a results for the team
+repository, `vrs.git`. In `state.json` it keeps the comparison archive (`recapArchive`), notices (`recapNotices`), last
+success (`recapCheckedAt`), latest failure in an active streak (`recapFailedAt`), and unresolved participants for the report.
+It also keeps each upload's title, publish time and length for 14 days after it was last read, the last refresh of
+each linked video, and a year of tier s and a results for the team
 ratings. `report.md` gives the list's count per label, and lists the finished matches with no VOD 12 hours after their
 start, the full-length uploads no match links, the highlights no match links and the matches whose highlights had
 two candidates (so none was linked), the dropped links, the tier-1 leagues left out, and every link, for hand checks.

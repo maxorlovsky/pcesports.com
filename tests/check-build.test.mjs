@@ -96,7 +96,7 @@ const card = (first = 'M MOUZ', second = 'NV Natus Vincere', open = '') => '<ol>
   + '<a aria-label="Watch VOD: IEM Beijing 2026, Playoffs · Semifinal 1, on YouTube" href="https://www.youtube.com/watch?v=v7">Watch VOD ↗</a></li></ol>';
 const listedPage = (body, cards = card()) => page({
   path: '/watch',
-  body: `<h1>What should I watch?</h1><h2>IEM Beijing 2026</h2><p>1 Nov–2 Nov 2026</p><h3>Must watch · official full-match replays</h3>${cards}${body}`,
+  body: `<h1>What should I watch?</h1><h2>IEM Beijing 2026</h2><p>1 Nov - 2 Nov 2026</p><h3>Must watch · official full-match replays</h3>${cards}${body}`,
 }).replace('</head>', '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"></head>');
 
 // A bundle's own code: the router's score field, digits around a minus, `.map(` with a number, and the page's strings
@@ -105,7 +105,7 @@ const BUNDLE = 'return{re:o,score:r};const n=e.length-2-1;t.map(e=>e*3);x(`How i
 test('a build that lists a match without its result passes, years, sizes and the router\'s own score field and all', () => {
   // A time and a decimal around the score's digits are neither a score nor a spoiler. A loser named as one is no
   // spoiler either, on a page that may name the teams (the Watch page may not, before the tap).
-  const index = listedPage('<p>Kick-off 10:2-1 slot, 1.2-1 odds, 2-1:30 runtime</p><p>© 2014-2026</p><p>3125 fans</p><p>The result: a list of matches.</p><svg><path d="M3 0-3 4 2-1z"/></svg>'
+  const index = listedPage('<p>Kick-off 10:2-1 slot, 1.2-1 odds, 2-1:30 runtime</p><p>© 2014-2026</p><p>30 Dec 2026 - 2 Jan 2027</p><p>3125 fans</p><p>The result: a list of matches.</p><svg><path d="M3 0-3 4 2-1z"/></svg>'
     + '<script>window.__NUXT__={};window.__NUXT__.config={public:{},app:{baseURL:"/"}}</script>');
   const privacy = page({ path: '/privacy', body: '<h2>What we collect</h2><p>Natus Vincere won their quarterfinal; winners of the week: none</p>' });
   // Map lengths that are also the event's year and the Open Graph image's width
@@ -285,7 +285,7 @@ test('a card offering both cuts is read by either link: its official highlights 
 });
 
 test('the generated recap page is checked for a team name outside its disclosure', () => {
-  const recap = { event: { id: 12, teams: ['FURIA'] }, rows: [{ movement: '#11 -> #5, +81 points' }] };
+  const recap = { event: { id: 12, name: 'Cologne Major', teams: ['FURIA'] }, rows: [{ movement: '#11 -> #5, +81 points' }] };
   const body = '<details class="recap-disclosure" data-nosnippet><summary>Show</summary>FURIA</details>';
   const problems = build({ 'recaps/12.html': page({ path: '/recaps/12', body: body + '<p>FURIA</p>' }) }, { matches: [], entries: [], recaps: [recap] });
   assert.ok(problems.includes('recaps/12.html: names FURIA outside the closed recap'));
@@ -294,6 +294,39 @@ test('the generated recap page is checked for a team name outside its disclosure
   assert.ok(problems.includes('recaps/12.html: "Valve Regional Standings (event data: HLTV.org)" is not in its HTML'));
   assert.ok(problems.includes('recaps/12.html: "Global VRS change of" is not in its HTML'));
 });
+
+const numberedRecap = (name, previewName, leaked = '') => {
+  const path = '/recaps/12';
+  const recap = { event: { id: 12, name, teams: ['FURIA'] }, rows: [{ movement: '#2 -> #5, +81 points' }] };
+  const title = `${name.replaceAll('&', '&amp;')} VRS recap`;
+  const description = `Global VRS change of ${previewName} teams`;
+  const body = `<h1>${title}</h1><p>${description}</p>`
+    + `<details class="recap-disclosure" data-nosnippet><summary>Show results of ${previewName}</summary>FURIA #2 -&gt; #5, +81 points</details>`
+    + '<p>Valve Regional Standings (event data: HLTV.org)</p>' + leaked;
+  const watch = page({ path: '/watch', body: `<h2>What should I watch?</h2><a href="${path}">Recap</a>` });
+  const sitemap = ['/watch', '/privacy', ...GUIDE_PAGES.map((guide) => guide.path), path].map((p) => `<url><loc>${SITE}${p}</loc></url>`).join('');
+  return build({
+    'index.html': watch, 'watch.html': watch, 'sitemap.xml': `<urlset>${sitemap}</urlset>`,
+    'recaps/12.html': page({ title, path, body }).replaceAll('About it', description),
+  }, { matches: [], entries: [], recaps: [recap] });
+};
+
+for (const [name, preview] of [
+  ['FISSURE PLAYGROUND #2 2026', 'FISSURE PLAYGROUND #2 2026'],
+  ['IEM A & B 81 points Major 2026', 'A &amp; B 81 points Major'],
+]) {
+  test(`a recap can show ${name} in the title, heading, summary and metadata`, () => {
+    assert.deepEqual(numberedRecap(name, preview), []);
+  });
+}
+
+for (const leak of ['<p>Rank #2</p>', '<div aria-label="+81 points"></div>']) {
+  test(`a numbered recap still rejects a leaked figure in ${leak}`, () => {
+    assert.deepEqual(numberedRecap('IEM Series #2 81 points Major 2026', 'Series #2 81 points Major', leak), [
+      'recaps/12.html: a Valve rank or point figure is outside the closed recap',
+    ]);
+  });
+}
 
 test('Watch renders each event with its availability inside a closed disclosure', () => {
   const notices = [{ id: 12, name: 'Cologne', reason: 'open' }];

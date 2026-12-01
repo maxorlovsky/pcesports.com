@@ -4,7 +4,7 @@
 Watch page that shows it (at `/watch`, and at `/` under the same canonical address). Depends on `site` (the page's SEO),
 `matches` (the matches and their results) and `vods` (each match's official VOD, and its official highlights).
 
-- `index.ts` (plain TypeScript, for the data job and the tests):
+- `index.ts` (plain TypeScript, shared by the app and the data job):
   - `toResult`, `mergeResults`, `replay`, `winChance`, `RESULTS_DAYS`: team strength, an Elo rating replayed over the
     last year of PandaScore's tier s and a results of every league (K 32, x1.25 for a best-of-five, x0.75 for a
     best-of-one; each team starts at 1500).
@@ -12,15 +12,16 @@ Watch page that shows it (at `/watch`, and at `/` under the same canonical addre
     rating.
   - `watchEntries`, `strengthScale`, `recentEntries`, `inList`, `SCALE_DAYS`: the list, in order; `LIST_DAYS` and
     `LABELS` (`page.ts`, which the page imports too).
-  - `shownEntries`, `WATCH_DATA`: what the Watch page reads at build time (`data.ts`).
   - `parseWatched`, `markWatched`, `watchedCount`, `WATCHED_LIMIT` (`watched.ts`): the visitor's watched replays, as
     the page keeps them in the browser (see "Watched replays").
-  - `parseSaved`, `markSaved`, `savedOf`, `savedCards`, `SAVED_KEY`, `SAVED_LIMIT`, `SAVED_DAYS` (`saved.ts`) and
-    `replayLinks` (`data.ts`): the visitor's saved replays and what the Saved view plays (see "Saved replays").
+  - `parseSaved`, `markSaved`, `savedOf`, `savedCards`, `SAVED_KEY`, `SAVED_LIMIT`, `SAVED_DAYS` (`saved.ts`):
+    the visitor's saved replays (see "Saved replays").
   - `eventSections`, `dayRange` (`sections.ts`): the page's layout, one section per event; `crestOf`, `bannerOf`,
     `initialsOf`, `ART_REGISTRY`, `ART_DIR` (`art.ts`): the artwork it may show (see "Artwork").
   - the types `Result`, `BeforeMatch`, `ClosenessInput`, `Rated`, `StrengthScale`, `WatchEntry`,
     `WatchData`, `ShownEntry`, `CardEntry`, `SavedReplay`, `ReplayLinks`, `Label`.
+- `server/index.ts`: `WATCH_DATA` names the file the job writes. The Watch and Saved views load the filesystem
+  readers `shownEntries` and `replayLinks` inside `import.meta.server`.
 - `views/WatchPage.vue` (`app/pages/watch/index.vue` and `app/pages/index.vue`): the list of the last `LIST_DAYS` (7)
   days, one section per event under its banner (`ui/EventBanner.vue`), the event of the list's first match first, and in
   each event its labels best first, each match in the list's order. A match is a head-to-head card (`ui/MatchCard.vue`):

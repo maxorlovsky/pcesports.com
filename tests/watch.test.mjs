@@ -8,9 +8,10 @@ import { test } from 'node:test';
 import { KEEP_DAYS, MATCHES_DATA, toMatch } from '../app/domains/matches/index.ts';
 import { VODS_DATA } from '../app/domains/vods/index.ts';
 import {
-  ART_DIR, ART_REGISTRY, LABELS, LIST_DAYS, RESULTS_DAYS, WATCHED_LIMIT, WATCH_DATA, bannerOf, closeness, crestOf, dayRange, eventSections, initialsOf, eventPoints, labelOf, mergeResults, rate, recentEntries, replay, shownEntries, stagePoints,
-  markWatched, parseWatched, toResult, watchEntries, watchedCount, SAVED_LIMIT, markSaved, parseSaved, replayLinks, savedCards, savedOf,
+  ART_DIR, ART_REGISTRY, LABELS, LIST_DAYS, RESULTS_DAYS, WATCHED_LIMIT, bannerOf, closeness, crestOf, dayRange, eventSections, initialsOf, eventPoints, labelOf, mergeResults, rate, recentEntries, replay, stagePoints,
+  markWatched, parseWatched, toResult, watchEntries, watchedCount, SAVED_LIMIT, markSaved, parseSaved, savedCards, savedOf,
 } from '../app/domains/watch/index.ts';
+import { WATCH_DATA, replayLinks, shownEntries } from '../app/domains/watch/server/index.ts';
 import { rawMatch } from './fixtures/cs2.mjs';
 
 const DAY = 24 * 3600e3;
@@ -275,9 +276,9 @@ test('the page: one section per event, the event of the list\'s first match firs
 
 test('an event\'s days name the month on both sides: "1-2 Nov" would read as a score', () => {
   assert.equal(dayRange('2026-11-02', '2026-11-02'), '2 Nov 2026');
-  assert.equal(dayRange('2026-11-01', '2026-11-02'), '1 Nov–2 Nov 2026');
-  assert.equal(dayRange('2026-11-28', '2026-12-03'), '28 Nov–3 Dec 2026');
-  assert.equal(dayRange('2026-12-30', '2027-01-02'), '30 Dec 2026–2 Jan 2027');
+  assert.equal(dayRange('2026-11-01', '2026-11-02'), '1 Nov - 2 Nov 2026');
+  assert.equal(dayRange('2026-11-28', '2026-12-03'), '28 Nov - 3 Dec 2026');
+  assert.equal(dayRange('2026-12-30', '2027-01-02'), '30 Dec 2026 - 2 Jan 2027');
 });
 
 test('a crest or banner shows only from the registered art, by any of its names; anything else falls back to initials and the page\'s own art', () => {

@@ -3,7 +3,7 @@ import { posix } from 'node:path';
 import { type Release, type Standing } from './compare.ts';
 
 export function invitationReleases(repo: string, since: string): Release[] {
-  const git = (...args: string[]) => execFileSync('git', ['-C', repo, ...args], { encoding: 'utf8', maxBuffer: 128 * 1024 * 1024 });
+  const git = (...args: string[]) => execFileSync('git', ['-C', repo, ...args], { stdio: 'pipe', encoding: 'utf8', maxBuffer: 128 * 1024 * 1024 });
   const paths = git('ls-tree', '-r', '--name-only', 'HEAD', 'invitation').trim().split('\n');
   const present = new Set(paths);
   const cells = (md: string) => md.split('\n').filter((line) => /^\|\s*\d+\s*\|/.test(line)).map((line) => line.split('|').slice(1, -1).map((c) => c.trim()));
@@ -19,7 +19,7 @@ export function invitationReleases(repo: string, since: string): Release[] {
       return { rank: Number(c[0]), points: Number(c[1]), name: c[2]!, players: c[3]!.toLowerCase().split(',').map((s) => s.trim()), path: path.startsWith(details + '/') && present.has(path) ? path : '', matches: [] };
     });
     const linked = teams.filter((t) => t.path);
-    const out = execFileSync('git', ['-C', repo, 'cat-file', '--batch'], { input: linked.map((t) => `HEAD:${t.path}\n`).join(''), maxBuffer: 128 * 1024 * 1024 });
+    const out = execFileSync('git', ['-C', repo, 'cat-file', '--batch'], { stdio: 'pipe', input: linked.map((t) => `HEAD:${t.path}\n`).join(''), maxBuffer: 128 * 1024 * 1024 });
     let offset = 0;
     let newest = '';
     for (const team of linked) {
