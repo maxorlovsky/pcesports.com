@@ -748,6 +748,51 @@ test('pull.mjs builds without data when origin has no data branch yet, and stops
   assert.equal(existsSync(join(clone, VODS_FILE)), false, 'the last data is gone, so no build ships it');
 });
 
+test('recap failures preserve published data, retry every three hours and report once per streak', async () => {
+  const { clone, origin, state } = scratch('recap-backoff');
+  const data = world();
+  const recaps = [{ event: { id: 1, name: 'IEM Test' }, rows: [] }];
+  const notices = [{ id: 2, name: 'Another event', reason: 'open' }];
+  const attempts = [];
+  let fails = false;
+  const options = {
+    cwd: clone, stateDir: state, secrets: SECRETS, fetch: fakeApis(data).fetch, push: true, deploy: async () => {},
+    recapRefresh: async (_dir, _token, now) => {
+      attempts.push(now.toISOString());
+      if (fails) throw new Error('test outage');
+      return { recaps, notices, requests: 1, unresolved: [] };
+    },
+  };
+  const run = (hours) => runJob({ ...options, now: later(hours) });
+  const stored = () => JSON.parse(readFileSync(join(state, 'state.json'), 'utf8'));
+  await run(6);
+  fails = true;
+  assert.deepEqual((await run(30)).errors, ['VRS recaps: test outage']);
+  assert.equal(stored().recapCheckedAt, later(6).toISOString());
+  assert.equal(stored().recapFailedAt, later(30).toISOString());
+
+  data.matches[1] = rawMatch({ id: 2, start: later(5).toISOString(), teams: ['mouz', 'vitality'] });
+  const skipped = await run(30.25);
+  assert.deepEqual(skipped.errors, []);
+  assert.equal(skipped.published.status, 'pushed');
+  assert.equal(dataFile(origin, MATCHES_FILE).matches[1].status, 'finished');
+  assert.deepEqual(dataFile(origin, RECAP_DATA), { recaps, notices });
+  assert.deepEqual((await run(32.75)).errors, []);
+  assert.deepEqual(attempts, [later(6), later(30)].map((t) => t.toISOString()));
+
+  assert.deepEqual((await run(33)).errors, []);
+  assert.equal(stored().recapFailedAt, later(33).toISOString());
+  fails = false;
+  assert.deepEqual((await run(35.75)).errors, []);
+  assert.deepEqual(attempts, [later(6), later(30), later(33)].map((t) => t.toISOString()));
+  assert.deepEqual((await run(36)).errors, []);
+  assert.equal(stored().recapFailedAt, undefined);
+  assert.equal(stored().recapCheckedAt, later(36).toISOString());
+  fails = true;
+  assert.deepEqual((await run(59.75)).errors, []);
+  assert.deepEqual((await run(60)).errors, ['VRS recaps: test outage']);
+});
+
 test('daily VRS publication keeps the settled comparison until a corrected file settles', async () => {
   const { clone, origin, state } = scratch('recap-site');
   const { clone: valve } = scratch('recap-source');

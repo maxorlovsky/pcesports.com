@@ -28,6 +28,7 @@ const POLL_OVERLAP_HOURS = 1;
  * days, so a channel added to the whitelist pairs its videos with every match the page still lists.
  */
 const FIRST_POLL_HOURS = Math.max(PUBLISH_WINDOW_HOURS + 24, LIST_DAYS * 24);
+const RECAP_RETRY_HOURS = 3;
 const LOG_LINES = 5000;
 
 export const MATCHES_FILE = MATCHES_DATA;
@@ -270,7 +271,8 @@ export async function runJob({ cwd, stateDir, now = new Date(), secrets, fetch =
 
   let recaps = state.recapArchive ?? stored.recaps;
   let notices = state.recapNotices ?? stored.notices;
-  if (recapRefresh && refreshDue(state.recapCheckedAt, now)) {
+  const recapRetryDue = !state.recapFailedAt || now.getTime() - Date.parse(state.recapFailedAt) >= RECAP_RETRY_HOURS * HOUR;
+  if (recapRefresh && recapRetryDue && refreshDue(state.recapCheckedAt, now)) {
     try {
       const refreshed = await recapRefresh(stateDir, secrets.pandascore, now, recaps, fetch);
       recaps = refreshed.recaps;
@@ -280,8 +282,10 @@ export async function runJob({ cwd, stateDir, now = new Date(), secrets, fetch =
       state.recapNotices = notices;
       state.recapArchive = recaps;
       state.recapCheckedAt = now.toISOString();
+      delete state.recapFailedAt;
     } catch (error) {
-      errors.push(`VRS recaps: ${error.message}`);
+      if (!state.recapFailedAt) errors.push(`VRS recaps: ${error.message}`);
+      state.recapFailedAt = now.toISOString();
     }
   }
   if (recaps.length || notices.length) files.set(RECAP_DATA, json({ recaps, notices }));

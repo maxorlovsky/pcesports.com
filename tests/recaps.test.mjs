@@ -71,7 +71,7 @@ test('two shared players or equally close predecessors do not establish movement
 });
 
 test('a Valve alias in the recap preview is a spoiler', () => {
-  const recap = { event: { teams: ['Team Falcons'] } };
+  const recap = { event: { name: 'Cologne Major', teams: ['Team Falcons'] } };
   const html = '<details class="recap-disclosure"><summary>Results</summary>Team Falcons</details>';
   assert.match(revealProblems('<meta content="Falcons">' + html, [], undefined, recap).join(), /Falcons/);
 });

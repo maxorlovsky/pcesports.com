@@ -12,7 +12,7 @@ import { pathToFileURL } from 'node:url';
 import { tokenizer } from 'acorn';
 import { decodeHTML } from 'entities';
 import { loadGuides, textOf } from '../app/domains/guides/index.ts';
-import { availability, loadArchive, recapPath, valveName } from '../app/domains/recaps/index.ts';
+import { availability, loadArchive, recapEventName, recapPath, valveName } from '../app/domains/recaps/index.ts';
 import { crestOf } from '../app/domains/watch/index.ts';
 import { MATCHES_FILE, VODS_FILE, WATCH_FILE } from './data-job/job.mjs';
 
@@ -129,7 +129,10 @@ export function revealProblems(html, entries, crests = listedCrests(entries), re
     // A numeric hex theme color is browser chrome, not a displayed rank.
     const markup = shown.replace(/<meta\b[^>]*\bname=["']theme-color["'][^>]*>/gi, ' ');
     const preview = decodeHTML(markup.replace(/<[^>]+>/g, ' ') + ' ' + [...markup.matchAll(TEXT_ATTRIBUTES)].map((m) => m[3]).join(' '));
-    if (/#\s*\d+\b|[+-]?\d+\s+points?\b/i.test(preview)) problems.push('a Valve rank or point figure is outside the closed recap');
+    const name = recap.event.name;
+    const eventNames = [name, recapEventName(name)].map(escapeRegExp).join('|');
+    const eventName = new RegExp(`(?<![\\p{L}\\p{N}])(?:${eventNames})(?![\\p{L}\\p{N}])`, 'u');
+    if (preview.split(eventName).some((text) => /#\s*\d+\b|[+-]?\d+\s+points?\b/i.test(text))) problems.push('a Valve rank or point figure is outside the closed recap');
     const recapCrests = listedCrests([...entries, { teams: recap.event.teams }]);
     for (const teams of crestsIn(shown, recapCrests)) problems.push(`shows ${teams.join(' / ')}'s crest outside the closed recap`);
     return problems;
