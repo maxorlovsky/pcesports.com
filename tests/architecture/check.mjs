@@ -41,6 +41,7 @@ export function areaOf(path) {
     const [, name, rest] = domain;
     if (rest === 'index.ts') return { kind: 'domain', domain: name, part: 'entry' };
     if (rest === 'server/index.ts') return { kind: 'domain', domain: name, part: 'server-entry' };
+    if (rest.startsWith('server/')) return { kind: 'domain', domain: name, part: 'server' };
     if (rest === 'ui/index.ts') return { kind: 'domain', domain: name, part: 'ui-entry' };
     if (/^views\/[^/]+\.vue$/.test(rest)) return { kind: 'domain', domain: name, part: 'view' };
     if (rest.startsWith('views/')) return { kind: 'domain', domain: name, part: 'misplaced' };
@@ -73,7 +74,8 @@ const REACH = {
 };
 
 const isUiPart = (area) => area.kind === 'domain' && ['ui-entry', 'ui', 'view'].includes(area.part);
-const isPlainPart = (area) => area.kind === 'domain' && ['entry', 'server-entry', 'plain'].includes(area.part);
+const isServerPart = (area) => area.kind === 'domain' && ['server-entry', 'server'].includes(area.part);
+const isPlainPart = (area) => isServerPart(area) || (area.kind === 'domain' && ['entry', 'plain'].includes(area.part));
 
 /** A single-file component's blocks, as Vue's own parser reads them (an attribute holding `>`, a block in a comment). */
 function sfcOf(path, text) {
@@ -378,7 +380,7 @@ export function checkArchitecture(files, generated) {
     if (SOURCE.test(path) && (area.kind === 'unplaced' || area.kind === 'styles' || area.part === 'misplaced')) {
       violations.push({ rule: 'layout', file: path, detail: 'a source file outside the known places (docs/architecture.md, "Where code goes")' });
     }
-    if (area.kind === 'domain' && area.part === 'plain' && SOURCE.test(path) && !/\.(ts|mts)$/.test(path)) {
+    if (isPlainPart(area) && SOURCE.test(path) && !/\.(ts|mts)$/.test(path)) {
       violations.push({ rule: 'layout', file: path, detail: "a domain's plain part is TypeScript (.ts)" });
     }
     if (isPlainPart(area) && SOURCE.test(path)) {
@@ -416,10 +418,12 @@ export function checkArchitecture(files, generated) {
       }
       if (to.kind !== 'domain') continue;
 
-      if (to.part === 'server-entry') {
-        const ownView = area.domain === to.domain && area.part === 'view';
-        if (area.kind !== 'node' && area.kind !== 'server' && !(ownView && imp.dynamic)) {
-          violations.push({ rule: 'server-entry', file: path, detail: `imports ${spec}: use this entry in Node, a server route, or a server-only dynamic import from its own view` });
+      if (isServerPart(to)) {
+        const sameDomain = area.domain === to.domain;
+        const ownServer = sameDomain && isServerPart(area);
+        const entryCaller = area.kind === 'node' || area.kind === 'server' || (sameDomain && area.part === 'view' && imp.dynamic);
+        if (!ownServer && !(to.part === 'server-entry' && entryCaller)) {
+          violations.push({ rule: 'server-entry', file: path, detail: `imports ${spec}: reach a domain's server code through its entry in Node, a server route, or a server-only dynamic import from its own view` });
         }
         continue;
       }

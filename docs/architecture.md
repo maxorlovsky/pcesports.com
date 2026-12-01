@@ -74,8 +74,8 @@ a barrel that re-exported every view put the views and the shared code in one mo
   or any form (`import`, `import()`, `require()`, `new URL(…, import.meta.url)`, `<script src>`, `<style src>`, a
   template's asset URLs as Vue's compiler reads them (`<img src>`, `srcset`, `poster`), `@import`, `url()`). Every source, style, HTML and JSON file in the repository is read, but for
   dependencies, build output, the old apps and `experiments/`.
-- **server-entry:** only Node scripts, server routes and the entry's own views can import `server/index.ts`. Views
-  import it dynamically on the server (`import.meta.server`). A plain entry cannot re-export it.
+- **server-entry:** outside a domain's `server/` folder, only Node scripts, server routes and its own views can import
+  `server/index.ts`. Views use dynamic imports guarded by `import.meta.server`. The check enforces the dynamic import.
 - **reach:** outside the domains, the import column above is the whole list: a domain imports no file outside
   `app/domains/` (so no tool, page or helper can carry it up the stack or bring it Vue), the app imports no Node
   script, and Node scripts import only the domains' plain and server entries from the app.

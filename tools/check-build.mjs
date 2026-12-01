@@ -130,9 +130,12 @@ export function revealProblems(html, entries, crests = listedCrests(entries), re
     const markup = shown.replace(/<meta\b[^>]*\bname=["']theme-color["'][^>]*>/gi, ' ');
     const preview = decodeHTML(markup.replace(/<[^>]+>/g, ' ') + ' ' + [...markup.matchAll(TEXT_ATTRIBUTES)].map((m) => m[3]).join(' '));
     const name = recap.event.name;
-    const eventNames = [name, recapEventName(name)].map(escapeRegExp).join('|');
-    const eventName = new RegExp(`(?<![\\p{L}\\p{N}])(?:${eventNames})(?![\\p{L}\\p{N}])`, 'u');
-    if (preview.split(eventName).some((text) => /#\s*\d+\b|[+-]?\d+\s+points?\b/i.test(text))) problems.push('a Valve rank or point figure is outside the closed recap');
+    let textWithoutEventNames = [preview];
+    if (typeof name === 'string' && name) {
+      const eventNames = [name, recapEventName(name)].map(escapeRegExp).join('|');
+      textWithoutEventNames = preview.split(new RegExp(`(?<![\\p{L}\\p{N}])(?:${eventNames})(?![\\p{L}\\p{N}])`, 'u'));
+    }
+    if (textWithoutEventNames.some((text) => /#\s*\d+\b|[+-]?\d+\s+points?\b/i.test(text))) problems.push('a Valve rank or point figure is outside the closed recap');
     const recapCrests = listedCrests([...entries, { teams: recap.event.teams }]);
     for (const teams of crestsIn(shown, recapCrests)) problems.push(`shows ${teams.join(' / ')}'s crest outside the closed recap`);
     return problems;

@@ -63,7 +63,8 @@ function cleanTree() {
     'app/domains/low/domain.json': manifest('low', []),
     'app/domains/low/README.md': '# low',
     'app/domains/low/index.ts': "export { rule } from './rule.ts';",
-    'app/domains/low/server/index.ts': "import { existsSync } from 'node:fs';\nexport const hasFile = (file: string) => existsSync(file);",
+    'app/domains/low/server/index.ts': "export { hasFile } from './files.ts';",
+    'app/domains/low/server/files.ts': "import { existsSync } from 'node:fs';\nexport const hasFile = (file: string) => existsSync(file);",
     'app/domains/low/rule.ts': "import { readFileSync } from 'node:fs';\nimport levels from './data/levels.json' with { type: 'json' };\nconst computed = levels.length;\nexport function rule(): number { return computed + readFileSync.length; }",
     'app/domains/low/data/levels.json': '[1, 2]',
     'app/domains/low/ui/card.css': '.card { color: red; }',
@@ -118,6 +119,8 @@ describe('the architecture check', () => {
 
   const cases = [
     ['a plain entry re-exports its server entry', { 'app/domains/low/index.ts': "export { hasFile } from './server/index.ts';" }, ['server-entry']],
+    ['a plain entry re-exports a server helper', { 'app/domains/low/index.ts': "export { hasFile } from './server/files.ts';" }, ['server-entry']],
+    ['a tool deep-imports a server helper', { 'tools/deep.mjs': "import { hasFile } from '../app/domains/low/server/files.ts';\nhasFile('README.md');" }, ['server-entry']],
     ['a view statically imports its server entry', { 'app/domains/low/views/Static.vue': '<script setup lang="ts">\nimport \'../server/index.ts\';\n</script>' }, ['server-entry']],
     ["a view dynamically imports another domain's server entry", { 'app/domains/high/views/Reader.vue': '<script setup lang="ts">\nif (import.meta.server) await import(\'../../low/server/index.ts\');\n</script>' }, ['server-entry']],
     ['a script outside tools/ deep-imports a domain', { 'scripts/job.mjs': "import { rule } from '../app/domains/low/rule.ts';\nrule();" }, ['public-entry']],
@@ -196,6 +199,7 @@ describe('the architecture check', () => {
     ['a script sits in app/assets', { 'app/assets/js/x.ts': 'export const x = 1;' }, ['layout']],
     ['code sits in a Nuxt layer', { 'layers/extra/app/pages/x.vue': '<template><b /></template>' }, ['layout']],
     ["a component sits in a domain's plain part", { 'app/domains/low/Widget.vue': '<template><b /></template>' }, ['layout']],
+    ["a component sits in a domain's server folder", { 'app/domains/low/server/Widget.vue': '<template><b /></template>' }, ['layout']],
     ['a view sits in a subfolder', { 'app/domains/low/views/parts/Part.vue': '<template><b /></template>' }, ['layout']],
     ["a domain's plain part is JavaScript", { 'app/domains/low/old.js': 'export const old = 1;' }, ['layout']],
     ['a domain has no README', { 'app/domains/low/README.md': null }, ['manifest']],
