@@ -1,0 +1,616 @@
+{
+  "source": "PandaScore",
+  "entries": [
+    {
+      "matchId": 1817170,
+      "start": "2026-12-05T08:03:27Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 3 · Round 4",
+      "teams": [
+        "THE ONE",
+        "MOUZ"
+      ],
+      "label": "Must watch",
+      "videoId": "NmorC5I298c",
+      "highlightId": "VJI0dPiYc7o"
+    },
+    {
+      "matchId": 1817165,
+      "start": "2026-12-05T11:26:07Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 3 · Round 4",
+      "teams": [
+        "G2",
+        "Spirit"
+      ],
+      "label": "Must watch",
+      "videoId": "EOPK_JTDNPg",
+      "highlightId": "beTQMNNb-cE"
+    },
+    {
+      "matchId": 1817169,
+      "start": "2026-12-05T10:53:55Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 3 · Round 4",
+      "teams": [
+        "Aurora Gaming",
+        "Team Falcons"
+      ],
+      "label": "Must watch",
+      "videoId": "BVeds44TGzI",
+      "highlightId": "M9Tp-EirGbg"
+    },
+    {
+      "matchId": 1817158,
+      "start": "2026-12-04T14:23:26Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 3 · Round 3",
+      "teams": [
+        "FURIA",
+        "THE ONE"
+      ],
+      "label": "Worth a watch",
+      "videoId": "7FpxyX0-UFU",
+      "highlightId": "bMwJJVGtTbE"
+    },
+    {
+      "matchId": 1817157,
+      "start": "2026-12-04T11:06:56Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 3 · Round 3",
+      "teams": [
+        "FUT Esports",
+        "Spirit"
+      ],
+      "label": "Worth a watch",
+      "videoId": "6EviZkVqT4Y",
+      "highlightId": "T6GQ1VmGHXQ"
+    },
+    {
+      "matchId": 1817167,
+      "start": "2026-12-05T06:02:26Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 3 · Round 4",
+      "teams": [
+        "NIP",
+        "Vitality"
+      ],
+      "label": "Worth a watch",
+      "videoId": "M84sGvy1gnM",
+      "highlightId": "reF_Xoutyqs"
+    },
+    {
+      "matchId": 1817120,
+      "start": "2026-11-29T10:26:43Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 2 · Round 3",
+      "teams": [
+        "FUT Esports",
+        "Astralis"
+      ],
+      "label": "Worth a watch",
+      "videoId": "k9-p7uC0iPk",
+      "highlightId": "7ej4Wq3DyjQ"
+    },
+    {
+      "matchId": 1817129,
+      "start": "2026-12-01T11:27:57Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 2 · Round 5",
+      "teams": [
+        "TheMongolz",
+        "Natus Vincere"
+      ],
+      "label": "Worth a watch",
+      "videoId": "ePA3SH-21Bw",
+      "highlightId": "UT83v_dFvRU"
+    },
+    {
+      "matchId": 1817124,
+      "start": "2026-11-30T09:16:41Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 2 · Round 4",
+      "teams": [
+        "Astralis",
+        "TheMongolz"
+      ],
+      "label": "Worth a watch",
+      "videoId": "I60qBEscz58",
+      "highlightId": "BymvKIVA8QU"
+    },
+    {
+      "matchId": 1817166,
+      "start": "2026-12-05T08:25:05Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 3 · Round 4",
+      "teams": [
+        "Natus Vincere",
+        "BB Team"
+      ],
+      "label": "Worth a watch",
+      "videoId": "ZcSPVCXDp3c",
+      "highlightId": "a5dFoL7OaTc"
+    },
+    {
+      "matchId": 1817127,
+      "start": "2026-11-30T12:34:28Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 2 · Round 4",
+      "teams": [
+        "NIP",
+        "Natus Vincere"
+      ],
+      "label": "Worth a watch",
+      "videoId": "YimKXhjE71w",
+      "highlightId": "5bHMNqDlCgY"
+    },
+    {
+      "matchId": 1817164,
+      "start": "2026-12-04T13:06:01Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 3 · Round 3",
+      "teams": [
+        "Aurora Gaming",
+        "100 Thieves"
+      ],
+      "label": "Worth a watch",
+      "videoId": "AsTFu71uOeo",
+      "highlightId": "67lLvqRCNd8"
+    },
+    {
+      "matchId": 1817160,
+      "start": "2026-12-04T07:10:26Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 3 · Round 3",
+      "teams": [
+        "Natus Vincere",
+        "Vitality"
+      ],
+      "label": "Worth a watch",
+      "videoId": "m8aKgqS5XlI",
+      "highlightId": "Df_LF-NKJyE"
+    },
+    {
+      "matchId": 1817150,
+      "start": "2026-12-03T11:25:24Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 3 · Round 2",
+      "teams": [
+        "FURIA",
+        "Natus Vincere"
+      ],
+      "label": "Worth a watch",
+      "videoId": "1hQT01zY6GQ",
+      "highlightId": "GV4uB4qyU7s"
+    },
+    {
+      "matchId": 1817137,
+      "start": "2026-12-02T07:16:48Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 3 · Round 1",
+      "teams": [
+        "MOUZ",
+        "FUT Esports"
+      ],
+      "label": "Worth a watch",
+      "videoId": "BeXTSjCgI-w",
+      "highlightId": "vtcfr_wyDOc"
+    },
+    {
+      "matchId": 1817122,
+      "start": "2026-11-30T06:02:57Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 2 · Round 4",
+      "teams": [
+        "THE ONE",
+        "Nemiga"
+      ],
+      "label": "Worth a watch",
+      "videoId": "KSeutqlUcBg",
+      "highlightId": "lKG0m4a-DvQ"
+    },
+    {
+      "matchId": 1817162,
+      "start": "2026-12-04T04:02:00Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 3 · Round 3",
+      "teams": [
+        "MOUZ",
+        "Nemiga"
+      ],
+      "label": "Worth a watch",
+      "videoId": "fgC8F_L92d4",
+      "highlightId": "-uk48ukFP7k"
+    },
+    {
+      "matchId": 1817128,
+      "start": "2026-12-01T06:04:22Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 2 · Round 5",
+      "teams": [
+        "Nemiga",
+        "MIBR"
+      ],
+      "label": "Worth a watch",
+      "videoId": "AR3TL6LOOdw",
+      "highlightId": "V10f0jtyfgg"
+    },
+    {
+      "matchId": 1817118,
+      "start": "2026-11-29T08:03:20Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 2 · Round 3",
+      "teams": [
+        "G2",
+        "THE ONE"
+      ],
+      "label": "Worth a watch",
+      "videoId": "yr-HVK0JJ1I",
+      "highlightId": "u-XwgJmJQi8"
+    },
+    {
+      "matchId": 1817154,
+      "start": "2026-12-03T04:01:50Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 3 · Round 2",
+      "teams": [
+        "Spirit",
+        "Nemiga"
+      ],
+      "label": "Worth a watch",
+      "videoId": "z8BEyvg5BLs",
+      "highlightId": "npZIOaRTkBY"
+    },
+    {
+      "matchId": 1817141,
+      "start": "2026-12-02T07:18:43Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 3 · Round 1",
+      "teams": [
+        "Spirit",
+        "Astralis"
+      ],
+      "label": "Worth a watch",
+      "videoId": "Qar3Sbib7wo",
+      "highlightId": "fAsLOnpK260"
+    },
+    {
+      "matchId": 1817130,
+      "start": "2026-12-01T08:26:10Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 2 · Round 5",
+      "teams": [
+        "100 Thieves",
+        "FlyQuest"
+      ],
+      "label": "Worth a watch",
+      "videoId": "WJ5b38J6v_8",
+      "highlightId": "-M1KOGgBOGM"
+    },
+    {
+      "matchId": 1817136,
+      "start": "2026-12-02T09:32:59Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 3 · Round 1",
+      "teams": [
+        "Vitality",
+        "G2"
+      ],
+      "label": "Worth a watch",
+      "videoId": "O188JNDpbu8",
+      "highlightId": "wmVFRx0mMkM"
+    },
+    {
+      "matchId": 1817168,
+      "start": "2026-12-05T06:03:02Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 3 · Round 4",
+      "teams": [
+        "Nemiga",
+        "Legacy"
+      ],
+      "label": "Worth a watch",
+      "videoId": "aCJ1KevCzLQ",
+      "highlightId": "lfy-EYWSD88"
+    },
+    {
+      "matchId": 1817144,
+      "start": "2026-12-03T04:03:32Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 3 · Round 2",
+      "teams": [
+        "MOUZ",
+        "100 Thieves"
+      ],
+      "label": "Worth a watch",
+      "videoId": "nGo5kLRtGQQ",
+      "highlightId": "WKF61xWNX1E"
+    },
+    {
+      "matchId": 1817145,
+      "start": "2026-12-03T10:46:55Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 3 · Round 2",
+      "teams": [
+        "Vitality",
+        "Astralis"
+      ],
+      "label": "Worth a watch",
+      "videoId": "fJ1m4XA_IIU",
+      "highlightId": "8gSPPrYGMR8"
+    },
+    {
+      "matchId": 1817125,
+      "start": "2026-11-30T08:16:34Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 2 · Round 4",
+      "teams": [
+        "FlyQuest",
+        "Eternal Fire"
+      ],
+      "label": "Worth a watch",
+      "videoId": "qYvea0kmgLc",
+      "highlightId": "32f5vZeZ7kM"
+    },
+    {
+      "matchId": 1817126,
+      "start": "2026-11-30T11:54:06Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 2 · Round 4",
+      "teams": [
+        "100 Thieves",
+        "PVISION"
+      ],
+      "label": "Worth a watch",
+      "videoId": "U7QVVFXgBdk",
+      "highlightId": "rPar4VHSxqU"
+    },
+    {
+      "matchId": 1817138,
+      "start": "2026-12-02T12:58:56Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 3 · Round 1",
+      "teams": [
+        "FURIA",
+        "NIP"
+      ],
+      "label": "Worth a watch",
+      "videoId": "YdLDHh60imE",
+      "highlightId": "Ms4-pXt0Gbc"
+    },
+    {
+      "matchId": 1817156,
+      "start": "2026-12-03T08:35:53Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 3 · Round 2",
+      "teams": [
+        "Team Falcons",
+        "THE ONE"
+      ],
+      "label": "Worth a watch",
+      "videoId": "HTtZDzChYAY",
+      "highlightId": "44mFimAh7J8"
+    },
+    {
+      "matchId": 1817143,
+      "start": "2026-12-02T04:08:05Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 3 · Round 1",
+      "teams": [
+        "Team Falcons",
+        "100 Thieves"
+      ],
+      "label": "Worth a watch",
+      "videoId": "Vlt852e_4mY",
+      "highlightId": "yw0qXj-CQsE"
+    },
+    {
+      "matchId": 1817139,
+      "start": "2026-12-02T11:44:28Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 3 · Round 1",
+      "teams": [
+        "Aurora Gaming",
+        "THE ONE"
+      ],
+      "label": "Worth a watch",
+      "videoId": "bS_4DuVBupw",
+      "highlightId": "3Mnp_mROS6g"
+    },
+    {
+      "matchId": 1817161,
+      "start": "2026-12-04T07:53:10Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 3 · Round 3",
+      "teams": [
+        "Team Falcons",
+        "NIP"
+      ],
+      "label": "Worth a watch",
+      "videoId": "RsQbgjqqQoM",
+      "highlightId": "fBLgpr3Wxnw"
+    },
+    {
+      "matchId": 1817142,
+      "start": "2026-12-02T09:28:30Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 3 · Round 1",
+      "teams": [
+        "Legacy",
+        "Natus Vincere"
+      ],
+      "label": "Worth a watch",
+      "videoId": "66OwTDRt1lY",
+      "highlightId": "7mX0rap1K4U"
+    },
+    {
+      "matchId": 1817147,
+      "start": "2026-12-03T13:40:35Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 3 · Round 2",
+      "teams": [
+        "Aurora Gaming",
+        "NIP"
+      ],
+      "label": "Worth a watch",
+      "videoId": "r-IdHwUeghI",
+      "highlightId": "2jkANzXtAiA"
+    },
+    {
+      "matchId": 1817159,
+      "start": "2026-12-04T04:02:22Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 3 · Round 3",
+      "teams": [
+        "G2",
+        "Legacy"
+      ],
+      "label": "Worth a watch",
+      "videoId": "hmk1GEhSNFY",
+      "highlightId": "H7TVDuBYu_M"
+    },
+    {
+      "matchId": 1817163,
+      "start": "2026-12-04T10:06:33Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 3 · Round 3",
+      "teams": [
+        "Astralis",
+        "BB Team"
+      ],
+      "label": "For fans",
+      "videoId": "zRish2PpbO8",
+      "highlightId": "GO-qYVxRfO4"
+    },
+    {
+      "matchId": 1817123,
+      "start": "2026-11-30T06:03:47Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 2 · Round 4",
+      "teams": [
+        "Liquid",
+        "MIBR"
+      ],
+      "label": "For fans",
+      "videoId": "q5WtBsroqNM",
+      "highlightId": "icoh4bh1jzo"
+    },
+    {
+      "matchId": 1817155,
+      "start": "2026-12-03T06:32:35Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 3 · Round 2",
+      "teams": [
+        "FUT Esports",
+        "G2"
+      ],
+      "label": "For fans",
+      "videoId": "vaT97miDH2U",
+      "highlightId": "MChjTO7Qr-4"
+    },
+    {
+      "matchId": 1817121,
+      "start": "2026-11-29T10:08:30Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 2 · Round 3",
+      "teams": [
+        "Imperial",
+        "PVISION"
+      ],
+      "label": "For fans",
+      "videoId": "OfDHJbUJMko",
+      "highlightId": "q_gro6s99-o"
+    },
+    {
+      "matchId": 1817119,
+      "start": "2026-11-29T08:22:12Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 2 · Round 3",
+      "teams": [
+        "Eternal Fire",
+        "Lynn Vision"
+      ],
+      "label": "For fans",
+      "videoId": "2D-A4vwhSzU",
+      "highlightId": "jMAPz-ZUSqw"
+    },
+    {
+      "matchId": 1817116,
+      "start": "2026-11-29T07:15:22Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 2 · Round 3",
+      "teams": [
+        "Natus Vincere",
+        "Liquid"
+      ],
+      "label": "For fans",
+      "videoId": "rIaD4A3jl4g",
+      "highlightId": "4G0LsWFUYz0"
+    },
+    {
+      "matchId": 1817117,
+      "start": "2026-11-29T07:14:40Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 2 · Round 3",
+      "teams": [
+        "TheMongolz",
+        "FlyQuest"
+      ],
+      "label": "For fans",
+      "videoId": "t3J17t7Mnbc",
+      "highlightId": "H-NRT_Ths0c"
+    },
+    {
+      "matchId": 1817114,
+      "start": "2026-11-29T06:03:06Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 2 · Round 3",
+      "teams": [
+        "100 Thieves",
+        "Nemiga"
+      ],
+      "label": "For fans",
+      "videoId": "REvABUlDh_Y",
+      "highlightId": "aRcCue_PiFo"
+    },
+    {
+      "matchId": 1817140,
+      "start": "2026-12-02T04:05:23Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 3 · Round 1",
+      "teams": [
+        "BB Team",
+        "Nemiga"
+      ],
+      "label": "For fans",
+      "videoId": "YIhCU2c0m9E",
+      "highlightId": "r1Ahi-hKu4s"
+    },
+    {
+      "matchId": 1817146,
+      "start": "2026-12-03T07:18:46Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 3 · Round 2",
+      "teams": [
+        "BB Team",
+        "Legacy"
+      ],
+      "label": "For fans",
+      "videoId": "BeL7_S7sqTo",
+      "highlightId": "7Vpdv4WfnhU"
+    },
+    {
+      "matchId": 1817115,
+      "start": "2026-11-29T06:07:08Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 2 · Round 3",
+      "teams": [
+        "NIP",
+        "MIBR"
+      ],
+      "label": "For fans",
+      "videoId": "7uWzgF6oQTQ",
+      "highlightId": "jIFD6eQO02E"
+    }
+  ]
+}

@@ -1,0 +1,703 @@
+{
+  "recaps": [
+    {
+      "event": {
+        "id": 11118,
+        "name": "PGL Masters Bucharest 2026",
+        "start": "2026-10-24",
+        "end": "2026-10-31",
+        "lastStage": 8,
+        "teams": [
+          "9z",
+          "Aurora Gaming",
+          "BetBoom Team",
+          "DENDELE CS",
+          "FURIA",
+          "FUT Esports",
+          "G2",
+          "Legacy",
+          "Liquid",
+          "MOUZ",
+          "Natus Vincere",
+          "Nemiga",
+          "Spirit",
+          "TYLOO",
+          "TheMongolz",
+          "Vitality"
+        ]
+      },
+      "earlier": "2026-10-05",
+      "later": "2026-11-02",
+      "commits": [
+        "eec4853d7bcf0f1f7efe7f0d901234bef7e98b75",
+        "f8c55f250fdef796d708aa32814587932154fa04"
+      ],
+      "rows": [
+        {
+          "team": "MOUZ",
+          "movement": "#4 -> #1, +97 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/eec4853d7bcf0f1f7efe7f0d901234bef7e98b75/invitation/2026/details/2026_10_05/0004--mouz--pr-spinx-torzsi-xelex-xertion.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/f8c55f250fdef796d708aa32814587932154fa04/invitation/2026/details/2026_11_02/0001--mouz--pr-spinx-torzsi-xelex-xertion.md"
+        },
+        {
+          "team": "Vitality",
+          "movement": "#3 -> #2, +11 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/eec4853d7bcf0f1f7efe7f0d901234bef7e98b75/invitation/2026/details/2026_10_05/0003--vitality--apex-flamez-mezii-ropz-zywoo.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/f8c55f250fdef796d708aa32814587932154fa04/invitation/2026/details/2026_11_02/0002--vitality--flamez-jl-mezii-ropz-zywoo.md"
+        },
+        {
+          "team": "FURIA",
+          "movement": "#7 -> #3, +83 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/eec4853d7bcf0f1f7efe7f0d901234bef7e98b75/invitation/2026/details/2026_10_05/0007--furia--fallen-kscerato-molodoy-yekindar-yuurih.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/f8c55f250fdef796d708aa32814587932154fa04/invitation/2026/details/2026_11_02/0003--furia--fallen-kscerato-molodoy-yekindar-yuurih.md"
+        },
+        {
+          "team": "Aurora Gaming",
+          "movement": "#9 -> #4, +144 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/eec4853d7bcf0f1f7efe7f0d901234bef7e98b75/invitation/2026/details/2026_10_05/0009--aurora--jimpphat-kyxsan-wicadia-woxic-xantares.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/f8c55f250fdef796d708aa32814587932154fa04/invitation/2026/details/2026_11_02/0004--aurora--jimpphat-kyxsan-wicadia-woxic-xantares.md"
+        },
+        {
+          "team": "Spirit",
+          "movement": "#1 -> #5, -204 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/eec4853d7bcf0f1f7efe7f0d901234bef7e98b75/invitation/2026/details/2026_10_05/0001--spirit--donk-magixx-sh1ro-tn1r-zont1x.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/f8c55f250fdef796d708aa32814587932154fa04/invitation/2026/details/2026_11_02/0005--spirit--donk-magixx-sh1ro-tn1r-zont1x.md"
+        },
+        {
+          "team": "BetBoom Team",
+          "movement": "#11 -> #6, +190 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/eec4853d7bcf0f1f7efe7f0d901234bef7e98b75/invitation/2026/details/2026_10_05/0011--betboom--boombl4-d1ledez-magnojez-s1ren-zorte.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/f8c55f250fdef796d708aa32814587932154fa04/invitation/2026/details/2026_11_02/0006--betboom--boombl4-d1ledez-magnojez-s1ren-zorte.md"
+        },
+        {
+          "team": "FUT Esports",
+          "movement": "#8 -> #8, -78 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/eec4853d7bcf0f1f7efe7f0d901234bef7e98b75/invitation/2026/details/2026_10_05/0008--fut--cmtry-dem0n-dziugss-krabeni-xfl0ud.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/f8c55f250fdef796d708aa32814587932154fa04/invitation/2026/details/2026_11_02/0008--fut--cmtry-dem0n-dziugss-krabeni-xfl0ud.md"
+        },
+        {
+          "team": "Legacy",
+          "movement": "#2 -> #9, -269 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/eec4853d7bcf0f1f7efe7f0d901234bef7e98b75/invitation/2026/details/2026_10_05/0002--legacy--art-dumau-latto-n1ssim-try.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/f8c55f250fdef796d708aa32814587932154fa04/invitation/2026/details/2026_11_02/0009--legacy--art-dumau-latto-n1ssim-try.md"
+        },
+        {
+          "team": "G2",
+          "movement": "#5 -> #11, -231 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/eec4853d7bcf0f1f7efe7f0d901234bef7e98b75/invitation/2026/details/2026_10_05/0005--g2--heavygod-hunter--matys-nertz-r1nkle.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/f8c55f250fdef796d708aa32814587932154fa04/invitation/2026/details/2026_11_02/0011--g2--heavygod-hunter--matys-nertz-r1nkle.md"
+        }
+      ],
+      "incompleteIdentities": false
+    },
+    {
+      "event": {
+        "id": 11069,
+        "name": "Thunderpick World Championship 2026",
+        "start": "2026-10-14",
+        "end": "2026-10-18",
+        "lastStage": 4,
+        "teams": [
+          "9z",
+          "Aurora Gaming",
+          "BetBoom Team",
+          "FURIA",
+          "Legacy",
+          "NIP",
+          "PARIVISION",
+          "Team Falcons"
+        ]
+      },
+      "earlier": "2026-10-05",
+      "later": "2026-11-02",
+      "commits": [
+        "eec4853d7bcf0f1f7efe7f0d901234bef7e98b75",
+        "f8c55f250fdef796d708aa32814587932154fa04"
+      ],
+      "rows": [
+        {
+          "team": "FURIA",
+          "movement": "#7 -> #3, +83 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/eec4853d7bcf0f1f7efe7f0d901234bef7e98b75/invitation/2026/details/2026_10_05/0007--furia--fallen-kscerato-molodoy-yekindar-yuurih.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/f8c55f250fdef796d708aa32814587932154fa04/invitation/2026/details/2026_11_02/0003--furia--fallen-kscerato-molodoy-yekindar-yuurih.md"
+        },
+        {
+          "team": "Aurora Gaming",
+          "movement": "#9 -> #4, +144 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/eec4853d7bcf0f1f7efe7f0d901234bef7e98b75/invitation/2026/details/2026_10_05/0009--aurora--jimpphat-kyxsan-wicadia-woxic-xantares.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/f8c55f250fdef796d708aa32814587932154fa04/invitation/2026/details/2026_11_02/0004--aurora--jimpphat-kyxsan-wicadia-woxic-xantares.md"
+        },
+        {
+          "team": "BetBoom Team",
+          "movement": "#11 -> #6, +190 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/eec4853d7bcf0f1f7efe7f0d901234bef7e98b75/invitation/2026/details/2026_10_05/0011--betboom--boombl4-d1ledez-magnojez-s1ren-zorte.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/f8c55f250fdef796d708aa32814587932154fa04/invitation/2026/details/2026_11_02/0006--betboom--boombl4-d1ledez-magnojez-s1ren-zorte.md"
+        },
+        {
+          "team": "Team Falcons",
+          "movement": "#6 -> #7, -79 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/eec4853d7bcf0f1f7efe7f0d901234bef7e98b75/invitation/2026/details/2026_10_05/0006--falcons--karrigan-kyousuke-m0nesy-niko-teses.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/f8c55f250fdef796d708aa32814587932154fa04/invitation/2026/details/2026_11_02/0007--falcons--karrigan-kyousuke-m0nesy-niko-teses.md"
+        },
+        {
+          "team": "Legacy",
+          "movement": "#2 -> #9, -269 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/eec4853d7bcf0f1f7efe7f0d901234bef7e98b75/invitation/2026/details/2026_10_05/0002--legacy--art-dumau-latto-n1ssim-try.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/f8c55f250fdef796d708aa32814587932154fa04/invitation/2026/details/2026_11_02/0009--legacy--art-dumau-latto-n1ssim-try.md"
+        }
+      ],
+      "incompleteIdentities": false
+    },
+    {
+      "event": {
+        "id": 11004,
+        "name": "ESL Pro League Season 24 2026",
+        "start": "2026-10-03",
+        "end": "2026-10-11",
+        "lastStage": 8,
+        "teams": [
+          "1WIN",
+          "9z",
+          "Aurora Gaming",
+          "BetBoom Team",
+          "FURIA",
+          "G2",
+          "Legacy",
+          "M80",
+          "MOUZ",
+          "Natus Vincere",
+          "PARIVISION",
+          "ShindeN",
+          "Spirit",
+          "TYLOO",
+          "Team Falcons",
+          "Vitality"
+        ]
+      },
+      "earlier": "2026-10-05",
+      "later": "2026-11-02",
+      "commits": [
+        "eec4853d7bcf0f1f7efe7f0d901234bef7e98b75",
+        "f8c55f250fdef796d708aa32814587932154fa04"
+      ],
+      "rows": [
+        {
+          "team": "MOUZ",
+          "movement": "#4 -> #1, +97 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/eec4853d7bcf0f1f7efe7f0d901234bef7e98b75/invitation/2026/details/2026_10_05/0004--mouz--pr-spinx-torzsi-xelex-xertion.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/f8c55f250fdef796d708aa32814587932154fa04/invitation/2026/details/2026_11_02/0001--mouz--pr-spinx-torzsi-xelex-xertion.md"
+        },
+        {
+          "team": "Vitality",
+          "movement": "#3 -> #2, +11 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/eec4853d7bcf0f1f7efe7f0d901234bef7e98b75/invitation/2026/details/2026_10_05/0003--vitality--apex-flamez-mezii-ropz-zywoo.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/f8c55f250fdef796d708aa32814587932154fa04/invitation/2026/details/2026_11_02/0002--vitality--flamez-jl-mezii-ropz-zywoo.md"
+        },
+        {
+          "team": "FURIA",
+          "movement": "#7 -> #3, +83 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/eec4853d7bcf0f1f7efe7f0d901234bef7e98b75/invitation/2026/details/2026_10_05/0007--furia--fallen-kscerato-molodoy-yekindar-yuurih.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/f8c55f250fdef796d708aa32814587932154fa04/invitation/2026/details/2026_11_02/0003--furia--fallen-kscerato-molodoy-yekindar-yuurih.md"
+        },
+        {
+          "team": "Aurora Gaming",
+          "movement": "#9 -> #4, +144 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/eec4853d7bcf0f1f7efe7f0d901234bef7e98b75/invitation/2026/details/2026_10_05/0009--aurora--jimpphat-kyxsan-wicadia-woxic-xantares.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/f8c55f250fdef796d708aa32814587932154fa04/invitation/2026/details/2026_11_02/0004--aurora--jimpphat-kyxsan-wicadia-woxic-xantares.md"
+        },
+        {
+          "team": "Spirit",
+          "movement": "#1 -> #5, -204 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/eec4853d7bcf0f1f7efe7f0d901234bef7e98b75/invitation/2026/details/2026_10_05/0001--spirit--donk-magixx-sh1ro-tn1r-zont1x.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/f8c55f250fdef796d708aa32814587932154fa04/invitation/2026/details/2026_11_02/0005--spirit--donk-magixx-sh1ro-tn1r-zont1x.md"
+        },
+        {
+          "team": "BetBoom Team",
+          "movement": "#11 -> #6, +190 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/eec4853d7bcf0f1f7efe7f0d901234bef7e98b75/invitation/2026/details/2026_10_05/0011--betboom--boombl4-d1ledez-magnojez-s1ren-zorte.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/f8c55f250fdef796d708aa32814587932154fa04/invitation/2026/details/2026_11_02/0006--betboom--boombl4-d1ledez-magnojez-s1ren-zorte.md"
+        },
+        {
+          "team": "Team Falcons",
+          "movement": "#6 -> #7, -79 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/eec4853d7bcf0f1f7efe7f0d901234bef7e98b75/invitation/2026/details/2026_10_05/0006--falcons--karrigan-kyousuke-m0nesy-niko-teses.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/f8c55f250fdef796d708aa32814587932154fa04/invitation/2026/details/2026_11_02/0007--falcons--karrigan-kyousuke-m0nesy-niko-teses.md"
+        },
+        {
+          "team": "Legacy",
+          "movement": "#2 -> #9, -269 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/eec4853d7bcf0f1f7efe7f0d901234bef7e98b75/invitation/2026/details/2026_10_05/0002--legacy--art-dumau-latto-n1ssim-try.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/f8c55f250fdef796d708aa32814587932154fa04/invitation/2026/details/2026_11_02/0009--legacy--art-dumau-latto-n1ssim-try.md"
+        },
+        {
+          "team": "G2",
+          "movement": "#5 -> #11, -231 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/eec4853d7bcf0f1f7efe7f0d901234bef7e98b75/invitation/2026/details/2026_10_05/0005--g2--heavygod-hunter--matys-nertz-r1nkle.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/f8c55f250fdef796d708aa32814587932154fa04/invitation/2026/details/2026_11_02/0011--g2--heavygod-hunter--matys-nertz-r1nkle.md"
+        }
+      ],
+      "incompleteIdentities": false
+    },
+    {
+      "event": {
+        "id": 10954,
+        "name": "StarLadder StarSeries Fall 2026",
+        "start": "2026-09-17",
+        "end": "2026-09-20",
+        "lastStage": 8,
+        "teams": [
+          "Aurora Gaming",
+          "FURIA",
+          "MIBR",
+          "MOUZ",
+          "NRG",
+          "Natus Vincere",
+          "Vitality",
+          "magic"
+        ]
+      },
+      "earlier": "2026-09-07",
+      "later": "2026-10-05",
+      "commits": [
+        "84ccfa4d751fa3801ae6430097a9a66f104ee131",
+        "eec4853d7bcf0f1f7efe7f0d901234bef7e98b75"
+      ],
+      "rows": [
+        {
+          "team": "Vitality",
+          "movement": "#5 -> #3, +70 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/84ccfa4d751fa3801ae6430097a9a66f104ee131/invitation/2026/details/2026_09_07/0005--vitality--apex-flamez-jl-ropz-zywoo.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/eec4853d7bcf0f1f7efe7f0d901234bef7e98b75/invitation/2026/details/2026_10_05/0003--vitality--apex-flamez-mezii-ropz-zywoo.md"
+        },
+        {
+          "team": "MOUZ",
+          "movement": "#2 -> #4, -39 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/84ccfa4d751fa3801ae6430097a9a66f104ee131/invitation/2026/details/2026_09_07/0002--mouz--pr-spinx-torzsi-xelex-xertion.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/eec4853d7bcf0f1f7efe7f0d901234bef7e98b75/invitation/2026/details/2026_10_05/0004--mouz--pr-spinx-torzsi-xelex-xertion.md"
+        },
+        {
+          "team": "FURIA",
+          "movement": "#7 -> #7, +75 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/84ccfa4d751fa3801ae6430097a9a66f104ee131/invitation/2026/details/2026_09_07/0007--furia--fallen-kscerato-molodoy-yekindar-yuurih.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/eec4853d7bcf0f1f7efe7f0d901234bef7e98b75/invitation/2026/details/2026_10_05/0007--furia--fallen-kscerato-molodoy-yekindar-yuurih.md"
+        }
+      ],
+      "incompleteIdentities": false
+    },
+    {
+      "event": {
+        "id": 10895,
+        "name": "FISSURE PLAYGROUND Season 3 2026",
+        "start": "2026-09-07",
+        "end": "2026-09-13",
+        "lastStage": 6,
+        "teams": [
+          "5star",
+          "9z",
+          "Alliance",
+          "Astralis",
+          "BIG",
+          "BetBoom Team",
+          "FURIA",
+          "FaZe",
+          "G2",
+          "GamerLegion",
+          "Legacy",
+          "MIBR",
+          "PARIVISION",
+          "TYLOO",
+          "TheMongolz",
+          "magic"
+        ]
+      },
+      "earlier": "2026-09-07",
+      "later": "2026-10-05",
+      "commits": [
+        "84ccfa4d751fa3801ae6430097a9a66f104ee131",
+        "eec4853d7bcf0f1f7efe7f0d901234bef7e98b75"
+      ],
+      "rows": [
+        {
+          "team": "Legacy",
+          "movement": "#6 -> #2, +148 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/84ccfa4d751fa3801ae6430097a9a66f104ee131/invitation/2026/details/2026_09_07/0006--legacy--art-dumau-latto-n1ssim-try.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/eec4853d7bcf0f1f7efe7f0d901234bef7e98b75/invitation/2026/details/2026_10_05/0002--legacy--art-dumau-latto-n1ssim-try.md"
+        },
+        {
+          "team": "G2",
+          "movement": "#8 -> #5, +124 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/84ccfa4d751fa3801ae6430097a9a66f104ee131/invitation/2026/details/2026_09_07/0008--g2--heavygod-hunter--matys-nertz-r1nkle.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/eec4853d7bcf0f1f7efe7f0d901234bef7e98b75/invitation/2026/details/2026_10_05/0005--g2--heavygod-hunter--matys-nertz-r1nkle.md"
+        },
+        {
+          "team": "FURIA",
+          "movement": "#7 -> #7, +75 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/84ccfa4d751fa3801ae6430097a9a66f104ee131/invitation/2026/details/2026_09_07/0007--furia--fallen-kscerato-molodoy-yekindar-yuurih.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/eec4853d7bcf0f1f7efe7f0d901234bef7e98b75/invitation/2026/details/2026_10_05/0007--furia--fallen-kscerato-molodoy-yekindar-yuurih.md"
+        }
+      ],
+      "incompleteIdentities": false
+    },
+    {
+      "event": {
+        "id": 10874,
+        "name": "BLAST Open Porto Fall 2026",
+        "start": "2026-08-26",
+        "end": "2026-09-06",
+        "lastStage": 6,
+        "teams": [
+          "9z",
+          "Aurora Gaming",
+          "DENDELE CS",
+          "FURIA",
+          "FUT Esports",
+          "G2",
+          "Inner Circle Esports",
+          "Legacy",
+          "Lynn Vision",
+          "M80",
+          "MOUZ",
+          "Natus Vincere",
+          "Spirit",
+          "Team Falcons",
+          "Vitality",
+          "paiN"
+        ]
+      },
+      "earlier": "2026-08-03",
+      "later": "2026-09-07",
+      "commits": [
+        "467b9d2e0e4b369d8b8df5fafcbe080a3c414124",
+        "84ccfa4d751fa3801ae6430097a9a66f104ee131"
+      ],
+      "rows": [
+        {
+          "team": "Spirit",
+          "movement": "#1 -> #1, +20 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/467b9d2e0e4b369d8b8df5fafcbe080a3c414124/invitation/2026/details/2026_08_03/0001--spirit--donk-magixx-sh1ro-tn1r-zont1x.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/84ccfa4d751fa3801ae6430097a9a66f104ee131/invitation/2026/details/2026_09_07/0001--spirit--donk-magixx-sh1ro-tn1r-zont1x.md"
+        },
+        {
+          "team": "MOUZ",
+          "movement": "#3 -> #2, +29 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/467b9d2e0e4b369d8b8df5fafcbe080a3c414124/invitation/2026/details/2026_08_03/0003--mouz--pr-spinx-torzsi-xelex-xertion.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/84ccfa4d751fa3801ae6430097a9a66f104ee131/invitation/2026/details/2026_09_07/0002--mouz--pr-spinx-torzsi-xelex-xertion.md"
+        },
+        {
+          "team": "Team Falcons",
+          "movement": "#2 -> #3, -69 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/467b9d2e0e4b369d8b8df5fafcbe080a3c414124/invitation/2026/details/2026_08_03/0002--falcons--karrigan-kyousuke-m0nesy-niko-teses.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/84ccfa4d751fa3801ae6430097a9a66f104ee131/invitation/2026/details/2026_09_07/0003--falcons--karrigan-kyousuke-m0nesy-niko-teses.md"
+        },
+        {
+          "team": "FUT Esports",
+          "movement": "#14 -> #4, +183 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/467b9d2e0e4b369d8b8df5fafcbe080a3c414124/invitation/2026/details/2026_08_03/0014--fut--cmtry-dem0n-dziugss-krabeni-launx.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/84ccfa4d751fa3801ae6430097a9a66f104ee131/invitation/2026/details/2026_09_07/0004--fut--cmtry-dem0n-dziugss-krabeni-xfl0ud.md"
+        },
+        {
+          "team": "Vitality",
+          "movement": "#5 -> #5, +5 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/467b9d2e0e4b369d8b8df5fafcbe080a3c414124/invitation/2026/details/2026_08_03/0005--vitality--apex-flamez-mezii-ropz-zywoo.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/84ccfa4d751fa3801ae6430097a9a66f104ee131/invitation/2026/details/2026_09_07/0005--vitality--apex-flamez-jl-ropz-zywoo.md"
+        },
+        {
+          "team": "Legacy",
+          "movement": "#7 -> #6, +10 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/467b9d2e0e4b369d8b8df5fafcbe080a3c414124/invitation/2026/details/2026_08_03/0007--legacy--art-dumau-latto-n1ssim-saadzin.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/84ccfa4d751fa3801ae6430097a9a66f104ee131/invitation/2026/details/2026_09_07/0006--legacy--art-dumau-latto-n1ssim-try.md"
+        },
+        {
+          "team": "FURIA",
+          "movement": "#8 -> #7, -17 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/467b9d2e0e4b369d8b8df5fafcbe080a3c414124/invitation/2026/details/2026_08_03/0008--furia--fallen-kscerato-molodoy-yekindar-yuurih.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/84ccfa4d751fa3801ae6430097a9a66f104ee131/invitation/2026/details/2026_09_07/0007--furia--fallen-kscerato-molodoy-yekindar-yuurih.md"
+        },
+        {
+          "team": "G2",
+          "movement": "#11 -> #8, +35 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/467b9d2e0e4b369d8b8df5fafcbe080a3c414124/invitation/2026/details/2026_08_03/0011--g2--heavygod-hunter--matys-nertz-sunpayus.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/84ccfa4d751fa3801ae6430097a9a66f104ee131/invitation/2026/details/2026_09_07/0008--g2--heavygod-hunter--matys-nertz-r1nkle.md"
+        },
+        {
+          "team": "9z",
+          "movement": "#4 -> #9, -241 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/467b9d2e0e4b369d8b8df5fafcbe080a3c414124/invitation/2026/details/2026_08_03/0004--9z--dgt-huasopeek-luchov-max-meyern.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/84ccfa4d751fa3801ae6430097a9a66f104ee131/invitation/2026/details/2026_09_07/0009--9z--dgt-huasopeek-luchov-max-meyern.md"
+        },
+        {
+          "team": "Natus Vincere",
+          "movement": "#6 -> #11, -223 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/467b9d2e0e4b369d8b8df5fafcbe080a3c414124/invitation/2026/details/2026_08_03/0006--natus_vincere--aleksib-b1t-im-makazze-w0nderful.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/84ccfa4d751fa3801ae6430097a9a66f104ee131/invitation/2026/details/2026_09_07/0011--natus_vincere--aleksib-b1t-im-makazze-w0nderful.md"
+        }
+      ],
+      "incompleteIdentities": false
+    },
+    {
+      "event": {
+        "id": 10801,
+        "name": "BLAST Bounty Summer 2026",
+        "start": "2026-07-21",
+        "end": "2026-08-02",
+        "lastStage": 8,
+        "teams": [
+          "100 Thieves",
+          "3DMAX",
+          "Alliance",
+          "Astralis",
+          "Aurora Gaming",
+          "DENDELE CS",
+          "EYEBALLERS",
+          "FOKUS",
+          "FURIA",
+          "FUT Esports",
+          "FaZe",
+          "G2",
+          "GamerLegion",
+          "Gentle Mates",
+          "HOTU",
+          "Heroic",
+          "Liquid",
+          "M80",
+          "MOUZ",
+          "NIP",
+          "Nemiga",
+          "Nuclear TigeRES",
+          "OG",
+          "Sinners",
+          "Spirit",
+          "Team Falcons",
+          "Team Nemesis",
+          "TheMongolz",
+          "Vitality",
+          "Wildcard",
+          "magic",
+          "paiN"
+        ]
+      },
+      "earlier": "2026-07-06",
+      "later": "2026-08-03",
+      "commits": [
+        "050a38d71d4f5f07d2618bb8bedd54268b93bddf",
+        "467b9d2e0e4b369d8b8df5fafcbe080a3c414124"
+      ],
+      "rows": [
+        {
+          "team": "Spirit",
+          "movement": "#1 -> #1, +18 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/050a38d71d4f5f07d2618bb8bedd54268b93bddf/invitation/2026/details/2026_07_06/0001--spirit--donk-magixx-sh1ro-tn1r-zont1x.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/467b9d2e0e4b369d8b8df5fafcbe080a3c414124/invitation/2026/details/2026_08_03/0001--spirit--donk-magixx-sh1ro-tn1r-zont1x.md"
+        },
+        {
+          "team": "Team Falcons",
+          "movement": "#2 -> #2, -38 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/050a38d71d4f5f07d2618bb8bedd54268b93bddf/invitation/2026/details/2026_07_06/0002--falcons--karrigan-kyousuke-m0nesy-niko-teses.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/467b9d2e0e4b369d8b8df5fafcbe080a3c414124/invitation/2026/details/2026_08_03/0002--falcons--karrigan-kyousuke-m0nesy-niko-teses.md"
+        },
+        {
+          "team": "MOUZ",
+          "movement": "#6 -> #3, +111 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/050a38d71d4f5f07d2618bb8bedd54268b93bddf/invitation/2026/details/2026_07_06/0006--mouz--jl-spinx-torzsi-xelex-xertion.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/467b9d2e0e4b369d8b8df5fafcbe080a3c414124/invitation/2026/details/2026_08_03/0003--mouz--pr-spinx-torzsi-xelex-xertion.md"
+        },
+        {
+          "team": "Vitality",
+          "movement": "#3 -> #5, -72 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/050a38d71d4f5f07d2618bb8bedd54268b93bddf/invitation/2026/details/2026_07_06/0003--vitality--apex-flamez-mezii-ropz-zywoo.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/467b9d2e0e4b369d8b8df5fafcbe080a3c414124/invitation/2026/details/2026_08_03/0005--vitality--apex-flamez-mezii-ropz-zywoo.md"
+        },
+        {
+          "team": "FURIA",
+          "movement": "#5 -> #8, -26 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/050a38d71d4f5f07d2618bb8bedd54268b93bddf/invitation/2026/details/2026_07_06/0005--furia--fallen-kscerato-molodoy-yekindar-yuurih.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/467b9d2e0e4b369d8b8df5fafcbe080a3c414124/invitation/2026/details/2026_08_03/0008--furia--fallen-kscerato-molodoy-yekindar-yuurih.md"
+        },
+        {
+          "team": "Aurora Gaming",
+          "movement": "#8 -> #10, -33 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/050a38d71d4f5f07d2618bb8bedd54268b93bddf/invitation/2026/details/2026_07_06/0008--aurora--maj3r-soulfly-wicadia-woxic-xantares.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/467b9d2e0e4b369d8b8df5fafcbe080a3c414124/invitation/2026/details/2026_08_03/0010--aurora--jimpphat-kyxsan-wicadia-woxic-xantares.md"
+        }
+      ],
+      "incompleteIdentities": false
+    },
+    {
+      "event": {
+        "id": 10488,
+        "name": "IEM Cologne Major 2026",
+        "start": "2026-06-02",
+        "end": "2026-06-21",
+        "lastStage": 8,
+        "teams": [
+          "9z",
+          "Astralis",
+          "Aurora Gaming",
+          "B8",
+          "BIG",
+          "BetBoom Team",
+          "FURIA",
+          "FUT Esports",
+          "FlyQuest",
+          "G2",
+          "Gaimin Gladiators",
+          "GamerLegion",
+          "Heroic",
+          "Legacy",
+          "Liquid",
+          "Lynn Vision",
+          "M80",
+          "MIBR",
+          "MOUZ",
+          "Monte",
+          "NRG",
+          "Natus Vincere",
+          "PARIVISION",
+          "Sharks",
+          "Sinners",
+          "Spirit",
+          "THUNDER dOWNUNDER",
+          "TYLOO",
+          "Team Falcons",
+          "TheMongolz",
+          "Vitality",
+          "paiN"
+        ]
+      },
+      "earlier": "2026-06-01",
+      "later": "2026-07-06",
+      "commits": [
+        "510968f54723dcb698ad3b04d396140fc263c239",
+        "050a38d71d4f5f07d2618bb8bedd54268b93bddf"
+      ],
+      "rows": [
+        {
+          "team": "Spirit",
+          "movement": "#2 -> #1, +3 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/510968f54723dcb698ad3b04d396140fc263c239/invitation/2026/details/2026_06_01/0002--spirit--donk-magixx-sh1ro-tn1r-zont1x.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/050a38d71d4f5f07d2618bb8bedd54268b93bddf/invitation/2026/details/2026_07_06/0001--spirit--donk-magixx-sh1ro-tn1r-zont1x.md"
+        },
+        {
+          "team": "Team Falcons",
+          "movement": "#3 -> #2, +34 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/510968f54723dcb698ad3b04d396140fc263c239/invitation/2026/details/2026_06_01/0003--falcons--karrigan-kyousuke-m0nesy-niko-teses.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/050a38d71d4f5f07d2618bb8bedd54268b93bddf/invitation/2026/details/2026_07_06/0002--falcons--karrigan-kyousuke-m0nesy-niko-teses.md"
+        },
+        {
+          "team": "Vitality",
+          "movement": "#1 -> #3, -116 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/510968f54723dcb698ad3b04d396140fc263c239/invitation/2026/details/2026_06_01/0001--vitality--apex-flamez-mezii-ropz-zywoo.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/050a38d71d4f5f07d2618bb8bedd54268b93bddf/invitation/2026/details/2026_07_06/0003--vitality--apex-flamez-mezii-ropz-zywoo.md"
+        },
+        {
+          "team": "Natus Vincere",
+          "movement": "#4 -> #4, -103 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/510968f54723dcb698ad3b04d396140fc263c239/invitation/2026/details/2026_06_01/0004--natus_vincere--aleksib-b1t-im-makazze-w0nderful.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/050a38d71d4f5f07d2618bb8bedd54268b93bddf/invitation/2026/details/2026_07_06/0004--natus_vincere--aleksib-b1t-im-makazze-w0nderful.md"
+        },
+        {
+          "team": "FURIA",
+          "movement": "#11 -> #5, +81 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/510968f54723dcb698ad3b04d396140fc263c239/invitation/2026/details/2026_06_01/0011--furia--fallen-kscerato-molodoy-yekindar-yuurih.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/050a38d71d4f5f07d2618bb8bedd54268b93bddf/invitation/2026/details/2026_07_06/0005--furia--fallen-kscerato-molodoy-yekindar-yuurih.md"
+        },
+        {
+          "team": "MOUZ",
+          "movement": "#5 -> #6, -97 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/510968f54723dcb698ad3b04d396140fc263c239/invitation/2026/details/2026_06_01/0005--mouz--jl-spinx-torzsi-xelex-xertion.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/050a38d71d4f5f07d2618bb8bedd54268b93bddf/invitation/2026/details/2026_07_06/0006--mouz--jl-spinx-torzsi-xelex-xertion.md"
+        },
+        {
+          "team": "Legacy",
+          "movement": "#6 -> #7, -104 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/510968f54723dcb698ad3b04d396140fc263c239/invitation/2026/details/2026_06_01/0006--legacy--art-dumau-latto-n1ssim-saadzin.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/050a38d71d4f5f07d2618bb8bedd54268b93bddf/invitation/2026/details/2026_07_06/0007--legacy--art-dumau-latto-n1ssim-saadzin.md"
+        },
+        {
+          "team": "Aurora Gaming",
+          "movement": "#8 -> #8, -18 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/510968f54723dcb698ad3b04d396140fc263c239/invitation/2026/details/2026_06_01/0008--aurora--maj3r-soulfly-wicadia-woxic-xantares.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/050a38d71d4f5f07d2618bb8bedd54268b93bddf/invitation/2026/details/2026_07_06/0008--aurora--maj3r-soulfly-wicadia-woxic-xantares.md"
+        },
+        {
+          "team": "TheMongolz",
+          "movement": "#7 -> #13, -119 points",
+          "earlierUnconfirmed": false,
+          "before": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/510968f54723dcb698ad3b04d396140fc263c239/invitation/2026/details/2026_06_01/0007--the_mongolz--910-blitz-cobrazera-mzinho-techno.md",
+          "after": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/050a38d71d4f5f07d2618bb8bedd54268b93bddf/invitation/2026/details/2026_07_06/0013--the_mongolz--910-blitz-cobrazera-mzinho-techno.md"
+        }
+      ],
+      "incompleteIdentities": false
+    }
+  ],
+  "notices": [
+    {
+      "id": 11176,
+      "name": "PGL Major Singapore 2026",
+      "reason": "open"
+    },
+    {
+      "id": 11137,
+      "name": "BLAST Rivals Fall 2026",
+      "reason": "waiting"
+    },
+    {
+      "id": 11136,
+      "name": "IEM Beijing 2026",
+      "reason": "waiting"
+    }
+  ]
+}
