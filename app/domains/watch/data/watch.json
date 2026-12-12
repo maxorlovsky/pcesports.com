@@ -1,0 +1,109 @@
+{
+  "source": "PandaScore",
+  "entries": [
+    {
+      "matchId": 1817179,
+      "start": "2026-12-12T09:03:07Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Playoffs · Semifinal 1",
+      "teams": [
+        "G2",
+        "Natus Vincere"
+      ],
+      "label": "Must watch",
+      "videoId": "Z4Y1bXQ6wNo",
+      "highlightId": "AFgFkMNcaqY"
+    },
+    {
+      "matchId": 1817174,
+      "start": "2026-12-11T12:43:03Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Playoffs · Quarterfinal 1",
+      "teams": [
+        "FURIA",
+        "Spirit"
+      ],
+      "label": "Must watch",
+      "videoId": "7RFpnuMPdGc",
+      "highlightId": "jqYCkKSDGt0"
+    },
+    {
+      "matchId": 1817177,
+      "start": "2026-12-10T12:24:49Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Playoffs · Quarterfinal 4",
+      "teams": [
+        "FUT Esports",
+        "Natus Vincere"
+      ],
+      "label": "Must watch",
+      "videoId": "adYKmxcvPh8",
+      "highlightId": "sRgnVipqOnE"
+    },
+    {
+      "matchId": 1817175,
+      "start": "2026-12-11T09:04:16Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Playoffs · Quarterfinal 2",
+      "teams": [
+        "THE ONE",
+        "Vitality"
+      ],
+      "label": "Must watch",
+      "videoId": "ay_V0gLn4PM",
+      "highlightId": "xFq5DXg3tfw"
+    },
+    {
+      "matchId": 1817173,
+      "start": "2026-12-06T12:24:27Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 3 · Round 5",
+      "teams": [
+        "MOUZ",
+        "Spirit"
+      ],
+      "label": "Worth a watch",
+      "videoId": "cCP74Fpo9Qg",
+      "highlightId": "0n_S4ey_ENM"
+    },
+    {
+      "matchId": 1817172,
+      "start": "2026-12-06T10:03:01Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 3 · Round 5",
+      "teams": [
+        "Natus Vincere",
+        "Aurora Gaming"
+      ],
+      "label": "Worth a watch",
+      "videoId": "o2JcrB9GrlE",
+      "highlightId": "o-WfBO-bdAM"
+    },
+    {
+      "matchId": 1817176,
+      "start": "2026-12-10T09:03:15Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Playoffs · Quarterfinal 3",
+      "teams": [
+        "G2",
+        "NIP"
+      ],
+      "label": "Worth a watch",
+      "videoId": "SsUUc7P7rjg",
+      "highlightId": "smBj5cFVqeU"
+    },
+    {
+      "matchId": 1817171,
+      "start": "2026-12-06T06:02:40Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Stage 3 · Round 5",
+      "teams": [
+        "NIP",
+        "Legacy"
+      ],
+      "label": "For fans",
+      "videoId": "6bWCEfKxYvA",
+      "highlightId": "hC7p5I0Scs0"
+    }
+  ]
+}
