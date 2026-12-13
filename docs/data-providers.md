@@ -166,6 +166,7 @@ usable server-side.
 3. **Pay for post-match detail** (map names, per-map scores) if the site needs it. Effort: an owner money decision,
    then a new or changed client in the `matches` domain. Liquipedia's data API has both, was $49 per month per data
    type in June 2026 (**check before relying on it**), and is the fallback the November report names, with a clear
-   licence (CC-BY-SA, credit Liquipedia). PandaScore Historical starts at €400 per month; whether it has map names wasn't checked.
+   licence (CC-BY-SA, credit Liquipedia). PandaScore Historical starts at €400 per month; whether it has map names
+   wasn't checked.
 4. **Not live data** (PandaScore Live, GRID commercial, Game State Integration): from €1,000 per month or a CS2
    client, for a static site that shows finished matches only.
