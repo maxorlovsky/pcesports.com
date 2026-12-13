@@ -27,10 +27,11 @@ match-data source.
 ## PandaScore
 
 **What PCesports uses.** The free Fixtures plan, through the data job (`README.md`, "Data job"; the API client is
-`app/domains/matches/pandascore.ts`): `/csgo/matches` for the window from 3 days back to 14 ahead, and
-`/csgo/tournaments` with `/csgo/matches/past` for a year of tier s and a results (the Watch rating) and the daily recap
-check. About 5 requests per 15-minute run, some 20 an hour of the plan's 1,000. Every page with its data credits
-"Source: PandaScore". The November report measured the free plan against Liquipedia (same 69 tier-1 matches, results
+`app/domains/matches/pandascore.ts`): every 15-minute run reads `/csgo/matches` for the window from 3 days back to
+14 ahead, about 5 requests, some 20 an hour of the plan's 1,000. The Watch rating's year of tier s and a results comes
+from `/csgo/tournaments` and `/csgo/matches/past`: about 12 requests on a first run, then only the stretch a run
+missed when the job was off longer than 3 days. The daily recap check reads `/csgo/tournaments` alone, one page per
+100 tournaments. Every page with its data credits "Source: PandaScore". The November report measured the free plan against Liquipedia (same 69 tier-1 matches, results
 final within 30 minutes) and records the terms risk the owner accepted.
 
 **Plans** ([pricing](https://pandascore.co/pricing), undated, read 2026-09-26; the Fixtures limit and the Historical
@@ -63,7 +64,9 @@ it.**
 **Terms** ([terms and conditions](https://www.pandascore.co/terms-and-condition), undated). The November report quotes
 the relevant clauses, read 2026-11-08; the points that matter here:
 
-- they address *"any professional, to the exclusion of any consumer as well as any non-professional"* (1.1);
+- they address *"any professional, to the exclusion of any consumer as well as any non-professional"* (1.1), and
+  grant rights *"By taking out a Subscription and paying its price"* (6.2), while the free plan costs nothing. Both
+  are in the terms risk the owner accepted (the November report, section 6, decision 1);
 - reproduction is allowed *"only on its website, for information purposes, and to the exclusion of any marketing of
   said data"* (6.3), with the "Source: PandaScore" credit;
 - raw data *"may not be transferred as is, for free or for consideration, to any third party"* (6.4);
@@ -148,10 +151,13 @@ Valve's Regional Standings, which the recaps use, are a GitHub repository, not t
 ## Live commentary: Game State Integration and Playcast
 
 Tried in Project Wingman 2026-09: Valve's Game State Integration makes a CS2 client post its game state to a local HTTP
-endpoint, and an owner test on 2026-09-28 got complete all-player data while spectating a local bot match. Live
-tournament data would come only from watching a match's CSTV Playcast inside the client, which no test reached, and
-parsing Playcast or demo files outside the client has no found authorization. It needs a CS2 client, so it is not
-usable server-side.
+endpoint ([Valve's GSI page](http://web.archive.org/web/20260822132749/https://developer.valvesoftware.com/wiki/Counter-Strike:_Global_Offensive_Game_State_Integration),
+titled for CS:GO, *"last edited on 14 July 2026"*; CS2 has it, per its
+[release notes](https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=730&count=300&maxlength=0) of
+2023-10-17). An owner test on 2026-09-28 got complete all-player data while spectating a local bot match. Live
+tournament data would come only from watching a match's CSTV Playcast inside the client: an unverified route, since
+no test reached one. Parsing Playcast or demo files outside the client has no found authorization. It needs a CS2
+client, so it is not usable server-side.
 
 ## Options for pcesports
 
@@ -168,5 +174,3 @@ usable server-side.
    type in June 2026 (**check before relying on it**), and is the fallback the November report names, with a clear
    licence (CC-BY-SA, credit Liquipedia). PandaScore Historical starts at €400 per month; whether it has map names
    wasn't checked.
-4. **Not live data** (PandaScore Live, GRID commercial, Game State Integration): from €1,000 per month or a CS2
-   client, for a static site that shows finished matches only.
