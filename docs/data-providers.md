@@ -28,9 +28,10 @@ match-data source.
 
 **What PCesports uses.** The free Fixtures plan, through the data job (`README.md`, "Data job"; the API client is
 `app/domains/matches/pandascore.ts`): every 15-minute run reads `/csgo/matches` for the window from 3 days back to
-14 ahead, about 5 requests, some 20 an hour of the plan's 1,000. The Watch rating's year of tier s and a results comes
-from `/csgo/tournaments` and `/csgo/matches/past`: about 12 requests on a first run, then only the stretch a run
-missed when the job was off longer than 3 days. The daily recap check reads `/csgo/tournaments` alone, one page per
+14 ahead, about 5 requests, some 20 an hour of the plan's 1,000. Those matches also keep the Watch rating's year of
+tier s and a results current. `/csgo/tournaments` and `/csgo/matches/past` fill that year: about 12 requests on a first
+run, then only a gap, when the last good read is older than the window (the job off, or its reads failing, for
+over 3 days). The daily recap check reads `/csgo/tournaments` alone, one page per
 100 tournaments. Every page with its data credits "Source: PandaScore". The November report measured the free plan
 against Liquipedia (same 69 tier-1 matches, results final within 30 minutes) and records the terms risk the owner
 accepted.
