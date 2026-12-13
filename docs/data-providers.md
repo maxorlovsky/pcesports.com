@@ -31,8 +31,9 @@ match-data source.
 14 ahead, about 5 requests, some 20 an hour of the plan's 1,000. The Watch rating's year of tier s and a results comes
 from `/csgo/tournaments` and `/csgo/matches/past`: about 12 requests on a first run, then only the stretch a run
 missed when the job was off longer than 3 days. The daily recap check reads `/csgo/tournaments` alone, one page per
-100 tournaments. Every page with its data credits "Source: PandaScore". The November report measured the free plan against Liquipedia (same 69 tier-1 matches, results
-final within 30 minutes) and records the terms risk the owner accepted.
+100 tournaments. Every page with its data credits "Source: PandaScore". The November report measured the free plan
+against Liquipedia (same 69 tier-1 matches, results final within 30 minutes) and records the terms risk the owner
+accepted.
 
 **Plans** ([pricing](https://pandascore.co/pricing), undated, read 2026-09-26; the Fixtures limit and the Historical
 price read again in November, the rest: **check before relying on it**):
