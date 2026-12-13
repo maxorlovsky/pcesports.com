@@ -56,6 +56,7 @@ request into dev or master (`.github/workflows/ci.yml`), except the nginx one.
   the data branch's files in place for a build. `tools/release/`: the next release's version (see "Releasing").
 - `docs/`: the architecture, the feasibility reports, the guides' sources and the old URLs. `experiments/`: the data
   experiments (not part of the site).
+- `docs/data-providers.md`: the CS2 data providers (PandaScore, GRID, HLTV, Steam), their terms and the options.
 - `AGENTS.md` (`CLAUDE.md` imports it): the rules coding agents work by.
 
 ## Branches
