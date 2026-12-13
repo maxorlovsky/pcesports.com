@@ -2,10 +2,10 @@
 
 What each CS2 data provider offers, on what terms, and what it would mean for PCesports' data job. Most of this was
 researched for Project Wingman, a live AI co-commentator for CS2 that closed in December 2026 because live match data
-couldn't be had easily. It comes from two Wingman reports: `PROVIDER-ACCESS.md` (P8), whose sources were all fetched
-on **2026-09-26** without an account, and `GSI-FEASIBILITY.md` (P9), written 2026-09-26 to 10-03. Dates in brackets are
-the source's own date where it gives one. This file grants nothing: PCesports holds no access to any provider but
-PandaScore's free plan.
+couldn't be had easily. It comes from two reports in Wingman's repository (`maxorlovsky/project-wingman`, private):
+`PROVIDER-ACCESS.md` (P8), whose sources were all fetched on **2026-09-26** without an account, and
+`GSI-FEASIBILITY.md` (P9), written 2026-09-26 to 10-03. A date next to a link is the source's own date where it
+gives one. This file grants nothing: PCesports holds no access to any provider but PandaScore's free plan.
 
 **Check before relying on it** marks what may have changed since September 2026 and nobody has read since: prices,
 plans, terms, endpoints and limits. Facts that PCesports' own report, `docs/feasibility/cs2-data-and-vods.md` ("the
@@ -61,7 +61,7 @@ it.**
   ([rate limits](https://developers.pandascore.co/docs/rate-and-connections-limits), 2025-09-16).
 
 **Terms** ([terms and conditions](https://www.pandascore.co/terms-and-condition), undated). The November report quotes
-them in full; the points that matter here:
+the relevant clauses, read 2026-11-08; the points that matter here:
 
 - they address *"any professional, to the exclusion of any consumer as well as any non-professional"* (1.1);
 - reproduction is allowed *"only on its website, for information purposes, and to the exclusion of any marketing of
@@ -114,8 +114,9 @@ rebuilt (its terms pages were placeholders), so the redirect may be temporary.
   disclosed to third parties (6.1, 6.4.1), with a €10,000 penalty per breach (6.8). Whether these terms still govern
   new keys is unknown.
 
-**Commercial** plans carry live CS2 data, custom-priced. GRID's CS2 page names IEM, ESL Pro League, BLAST Premier and
-CCT among its relationships ([CS2](https://grid.gg/data/games/counter-strike-2/)); that is not Open Access coverage.
+**Commercial** plans carry live CS2 data, custom-priced. GRID's CS2 page names IEM events (in November), ESL Pro League,
+BLAST Premier and CCT among its relationships ([CS2](https://grid.gg/data/games/counter-strike-2/)); that is not Open
+Access coverage.
 
 **For the data job:** under the 2022 terms, showing GRID data on a public website reads as disclosing confidential
 data, and an ad-supported site could pass the revenue cap. Even a granted key would need GRID to confirm in writing
@@ -127,8 +128,8 @@ to GRID.
 The [HLTV terms](http://web.archive.org/web/20260722005435/https://www.hltv.org/terms) (*"Effective 27th. January
 2025"*, Wayback copy) forbid (2.2) *"data mining or web scraping in relation to the Website and/or any of the
 content"* and building *"a similar or competitive website, product, or service"*; the November report adds that they
-forbid commercial exploitation and allow personal use only. No official API or data licence exists. The clause reads as
-covering automated downloads of the demo files HLTV hosts too.
+forbid commercial exploitation and allow personal use only. No official API or data licence was found. The clause
+reads as covering automated downloads of the demo files HLTV hosts too.
 
 ## Steam Web API: not a source
 
@@ -164,7 +165,7 @@ usable server-side.
    confidentiality clause and the revenue cap.
 3. **Pay for post-match detail** (map names, per-map scores) if the site needs it. Effort: an owner money decision,
    then a new or changed client in the `matches` domain. Liquipedia's data API has both, was $49 per month per data
-   type in June 2026, and is the fallback the November report names, with a clear licence (CC-BY-SA, credit
-   Liquipedia). PandaScore Historical starts at €400 per month; whether it has map names wasn't checked.
+   type in June 2026 (**check before relying on it**), and is the fallback the November report names, with a clear
+   licence (CC-BY-SA, credit Liquipedia). PandaScore Historical starts at €400 per month; whether it has map names wasn't checked.
 4. **Not live data** (PandaScore Live, GRID commercial, Game State Integration): from €1,000 per month or a CS2
    client, for a static site that shows finished matches only.
