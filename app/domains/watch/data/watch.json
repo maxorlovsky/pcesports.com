@@ -1,0 +1,31 @@
+{
+  "source": "PandaScore",
+  "entries": [
+    {
+      "matchId": 1817185,
+      "start": "2026-12-13T10:54:07Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Playoffs · Grand final",
+      "teams": [
+        "Natus Vincere",
+        "FURIA"
+      ],
+      "label": "Must watch",
+      "videoId": "nCwAvbZ2gYE",
+      "highlightId": "Qri_SDpx2gc"
+    },
+    {
+      "matchId": 1817180,
+      "start": "2026-12-13T06:31:20Z",
+      "event": "PGL Major Singapore 2026",
+      "stage": "Playoffs · 3rd place decider",
+      "teams": [
+        "G2",
+        "THE ONE"
+      ],
+      "label": "Worth a watch",
+      "videoId": "2vZHyDh5nH4",
+      "highlightId": "9OPrfj3mrGI"
+    }
+  ]
+}
